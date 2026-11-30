@@ -200,7 +200,7 @@ export default function ResortsPage() {
       </div>
       <div id="gallery" className="absolute border border-black border-solid h-[617px] left-[100px] rounded-[5px] top-[2471px] w-[1240px]" data-node-id="538:1132">
         <div aria-hidden className="absolute inset-0 pointer-events-none rounded-[5px]">
-          <img alt="" className="absolute max-w-none object-cover rounded-[5px] size-full" src={imgRectangle24} />
+          <img alt="GVK Resorts Experience" className="absolute max-w-none object-cover rounded-[5px] size-full" src={imgRectangle24} onError={(e) => { (e.target as HTMLImageElement).src = '/assets/gallery-sunny-lawn.png'; }} />
           <div className="absolute bg-[rgba(0,0,0,0.2)] inset-0 rounded-[5px]" />
         </div>
       </div>

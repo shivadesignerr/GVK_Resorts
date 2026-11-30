@@ -904,7 +904,7 @@ export default function HomePage() {
       <div className="absolute h-[811px] left-0 top-0 w-[1440px]" data-node-id="538:676">
         <div aria-hidden className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 overflow-hidden">
-            <img alt="GVK Resorts Escape" className="absolute h-[100.25%] left-[-0.05%] max-w-none top-[-0.25%] w-[100.37%]" src={imgRectangle52} onError={(e) => { (e.target as HTMLImageElement).src = '/assets/gallery-hero-bg.png'; }} fetchPriority="high" loading="eager" />
+            <img alt="GVK Resorts Escape" className="absolute h-[100.25%] left-[-0.05%] max-w-none top-[-0.25%] w-[100.37%]" src={imgRectangle52} fetchPriority="high" loading="eager" />
           </div>
           <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
         </div>

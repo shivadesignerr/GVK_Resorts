@@ -20,7 +20,7 @@ const imgRectangle37 = `${assetPathPrefix}/c88e0.png`;
 const imgRectangle38 = `${assetPathPrefix}/6d775.png`;
 const imgRectangle39 = `${assetPathPrefix}/82cb6.png`;
 const imgRectangle40 = `${assetPathPrefix}/9cca5.png`;
-const imgRectangle52 = `${assetPathPrefix}/86cca.png`;
+const heroVideoSrc = `${assetPathPrefix}/home-hero-video.mp4`;
 const imgFrame = `${assetPathPrefix}/27c35.svg`;
 const imgFrame1 = `${assetPathPrefix}/79563.svg`;
 const imgFrame2 = `${assetPathPrefix}/92637.svg`;
@@ -904,7 +904,21 @@ export default function HomePage() {
       <div className="absolute h-[811px] left-0 top-0 w-[1440px]" data-node-id="538:676">
         <div aria-hidden className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 overflow-hidden">
-            <img alt="GVK Resorts Escape" className="absolute h-[100.25%] left-[-0.05%] max-w-none top-[-0.25%] w-[100.37%]" src={imgRectangle52} fetchPriority="high" loading="eager" />
+            <video
+              className="absolute inset-0 w-full h-full object-cover"
+              src={heroVideoSrc}
+              autoPlay
+              loop
+              muted
+              playsInline
+              defaultMuted
+              ref={(el) => {
+                if (el) {
+                  el.muted = true;
+                  el.play().catch(() => {});
+                }
+              }}
+            />
           </div>
           <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
         </div>

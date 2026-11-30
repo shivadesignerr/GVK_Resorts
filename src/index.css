@@ -1,0 +1,1305 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "EB Garamond:SemiBold";
+  src: url("https://static.figma.com/font/EBGaramond_wght__1") format("woff2");
+  font-weight: 600;
+}
+@font-face {
+  font-family: "Lora:Regular";
+  src: url("https://static.figma.com/font/Lora_wght__2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Lora:Medium";
+  src: url("https://static.figma.com/font/Lora_wght__2") format("woff2");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Lora:SemiBold";
+  src: url("https://static.figma.com/font/Lora_wght__2") format("woff2");
+  font-weight: 600;
+}
+@font-face {
+  font-family: "Playfair Display:Regular";
+  src: url("https://static.figma.com/font/PlayfairDisplay_wght__1") format("woff2");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Playfair Display:Medium";
+  src: url("https://static.figma.com/font/PlayfairDisplay_wght__1") format("woff2");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Playfair Display:Medium Italic";
+  src: url("https://static.figma.com/font/PlayfairDisplay-Italic_wght__1") format("woff2");
+  font-style: italic;
+  font-weight: 500;
+}
+
+@layer base {
+  html,
+  body {
+    min-width: 320px;
+    min-height: 100%;
+    background: #f7f5ef;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: auto;
+  }
+
+  [id] {
+    scroll-margin-top: 130px;
+  }
+
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    font-family: 'Lora:Medium', 'Lora', Georgia, serif;
+    font-weight: 500;
+  }
+}
+
+/* Global button typography: Lora Medium for all buttons across all pages */
+button,
+button *,
+.gvk-button-52,
+.gvk-button-52 *,
+a.gvk-button-52,
+a.gvk-button-52 *,
+[data-gvk-button],
+[data-gvk-button] * {
+  font-family: 'Lora:Medium', 'Lora', Georgia, serif !important;
+  font-weight: 500 !important;
+}
+
+#root {
+  width: 1440px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: #f7f5ef;
+}
+
+#root > div {
+  width: 1440px;
+  min-height: 100%;
+}
+
+body.gvk-resorts-route {
+  min-height: 3577px;
+}
+
+body.gvk-resorts-route #root {
+  min-height: 3577px;
+}
+
+body.gvk-resorts-route #root > .resorts-page {
+  position: relative;
+  width: 1440px;
+  height: 3577px;
+  min-height: 3577px;
+  overflow: hidden;
+}
+
+body.gvk-experiences-route {
+  min-height: 5857px;
+}
+
+body.gvk-experiences-route #root {
+  min-height: 5857px;
+}
+
+body.gvk-experiences-route #root > .experiences-page {
+  position: relative;
+  width: 1440px;
+  height: 5857px;
+  min-height: 5857px;
+  overflow: hidden;
+}
+body.gvk-facilities-route {
+  min-height: 5940px;
+}
+
+body.gvk-facilities-route #root {
+  min-height: 5940px;
+}
+
+body.gvk-facilities-route #root > .facilities-page {
+  position: relative;
+  width: 1440px;
+  height: 5940px;
+  min-height: 5940px;
+  overflow: hidden;
+}
+body.gvk-pricing-route {
+  min-height: 4477px;
+}
+
+body.gvk-pricing-route #root {
+  min-height: 4477px;
+}
+
+body.gvk-pricing-route #root > .pricing-page {
+  position: relative;
+  width: 1440px;
+  height: 4477px;
+  min-height: 4477px;
+  overflow: hidden;
+}
+.resort-marquee {
+  position: absolute;
+  z-index: 5;
+  top: 763px;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  overflow: hidden;
+  border-top: 1px solid rgba(124, 81, 10, 0.3);
+  border-bottom: 1px solid rgba(124, 81, 10, 0.3);
+  background: #3e2005;
+  color: #f5ebd7;
+}
+
+.home-marquee-window {
+  overflow: hidden !important;
+}
+
+.home-marquee-track {
+  animation: gvk-home-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+@keyframes gvk-home-marquee {
+  to {
+    transform: translateX(-1277px);
+  }
+}
+
+.resort-marquee-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: gvk-resort-marquee 34s linear infinite;
+}
+
+.resort-marquee-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  font-family: "EB Garamond:SemiBold", Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+
+.resort-marquee-star {
+  color: #ffc881;
+}
+
+@keyframes gvk-resort-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resort-marquee-track,
+  .home-marquee-track {
+    animation: none;
+  }
+}
+html:has(body.gvk-resorts-route),
+html:has(body.gvk-experiences-route),
+html:has(body.gvk-facilities-route),
+html:has(body.gvk-pricing-route) {
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 1439px) {
+  #root {
+    margin: 0;
+  }
+}
+
+.gvk-button-52 {
+  box-sizing: border-box;
+  height: 52px;
+  min-height: 52px;
+  padding-block: 0 !important;
+  align-items: center;
+}
+
+body.gvk-contact-route,
+body.gvk-contact-route #root { min-height: 3377px; }
+body.gvk-contact-route #root > .contact-page { position: relative; width: 1440px; height: 3377px; min-height: 3377px; overflow: hidden; }
+.contact-form input, .contact-form textarea { font: inherit; }
+html:has(body.gvk-contact-route) { scroll-behavior: smooth; }
+/* The homepage hero receives a gentle camera drift rather than a hard loop cut. */
+[data-node-id="538:676"] > [aria-hidden] > div > img {
+  transform-origin: center;
+  animation: gvk-hero-camera-drift 44s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes gvk-hero-camera-drift {
+  from { transform: scale(1.025) translate3d(-0.12%, 0, 0); }
+  to { transform: scale(1.075) translate3d(0.18%, -0.12%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-node-id="538:676"] > [aria-hidden] > div > img { animation: none; }
+}
+/* Homepage-only interactions add depth without changing the resting layout. */
+.home-page [data-node-id="538:247"],
+.home-page [data-node-id="538:251"],
+.home-page [data-node-id="538:255"],
+.home-page [data-node-id="538:259"],
+.home-page [data-node-id="538:278"],
+.home-page [data-node-id="538:283"],
+.home-page [data-node-id="538:288"] {
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.home-page [data-node-id="538:247"]:hover,
+.home-page [data-node-id="538:251"]:hover,
+.home-page [data-node-id="538:255"]:hover,
+.home-page [data-node-id="538:259"]:hover,
+.home-page [data-node-id="538:278"]:hover,
+.home-page [data-node-id="538:283"]:hover,
+.home-page [data-node-id="538:288"]:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(32, 36, 43, 0.12);
+}
+.home-page .gvk-button-52 { transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+.home-page .gvk-button-52:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(32, 36, 43, 0.16); }
+.home-gallery-image img { transition: transform 1400ms cubic-bezier(0.2, 0.65, 0.3, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-gallery-image:hover img { transform: scale(1.07); }
+}
+
+.home-gallery-caption {
+  position: absolute;
+  z-index: 10;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex !important;
+  min-height: 62px;
+  align-items: flex-end;
+  padding: 0 12px 10px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.2) 22%, rgba(0, 0, 0, 0.9) 100%);
+  color: #fff !important;
+  font-family: "Lora:SemiBold", Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 1 !important;
+  visibility: visible !important;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page [data-node-id="538:247"], .home-page [data-node-id="538:251"],
+  .home-page [data-node-id="538:255"], .home-page [data-node-id="538:259"],
+  .home-page [data-node-id="538:278"], .home-page [data-node-id="538:283"],
+  .home-page [data-node-id="538:288"], .home-page .gvk-button-52,
+  .home-gallery-image img { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page [data-node-id="538:247"]:hover,
+  .home-page [data-node-id="538:251"]:hover,
+  .home-page [data-node-id="538:255"]:hover,
+  .home-page [data-node-id="538:259"]:hover,
+  .home-page [data-node-id="538:278"]:hover,
+  .home-page [data-node-id="538:283"]:hover,
+  .home-page [data-node-id="538:288"]:hover,
+  .home-page .gvk-button-52:hover,
+  .home-gallery-image:hover img {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Shared interactions keep every section responsive to the visitor. */
+:where(
+  .home-page,
+  .resorts-page,
+  .experiences-page,
+  .facilities-page,
+  .pricing-page,
+  .contact-page
+) .gvk-button-52 {
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1), background-color 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(
+    .home-page,
+    .resorts-page,
+    .experiences-page,
+    .facilities-page,
+    .pricing-page,
+    .contact-page
+  ) .gvk-button-52:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(32, 36, 43, 0.16);
+  }
+
+  :where(
+    .home-page,
+    .resorts-page,
+    .experiences-page,
+    .facilities-page,
+    .pricing-page,
+    .contact-page
+  ) div[class*="bg-white"][class*="border"][class*="rounded"]:not(.gvk-button-52) {
+    transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :where(
+    .home-page,
+    .resorts-page,
+    .experiences-page,
+    .facilities-page,
+    .pricing-page,
+    .contact-page
+  ) div[class*="bg-white"][class*="border"][class*="rounded"]:not(.gvk-button-52):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(32, 36, 43, 0.12);
+  }
+
+  :where(
+    .home-page,
+    .resorts-page,
+    .experiences-page,
+    .facilities-page,
+    .pricing-page,
+    .contact-page
+  ) div[class*="bg-white"][class*="border"][class*="rounded"]:hover img[class*="object-cover"] {
+    transform: scale(1.04);
+  }
+}
+
+:where(
+  .home-page,
+  .resorts-page,
+  .experiences-page,
+  .facilities-page,
+  .pricing-page,
+  .contact-page
+) nav a,
+:where(
+  .home-page,
+  .resorts-page,
+  .experiences-page,
+  .facilities-page,
+  .pricing-page,
+  .contact-page
+) [data-node-id] a {
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    .home-page,
+    .resorts-page,
+    .experiences-page,
+    .facilities-page,
+    .pricing-page,
+    .contact-page
+  ) .gvk-button-52,
+  :where(
+    .home-page,
+    .resorts-page,
+    .experiences-page,
+    .facilities-page,
+    .pricing-page,
+    .contact-page
+  ) div[class*="bg-white"][class*="border"][class*="rounded"] {
+    transition: none;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  div[class*="bg-white"][class*="border"][class*="rounded"] img[class*="object-cover"] {
+    transition: transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  .gvk-button-52:hover,
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  div[class*="bg-white"][class*="border"][class*="rounded"]:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  div[class*="bg-white"][class*="border"][class*="rounded"]:hover img[class*="object-cover"] {
+    transform: none;
+  }
+}
+
+
+/* Photos zoom in gently on hover across every route. */
+:where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+div:has(> img[class*="object-cover"]),
+:where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+div:has(> img[class*="object-bottom"]) {
+  overflow: hidden;
+}
+:where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+img[class*="object-cover"],
+:where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+img[class*="object-bottom"] {
+  transform-origin: center;
+  transform: scale(1);
+  transition: transform 1400ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  will-change: auto;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  div:has(> img[class*="object-cover"]):hover > img[class*="object-cover"],
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  div:has(> img[class*="object-bottom"]):hover > img[class*="object-bottom"] {
+    transform: scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  img[class*="object-cover"],
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  img[class*="object-bottom"] { transition: none; transform: none; will-change: auto; }
+}
+
+/* Experiences pages use photo zoom and button feedback, without moving cards. */
+#root > .experiences-page div[class*="bg-white"][class*="border"][class*="rounded"]:not(.gvk-button-52):hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+#root > .experiences-page div[class*="bg-white"][class*="border"][class*="rounded"]:not(.gvk-button-52) {
+  transition: none !important;
+}
+
+/* Contact form and location panels stay still; their buttons remain animated. */
+#root > .contact-page div[class*="bg-white"][class*="border"][class*="rounded"]:not(.gvk-button-52):hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+#root > .contact-page div[class*="bg-white"][class*="border"][class*="rounded"]:not(.gvk-button-52) {
+  transition: none !important;
+}
+
+/* Home guest quotes stay still, while the selected Pricing & Events card alone highlights. */
+#root > .home-page [data-node-id="538:815"] div[class*="bg-white"][class*="border"][class*="rounded"]:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+#root > .home-page [data-node-id="538:815"] div[class*="bg-white"][class*="border"][class*="rounded"] {
+  transition: none !important;
+}
+#root > .home-page [data-node-id="538:399"] div[class*="bg-white"][class*="border"][class*="rounded"] {
+  transition: border-color 260ms ease;
+}
+#root > .home-page [data-node-id="538:399"] div[class*="bg-white"][class*="border"][class*="rounded"]:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: #7c510a;
+}
+
+/* Match the three pricing panels in width and padding; let their content set height. */
+#root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2942"],
+#root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2965"],
+#root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2990"] {
+  box-sizing: border-box;
+  width: 1240px;
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 32px 16px;
+  gap: 32px;
+  align-items: center;
+}
+#root > .pricing-page [data-node-id="538:3022"],
+#root > .pricing-page [data-node-id="538:3025"],
+#root > .pricing-page [data-node-id="538:3028"],
+#root > .pricing-page [data-node-id="538:3031"] {
+  transition: none !important;
+}
+#root > .pricing-page [data-node-id="538:3022"]:hover,
+#root > .pricing-page [data-node-id="538:3025"]:hover,
+#root > .pricing-page [data-node-id="538:3028"]:hover,
+#root > .pricing-page [data-node-id="538:3031"]:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page [data-node-id="538:399"] div[class*="bg-white"][class*="border"][class*="rounded"]:hover { border-color: inherit; }
+}
+
+
+
+/* Slower, consistent button motion and clearer section reveals. */
+@media (prefers-reduced-motion: no-preference) {
+  #root .gvk-button-52 {
+    transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1), background-color 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #root .gvk-button-52:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 7px 18px rgba(32, 36, 43, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gvk-hero-background img { animation: none; }
+  .contact-confirmation-backdrop,
+  .contact-confirmation-modal { animation: none; }
+}
+
+/* Tablet and phone layout: reflow each page instead of scaling down the desktop canvas. */
+@media (max-width: 1199px) {
+  html, body { width: 100%; min-width: 320px; overflow-x: hidden; }
+  #root, #root > div {
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+  }
+  #root > :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  #root > :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page) > [data-node-id] {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  #root > .home-page::before {
+    content: "";
+    display: block;
+    order: 0;
+    flex: 0 0 min(82svh, 700px);
+  }
+  #root > .home-page > [data-node-id="538:676"] {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: min(82svh, 700px);
+  }
+  #root > .home-page > [data-node-id="538:677"] {
+    position: absolute;
+    z-index: 5;
+    top: 18px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    justify-content: center;
+    gap: 12px;
+    padding: 0;
+  }
+  #root > .home-page > [data-node-id="538:677"] > div:first-child { display: none; }
+  #root > .home-page > [data-node-id="538:677"] > div:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 14px;
+    white-space: normal;
+    font-size: 11px;
+  }
+  #root > .home-page > [data-node-id="538:804"] {
+    position: absolute;
+    z-index: 2;
+    top: 26svh;
+    left: 5%;
+    width: 90%;
+    padding: 0 12px;
+  }
+  #root > .home-page > [data-node-id="538:242"] { order: 1; }
+  #root > .home-page > [data-node-id="538:263"] { order: 2; }
+  #root > .home-page > [data-node-id="538:270"] { order: 3; }
+  #root > .home-page > [data-node-id="538:309"] { order: 4; }
+  #root > .home-page > [data-node-id="538:362"] { order: 5; }
+  #root > .home-page > [data-node-id="538:399"] { order: 6; }
+  #root > .home-page > [data-node-id="538:439"] { order: 7; }
+  #root > .home-page > [data-node-id="538:453"] { order: 8; }
+  #root > .home-page > [data-node-id="538:513"] { order: 9; }
+  #root > .home-page > [data-node-id="538:521"] { order: 10; }
+  #root > .home-page > [data-node-id="538:470"],
+  #root > .home-page > [data-node-id="538:471"] { display: none; }
+
+  #root > .resorts-page > [data-node-id="538:968"],
+  #root > .experiences-page > [data-node-id="538:1355"],
+  #root > .facilities-page > [data-node-id="538:1813"],
+  #root > .pricing-page > [data-node-id="538:2807"],
+  #root > .contact-page > [data-node-id="538:3516"] {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-height: min(82svh, 760px);
+    box-sizing: border-box;
+    padding: 104px 22px 42px;
+    overflow: hidden;
+    order: 0;
+  }
+  #root > :where(.resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page) > [data-node-id]:not(:first-child) {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 34px clamp(18px, 5vw, 56px);
+  }
+  #root > .resorts-page > [data-node-id="538:1105"] { order: 1; display: flex; flex-wrap: wrap; gap: 24px; }
+  #root > .resorts-page > [data-node-id="538:1127"] { order: 2; }
+  #root > .resorts-page > [data-node-id="538:1171"] { order: 3; display: flex; flex-wrap: wrap; align-items: flex-start; }
+  #root > .resorts-page > [data-node-id="538:1132"] { order: 4; min-height: 0; }
+  #root > .resorts-page > [data-node-id="538:1196"] { order: 5; display: flex; flex-wrap: wrap; gap: 24px; }
+
+  #root > .experiences-page > [data-node-id="538:1492"] { order: 1; }
+  #root > .experiences-page > [data-node-id="538:1497"] {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 52px;
+    padding: 20px clamp(18px, 5vw, 56px);
+  }
+  #root > .experiences-page > [data-node-id="538:1803"] { order: 3; }
+  #root > .experiences-page > [data-node-id="538:1648"] { order: 4; display: flex; flex-wrap: wrap; gap: 24px; }
+
+  #root > .facilities-page > [data-node-id="538:1950"] { order: 1; gap: 52px; padding-top: 42px; padding-bottom: 42px; }
+  #root > .facilities-page > [data-node-id="538:2007"] { order: 2; }
+  #root > .facilities-page > [data-node-id="538:2016"] { order: 3; display: flex; flex-wrap: wrap; gap: 24px; }
+
+  #root > .pricing-page > [data-node-id="538:2941"] { order: 1; gap: 28px; padding-top: 40px; padding-bottom: 32px; }
+  #root > .pricing-page > [data-node-id="538:3016"] { order: 2; }
+  #root > .pricing-page > [data-node-id="538:3034"] { order: 3; }
+  #root > .pricing-page > [data-node-id="538:3043"] { order: 4; display: flex; flex-wrap: wrap; gap: 24px; }
+
+  #root > .contact-page > [data-node-id="538:3665"] { order: 1; display: flex; flex-wrap: wrap; gap: 24px; }
+  #root > .contact-page > form[data-node-id="538:3685"] {
+    position: relative;
+    order: 2;
+    top: auto;
+    left: auto;
+    width: 100%;
+    padding: 38px clamp(18px, 5vw, 56px);
+  }
+  #root > .contact-page > [data-node-id="538:3712"] { order: 3; }
+  #root > .contact-page > [data-node-id="538:3721"] { order: 4; display: flex; flex-wrap: wrap; gap: 24px; }
+
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [data-node-id] {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 1;
+  }
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [data-node-id]:not([class*="absolute"]) {
+    max-width: 100%;
+  }
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [class*="whitespace-nowrap"],
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [class*="whitespace-pre"] {
+    white-space: normal !important;
+  }
+
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  .flex:not(.gvk-button-52) {
+    flex-wrap: wrap;
+  }
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  p {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [class*="text-[66px]"],
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [class*="text-[48px]"] {
+    font-size: clamp(27px, 7vw, 44px) !important;
+    line-height: 1.13 !important;
+  }
+  :where(.home-page, .resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  .gvk-button-52 { max-width: 100%; }
+  :where(.resorts-page, .experiences-page, .facilities-page, .pricing-page, .contact-page)
+  [class*="border"][class*="rounded"] {
+    max-width: 100%;
+  }
+  #root > .experiences-page #experiences > div,
+  #root > .facilities-page #facilities > div {
+    width: 100%;
+    padding-inline: 0;
+    gap: 22px;
+  }
+  #root > .experiences-page #experiences > div > div,
+  #root > .facilities-page #facilities > div > div {
+    width: 100% !important;
+    height: auto !important;
+    flex: 1 1 100%;
+  }
+  #root > .experiences-page #experiences > div > div:has(> img) {
+    aspect-ratio: 572 / 475;
+    height: auto !important;
+    overflow: hidden;
+  }
+  #root > .facilities-page #facilities > div > div:has(img) {
+    aspect-ratio: 606 / 419;
+    height: auto !important;
+    overflow: hidden;
+  }  #root > .resorts-page #resort { display: flex; flex-wrap: wrap; gap: 24px; }
+  #root > .resorts-page #resort > div { width: 100% !important; height: auto !important; }
+  #root > .resorts-page #resort > div:first-child { aspect-ratio: 593 / 536; height: auto !important; overflow: hidden; }
+  #root > .resorts-page #facilities,
+  #root > .resorts-page #gallery,
+  #root > .resorts-page #experiences { width: 100%; }
+  #root > .resorts-page #gallery { min-height: 360px; }
+  #root > .resorts-page > [data-node-id="538:1133"] { order: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+
+  #root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2942"],
+  #root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2965"],
+  #root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2990"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 24px;
+    padding: 24px 18px;
+  }
+
+  #root > .pricing-page [data-node-id="538:2951"],
+  #root > .pricing-page [data-node-id="538:2977"],
+  #root > .pricing-page [data-node-id="538:3001"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+  #root > .pricing-page [data-node-id="538:2952"],
+  #root > .pricing-page [data-node-id="538:3002"],
+  #root > .pricing-page [data-node-id="538:3009"] { display: contents !important; }
+  #root > .pricing-page [data-node-id="538:2953"],
+  #root > .pricing-page [data-node-id="538:2956"],
+  #root > .pricing-page [data-node-id="538:2959"],
+  #root > .pricing-page [data-node-id="538:2981"],
+  #root > .pricing-page [data-node-id="538:2984"],
+  #root > .pricing-page [data-node-id="538:2987"],
+  #root > .pricing-page [data-node-id="538:3006"],
+  #root > .pricing-page [data-node-id="538:3010"],
+  #root > .pricing-page [data-node-id="538:3013"] {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 112px;
+    height: auto;
+    margin: 0 !important;
+    align-self: stretch;
+  }
+  #root > .pricing-page [data-node-id="538:2962"],
+  #root > .pricing-page [data-node-id="538:2978"],
+  #root > .pricing-page [data-node-id="538:3003"] {
+    grid-column: 1 / -1;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  #root > .pricing-page > [data-node-id="538:3016"] > [data-node-id="538:3021"] { grid-template-columns: 1fr; }
+  #root > .pricing-page > [data-node-id="538:3016"] > [data-node-id="538:3021"] > div { min-height: 0; padding: 20px !important; }
+
+  #root > .contact-page > form[data-node-id="538:3685"] > div,
+  #root > .contact-page > form[data-node-id="538:3685"] > div > div {
+    width: 100% !important;
+    min-width: 0;
+  }
+  #root > .contact-page > form[data-node-id="538:3685"] [data-node-id="538:3696"],
+  #root > .contact-page > form[data-node-id="538:3685"] [data-node-id="538:3700"],
+  #root > .contact-page > form[data-node-id="538:3685"] [data-node-id="538:3704"],
+  #root > .contact-page > form[data-node-id="538:3685"] [data-node-id="538:3708"] {
+    width: 100% !important;
+  }
+  #root > .contact-page > form[data-node-id="538:3685"] input,
+  #root > .contact-page > form[data-node-id="538:3685"] textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #root > .contact-page > [data-node-id="538:3665"] [data-node-id="538:3684"] {
+    width: 100%;
+    height: clamp(280px, 65vw, 420px);
+  }
+  #root > .contact-page > form[data-node-id="538:3685"] [data-node-id="538:3689"] {
+    white-space: normal;
+    font-size: clamp(26px, 6vw, 42px) !important;
+  }
+  #root > .home-page [data-node-id="538:242"],
+  #root > .home-page [data-node-id="538:263"],
+  #root > .home-page [data-node-id="538:270"],
+  #root > .home-page [data-node-id="538:309"],
+  #root > .home-page [data-node-id="538:362"],
+  #root > .home-page [data-node-id="538:399"],
+  #root > .home-page [data-node-id="538:439"],
+  #root > .home-page [data-node-id="538:453"],
+  #root > .home-page [data-node-id="538:513"],
+  #root > .home-page [data-node-id="538:521"],
+  #root > .resorts-page > [data-node-id="538:1105"],
+  #root > .resorts-page > [data-node-id="538:1127"],
+  #root > .resorts-page > [data-node-id="538:1132"],
+  #root > .resorts-page > [data-node-id="538:1171"],
+  #root > .resorts-page > [data-node-id="538:1196"],
+  #root > .experiences-page > [data-node-id="538:1492"],
+  #root > .experiences-page > [data-node-id="538:1497"],
+  #root > .experiences-page > [data-node-id="538:1648"],
+  #root > .experiences-page > [data-node-id="538:1803"],
+  #root > .facilities-page > [data-node-id="538:1950"],
+  #root > .facilities-page > [data-node-id="538:2007"],
+  #root > .facilities-page > [data-node-id="538:2016"],
+  #root > .pricing-page > [data-node-id="538:2941"],
+  #root > .pricing-page > [data-node-id="538:3016"],
+  #root > .pricing-page > [data-node-id="538:3034"],
+  #root > .pricing-page > [data-node-id="538:3043"],
+  #root > .contact-page > [data-node-id="538:3665"],
+  #root > .contact-page > [data-node-id="538:3712"],
+  #root > .contact-page > [data-node-id="538:3721"] {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 38px clamp(18px, 5vw, 56px);
+    flex-shrink: 0;
+  }
+  #root > .home-page [data-node-id="538:242"],
+  #root > .home-page [data-node-id="538:263"],
+  #root > .home-page [data-node-id="538:270"],
+  #root > .home-page [data-node-id="538:309"],
+  #root > .home-page [data-node-id="538:362"],
+  #root > .home-page [data-node-id="538:399"],
+  #root > .home-page [data-node-id="538:439"],
+  #root > .home-page [data-node-id="538:453"],
+  #root > .home-page [data-node-id="538:513"] { order: 1; }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  #root > .home-page > [data-node-id="538:677"] > div:first-child,
+  #root > .resorts-page [data-node-id="538:978"] > div:first-child,
+  #root > .experiences-page [data-node-id="538:1365"] > div:first-child,
+  #root > .facilities-page [data-node-id="538:1823"] > div:first-child,
+  #root > .pricing-page [data-node-id="538:2814"] > div:first-child,
+  #root > .contact-page [data-node-id="538:3517"] > div:first-child {
+    display: block;
+    width: 150px;
+    margin-right: -35px;
+    transform: scale(0.78);
+    transform-origin: left center;
+  }
+}
+@media (max-width: 600px) {
+  .contact-confirmation-backdrop { padding: 16px; }
+  .contact-confirmation-modal { padding: 48px 24px 30px; }
+  #root > .pricing-page [data-node-id="538:2951"],
+  #root > .pricing-page [data-node-id="538:2977"],
+  #root > .pricing-page [data-node-id="538:3001"] { grid-template-columns: 1fr; }
+  #root > .resorts-page > [data-node-id="538:968"],
+  #root > .experiences-page > [data-node-id="538:1355"],
+  #root > .facilities-page > [data-node-id="538:1813"],
+  #root > .pricing-page > [data-node-id="538:2807"],
+  #root > .contact-page > [data-node-id="538:3516"] { min-height: 640px; }
+}
+@media (max-width: 1199px) {
+  #root > .resorts-page [data-node-id="538:978"],
+  #root > .experiences-page [data-node-id="538:1365"],
+  #root > .facilities-page [data-node-id="538:1823"],
+  #root > .pricing-page [data-node-id="538:2814"],
+  #root > .contact-page [data-node-id="538:3517"] {
+    left: 14px;
+    right: 14px;
+    top: 18px;
+    width: auto;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+  }
+  #root > .home-page > [data-node-id="538:677"],
+  #root > .resorts-page [data-node-id="538:978"],
+  #root > .experiences-page [data-node-id="538:1365"],
+  #root > .facilities-page [data-node-id="538:1823"],
+  #root > .pricing-page [data-node-id="538:2814"],
+  #root > .contact-page [data-node-id="538:3517"] { z-index: 8; }
+  #root > .resorts-page [data-node-id="538:978"] > div:nth-child(2),
+  #root > .experiences-page [data-node-id="538:1365"] > div:nth-child(2),
+  #root > .facilities-page [data-node-id="538:1823"] > div:nth-child(2),
+  #root > .pricing-page [data-node-id="538:2814"] > div:nth-child(2),
+  #root > .contact-page [data-node-id="538:3517"] > div:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 13px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 767px) {
+  #root > .home-page > [data-node-id="538:677"] > div:first-child,
+  #root > .resorts-page [data-node-id="538:978"] > div:first-child,
+  #root > .experiences-page [data-node-id="538:1365"] > div:first-child,
+  #root > .facilities-page [data-node-id="538:1823"] > div:first-child,
+  #root > .pricing-page [data-node-id="538:2814"] > div:first-child,
+  #root > .contact-page [data-node-id="538:3517"] > div:first-child { display: none; }
+}
+
+/* Override fixed desktop canvas dimensions on every compact viewport. */
+@media (max-width: 1199px) {
+  body.gvk-resorts-route,
+  body.gvk-experiences-route,
+  body.gvk-facilities-route,
+  body.gvk-pricing-route,
+  body.gvk-contact-route,
+  body.gvk-resorts-route #root,
+  body.gvk-experiences-route #root,
+  body.gvk-facilities-route #root,
+  body.gvk-pricing-route #root,
+  body.gvk-contact-route #root {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+  body.gvk-resorts-route #root > .resorts-page,
+  body.gvk-experiences-route #root > .experiences-page,
+  body.gvk-facilities-route #root > .facilities-page,
+  body.gvk-pricing-route #root > .pricing-page,
+  body.gvk-contact-route #root > .contact-page {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* Shared fixed navigation: identical placement on every route, with a solid backdrop after the hero. */
+#root :is(
+  .home-page [data-node-id="538:677"],
+  .resorts-page [data-node-id="538:978"],
+  .experiences-page [data-node-id="538:1365"],
+  .facilities-page [data-node-id="538:1823"],
+  .pricing-page [data-node-id="538:2814"],
+  .contact-page [data-node-id="538:3517"]
+) {
+  position: fixed !important;
+  z-index: 10000 !important;
+  top: 16px !important;
+  left: 50% !important;
+  right: auto !important;
+  width: min(1240px, calc(100vw - 48px)) !important;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 18px !important;
+  gap: 16px !important;
+  justify-content: space-between !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(22, 25, 29, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateX(-50%) !important;
+  transition: background-color 420ms ease, border-color 420ms ease, box-shadow 420ms ease, backdrop-filter 420ms ease;
+}
+body.gvk-nav-scrolled #root :is(
+  .home-page [data-node-id="538:677"],
+  .resorts-page [data-node-id="538:978"],
+  .experiences-page [data-node-id="538:1365"],
+  .facilities-page [data-node-id="538:1823"],
+  .pricing-page [data-node-id="538:2814"],
+  .contact-page [data-node-id="538:3517"]
+) {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(32, 36, 43, 0.96);
+  box-shadow: 0 12px 32px rgba(18, 21, 25, 0.2);
+}
+#root :is(
+  .home-page [data-node-id="538:677"],
+  .resorts-page [data-node-id="538:978"],
+  .experiences-page [data-node-id="538:1365"],
+  .facilities-page [data-node-id="538:1823"],
+  .pricing-page [data-node-id="538:2814"],
+  .contact-page [data-node-id="538:3517"]
+) > div:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  gap: clamp(12px, 1.6vw, 25px);
+}
+
+/* Keep the pricing offer panels consistent with the supplied staggered-stat layout. */
+#root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2942"],
+#root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2965"],
+#root > .pricing-page > [data-node-id="538:2941"] > [data-node-id="538:2990"] {
+  width: 1240px;
+  min-height: 0;
+  height: auto;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: 32px 16px;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+/* Mobile Navigation UI & Action Bar */
+@media (min-width: 1024px) {
+  .gvk-mobile-ui,
+  #mobile-nav-root {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   ENHANCED 3D SECTION & CARD SCROLL REVEAL ANIMATIONS
+   ========================================================================== */
+.gvk-motion-pending {
+  opacity: 0 !important;
+  filter: blur(8px) !important;
+  transform: perspective(1000px) rotateX(18deg) translate3d(0, 95px, -60px) scale(0.93) !important;
+  transform-origin: center top !important;
+  transform-style: preserve-3d !important;
+  backface-visibility: hidden !important;
+  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 950ms cubic-bezier(0.16, 1, 0.3, 1),
+              filter 850ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: var(--gvk-motion-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.gvk-motion-pending.gvk-motion-visible {
+  opacity: 1 !important;
+  filter: blur(0px) !important;
+  transform: perspective(1000px) rotateX(0deg) translate3d(0, 0, 0) scale(1) !important;
+}
+
+/* 3D Staggered Cascading Card & Element Reveals */
+.gvk-gallery-card-reveal,
+.gvk-card-reveal,
+.gvk-home-guest-card,
+.gvk-amenity-card,
+.gvk-experience-card,
+.gvk-pricing-card,
+.gvk-facility-card,
+.gvk-contact-card {
+  opacity: 0 !important;
+  filter: blur(6px) !important;
+  transform: perspective(900px) rotateX(16deg) translate3d(0, 60px, -40px) scale(0.94) !important;
+  transform-origin: center top !important;
+  transform-style: preserve-3d !important;
+  backface-visibility: hidden !important;
+  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
+              filter 800ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: var(--gvk-motion-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.gvk-gallery-card-reveal.gvk-motion-visible,
+.gvk-card-reveal.gvk-motion-visible,
+.gvk-home-guest-card.gvk-motion-visible,
+.gvk-amenity-card.gvk-motion-visible,
+.gvk-experience-card.gvk-motion-visible,
+.gvk-pricing-card.gvk-motion-visible,
+.gvk-facility-card.gvk-motion-visible,
+.gvk-contact-card.gvk-motion-visible {
+  opacity: 1 !important;
+  filter: blur(0px) !important;
+  transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0) scale(1) !important;
+}
+
+/* Experiences & Facilities Directional 3D Perspective (Left / Right Alternating) */
+.gvk-directional-motion-part {
+  opacity: 0 !important;
+  filter: blur(6px) !important;
+  transform-style: preserve-3d !important;
+  backface-visibility: hidden !important;
+  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 950ms cubic-bezier(0.16, 1, 0.3, 1),
+              filter 850ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: var(--gvk-direction-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.gvk-directional-motion-part.gvk-direction-from-left {
+  transform: perspective(1000px) translate3d(-90px, 35px, -50px) rotateY(15deg) rotateX(6deg) scale(0.93) !important;
+  transform-origin: left center !important;
+}
+
+.gvk-directional-motion-part.gvk-direction-from-right {
+  transform: perspective(1000px) translate3d(90px, 35px, -50px) rotateY(-15deg) rotateX(6deg) scale(0.93) !important;
+  transform-origin: right center !important;
+}
+
+.gvk-directional-motion-part.gvk-motion-visible {
+  opacity: 1 !important;
+  filter: blur(0px) !important;
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gvk-motion-pending,
+  .gvk-gallery-card-reveal,
+  .gvk-card-reveal,
+  .gvk-home-guest-card,
+  .gvk-amenity-card,
+  .gvk-experience-card,
+  .gvk-pricing-card,
+  .gvk-facility-card,
+  .gvk-contact-card,
+  .gvk-directional-motion-part {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Hero Staggered 3D Reveal Animation
+   On initial page open: Hero background image displays first.
+   After image is displayed, hero text and buttons animate and reveal smoothly.
+   ========================================================================== */
+
+@keyframes gvk-hero-reveal-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translateY(32px) rotateX(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg);
+  }
+}
+
+.gvk-hero-anim-subtitle,
+[data-node-id="538:806"],
+[data-node-id="538:970"],
+[data-node-id="538:1357"],
+[data-node-id="538:1815"],
+[data-node-id="538:2809"],
+[data-node-id="538:2201"],
+[data-node-id="538:3646"],
+[data-node-id="538:3231"] {
+  opacity: 0;
+  animation: gvk-hero-reveal-3d 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+  will-change: transform, opacity;
+}
+
+.gvk-hero-anim-title,
+[data-node-id="538:807"],
+[data-node-id="538:971"],
+[data-node-id="538:1358"],
+[data-node-id="538:1816"],
+[data-node-id="538:2810"],
+[data-node-id="538:2202"],
+[data-node-id="538:3647"],
+[data-node-id="538:3232"] {
+  opacity: 0;
+  animation: gvk-hero-reveal-3d 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+  will-change: transform, opacity;
+}
+
+.gvk-hero-anim-desc,
+[data-node-id="538:808"],
+[data-node-id="538:972"],
+[data-node-id="538:1359"],
+[data-node-id="538:1817"],
+[data-node-id="538:2811"],
+[data-node-id="538:2203"],
+[data-node-id="538:3648"],
+[data-node-id="538:3233"] {
+  opacity: 0;
+  animation: gvk-hero-reveal-3d 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.68s both;
+  will-change: transform, opacity;
+}
+
+.gvk-hero-anim-btn,
+[data-node-id="538:809"],
+[data-node-id="538:973"],
+[data-node-id="538:1360"],
+[data-node-id="538:1818"],
+[data-node-id="538:2812"],
+[data-node-id="538:2204"],
+[data-node-id="538:3649"] {
+  opacity: 0;
+  animation: gvk-hero-reveal-3d 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.84s both;
+  will-change: transform, opacity;
+}
+
+.gvk-hero-anim-pills,
+[data-node-id="538:814"],
+[data-node-id="538:977"],
+[data-node-id="538:1364"],
+[data-node-id="538:1822"],
+[data-node-id="538:2816"] {
+  opacity: 0;
+  animation: gvk-hero-reveal-3d 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.98s both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gvk-hero-anim-subtitle,
+  .gvk-hero-anim-title,
+  .gvk-hero-anim-desc,
+  .gvk-hero-anim-btn,
+  .gvk-hero-anim-pills,
+  [data-node-id="538:806"],
+  [data-node-id="538:807"],
+  [data-node-id="538:808"],
+  [data-node-id="538:809"],
+  [data-node-id="538:814"],
+  [data-node-id="538:970"],
+  [data-node-id="538:971"],
+  [data-node-id="538:972"],
+  [data-node-id="538:973"],
+  [data-node-id="538:977"],
+  [data-node-id="538:1357"],
+  [data-node-id="538:1358"],
+  [data-node-id="538:1359"],
+  [data-node-id="538:1360"],
+  [data-node-id="538:1364"],
+  [data-node-id="538:1815"],
+  [data-node-id="538:1816"],
+  [data-node-id="538:1817"],
+  [data-node-id="538:1818"],
+  [data-node-id="538:1822"],
+  [data-node-id="538:2809"],
+  [data-node-id="538:2810"],
+  [data-node-id="538:2811"],
+  [data-node-id="538:2812"],
+  [data-node-id="538:2816"],
+  [data-node-id="538:2201"],
+  [data-node-id="538:2202"],
+  [data-node-id="538:2203"],
+  [data-node-id="538:2204"],
+  [data-node-id="538:3646"],
+  [data-node-id="538:3647"],
+  [data-node-id="538:3648"],
+  [data-node-id="538:3649"],
+  [data-node-id="538:3231"],
+  [data-node-id="538:3232"],
+  [data-node-id="538:3233"] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+

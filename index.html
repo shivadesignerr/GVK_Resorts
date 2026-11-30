@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- figma:head-start -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#3e2005" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+    <title>GVK Resorts</title>
+    <style>
+      html {
+        overflow-x: hidden;
+        overflow-y: scroll;
+        scrollbar-gutter: stable;
+        background: #f7f5ef;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        background: #f7f5ef;
+      }
+      #root {
+        width: 1440px;
+        margin: 0 auto;
+        zoom: var(--gvk-scale, 1);
+      }
+      @supports not (zoom: 1) {
+        #root {
+          transform: scale(var(--gvk-scale, 1));
+          transform-origin: top center;
+        }
+      }
+    </style>
+    <script>
+      (function() {
+        var w = window.innerWidth || document.documentElement.clientWidth;
+        var isBooking = window.location.pathname.startsWith('/booking');
+        var scale = isBooking ? 1 : (w >= 1400 ? 1 : Math.min(1, w / 1440));
+        document.documentElement.style.setProperty('--gvk-scale', String(scale));
+      })();
+    </script>
+    <!-- figma:head-end -->
+  </head>
+  <body>
+    <!-- figma:body-start -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- figma:body-end -->
+  </body>
+</html>

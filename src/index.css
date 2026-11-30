@@ -160,11 +160,12 @@ body.gvk-pricing-route #root > .pricing-page {
   overflow: hidden;
   border-top: 1px solid rgba(124, 81, 10, 0.3);
   border-bottom: 1px solid rgba(124, 81, 10, 0.3);
-  background: #3e2005;
+  background: #7c510a;
   color: #f5ebd7;
 }
 
 .home-marquee-window {
+  background-color: #7c510a !important;
   overflow: hidden !important;
 }
 

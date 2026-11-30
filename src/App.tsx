@@ -130,7 +130,7 @@ type BackgroundBorderProps = {
 
 function BackgroundBorder({ className, property1 = "Default" }: BackgroundBorderProps) {
   return (
-    <div className={className || "bg-[#3e2005] border-[rgba(124,81,10,0.3)] border-b border-solid border-t h-[48px] overflow-clip relative w-[1277px]"} data-node-id="546:281">
+    <div className={className || "bg-[#7c510a] border-[rgba(255,255,255,0.2)] border-b border-solid border-t h-[48px] overflow-clip relative w-[1277px]"} data-node-id="546:281">
       <div className="absolute h-[18px] left-0 top-[14px] w-[2531px] home-marquee-track" data-node-id="538:921" data-name="Container">
         <div className="absolute bottom-0 content-stretch flex gap-[24px] items-center left-0 pl-[12px] pr-[1370.02px] top-0 w-[1277px]" data-node-id="538:922" data-name="Container">
           <div className="content-stretch flex flex-col items-start relative shrink-0" data-node-id="538:923" data-name="Container">
@@ -1166,7 +1166,7 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-      <BackgroundBorder className="absolute bg-[#3e2005] border-[rgba(124,81,10,0.3)] border-b border-solid border-t h-[48px] left-0 overflow-hidden right-0 top-[869px] home-marquee-window" />
+      <BackgroundBorder className="absolute bg-[#7c510a] border-[rgba(255,255,255,0.2)] border-b border-solid border-t h-[48px] left-0 overflow-hidden right-0 top-[869px] home-marquee-window" />
     </div>
   );
 }

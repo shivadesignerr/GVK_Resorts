@@ -1560,7 +1560,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               <button
                                 type="button"
                                 onClick={() => setCalendarOpen(false)}
-                                className="px-[14px] py-[6px] bg-[#1e252b] hover:bg-[#2c353f] text-white text-[12px] font-['Lora:Medium'] font-medium rounded-[3px] transition-colors cursor-pointer"
+                                className="px-[14px] py-[6px] bg-[#20242b] hover:bg-[#7c510a] text-white text-[12px] font-['Lora:Medium'] font-medium rounded-[3px] transition-colors cursor-pointer"
                               >
                                 {selectedDate ? `SELECT ${daysCount} ${daysCount === 1 ? "DAY" : "DAYS"} ✓` : "CLOSE"}
                               </button>
@@ -1775,7 +1775,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                       <button
                         type="submit"
                         disabled={!isFormValid}
-                        className="bg-[#1e252b] hover:bg-[#2c353f] text-white px-[36px] py-[14px] rounded-[3px] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#1e252b] disabled:hover:shadow-none"
+                        className="bg-[#20242b] hover:bg-[#7c510a] text-white px-[36px] py-[14px] rounded-[3px] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#20242b] disabled:hover:shadow-none"
                       >
                         REVIEW DETAILS →
                       </button>
@@ -1899,7 +1899,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           setBookingStep(3);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        className="w-full sm:w-auto px-[32px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] font-medium text-[14px] rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer"
+                        className="w-full sm:w-auto px-[32px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer"
                       >
                         PROCEED TO PAYMENT →
                       </button>
@@ -2235,7 +2235,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                       }
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="w-full sm:w-auto px-[32px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] disabled:opacity-60 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
+                    className="w-full sm:w-auto px-[32px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-60 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
                   >
                     {isOrderCreating ? (
                       <>
@@ -2835,7 +2835,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               setCardStage("otp");
                               window.scrollTo({ top: 0, behavior: "smooth" });
                             }}
-                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
+                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
                           >
                             PROCEED TO VERIFY OTP →
                           </button>
@@ -3042,7 +3042,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 setCardOtp(["", "", "", "", "", ""]);
                                 setCardOtpError("");
                               }}
-                              className="text-[#7c510a] font-['Lora:Medium'] hover:underline cursor-pointer"
+                              className="text-[#20242b] hover:text-[#7c510a] font-['Lora:Medium'] hover:underline cursor-pointer transition-colors"
                             >
                               Resend OTP
                             </button>
@@ -3087,7 +3087,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 completeBooking("CARD");
                               }, 1000);
                             }}
-                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] disabled:opacity-50 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
+                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-50 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
                           >
                             {isVerifyingCardOtp ? (
                               <>
@@ -3320,7 +3320,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               setNetBankingStage("account-details");
                               window.scrollTo({ top: 0, behavior: "smooth" });
                             }}
-                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
+                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
                           >
                             CONTINUE TO NET BANKING →
                           </button>
@@ -3522,7 +3522,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                   <button
                                     type="button"
                                     onClick={() => setShowNetBankingPassword(!showNetBankingPassword)}
-                                    className="absolute right-[12px] top-1/2 -translate-y-1/2 text-[11px] font-['Lora:Medium'] text-[#7c510a] hover:underline cursor-pointer"
+                                    className="absolute right-[12px] top-1/2 -translate-y-1/2 text-[11px] font-['Lora:Medium'] text-[#20242b] hover:text-[#7c510a] hover:underline cursor-pointer transition-colors"
                                   >
                                     {showNetBankingPassword ? "HIDE" : "SHOW"}
                                   </button>
@@ -3665,7 +3665,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 setNetBankingStage("bank-otp");
                                 window.scrollTo({ top: 0, behavior: "smooth" });
                               }}
-                              className="w-full sm:w-auto px-[36px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
+                              className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
                             >
                               REQUEST OTP FOR TRANSACTION →
                             </button>
@@ -3873,7 +3873,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 setNetBankingOtp(["", "", "", "", "", ""]);
                                 setNetBankingOtpError("");
                               }}
-                              className="text-[#7c510a] font-['Lora:Medium'] hover:underline cursor-pointer"
+                              className="text-[#20242b] hover:text-[#7c510a] font-['Lora:Medium'] hover:underline cursor-pointer transition-colors"
                             >
                               Resend OTP
                             </button>
@@ -3918,7 +3918,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 completeBooking(`NB-${selectedBank.replace(/\s+/g, "").slice(0, 8).toUpperCase()}`);
                               }, 1000);
                             }}
-                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#1e252b] hover:bg-[#2c353f] disabled:opacity-50 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
+                            className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-50 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
                           >
                             {isVerifyingNetBankingOtp ? (
                               <>
@@ -4088,7 +4088,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                   setIsUpiWaitingModalOpen(false);
                   completeBooking(`UPI-${(selectedUpiApp || "APP").toUpperCase()}`);
                 }}
-                className="w-full py-[12px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all cursor-pointer shadow-sm"
+                className="w-full py-[12px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all cursor-pointer shadow-sm"
               >
                 I HAVE APPROVED IN {selectedUpiApp === "phonepe" ? "PHONEPE" : selectedUpiApp === "gpay" ? "GOOGLE PAY" : "PAYTM"} →
               </button>
@@ -4096,7 +4096,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
               <button
                 type="button"
                 onClick={() => setIsUpiWaitingModalOpen(false)}
-                className="w-full py-[10px] text-[#5c6470] hover:text-[#1e252b] font-['Lora:Medium'] font-medium text-[13px] transition-colors cursor-pointer"
+                className="w-full py-[10px] text-[#20242b] hover:text-[#7c510a] font-['Lora:Medium'] font-medium text-[13px] transition-colors cursor-pointer"
               >
                 Cancel and try another payment method
               </button>
@@ -4220,7 +4220,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                 </a>
                 <a
                   href="tel:+916302848001"
-                  className="sm:w-auto py-[12px] px-[20px] bg-[#1e252b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[13px] uppercase tracking-wide rounded-[3px] transition-colors no-underline flex items-center justify-center gap-[8px] shadow-sm text-center"
+                  className="sm:w-auto py-[12px] px-[20px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[13px] uppercase tracking-wide rounded-[3px] transition-colors no-underline flex items-center justify-center gap-[8px] shadow-sm text-center"
                 >
                   <span>📞</span>
                   <span>CALL RESORT (+91 63028 48001)</span>
@@ -4232,7 +4232,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="w-full py-[12px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] font-medium text-[14px] rounded-[3px] transition-colors cursor-pointer text-center flex items-center justify-center gap-[6px]"
+                className="w-full py-[12px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] rounded-[3px] transition-colors cursor-pointer text-center flex items-center justify-center gap-[6px]"
               >
                 <span>🖨️</span>
                 <span>PRINT / SAVE RECEIPT</span>
@@ -4366,7 +4366,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
               <button
                 type="button"
                 onClick={() => setShowAllBookingsModal(false)}
-                className="px-[24px] py-[8px] bg-[#1e252b] hover:bg-[#2c353f] text-white font-['Lora:Medium'] text-[13px] rounded-[3px] cursor-pointer"
+                className="px-[24px] py-[8px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] text-[13px] rounded-[3px] cursor-pointer"
               >
                 Close
               </button>

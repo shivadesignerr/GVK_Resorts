@@ -87,9 +87,9 @@ export default function Navbar({ className = "", activePath }: NavbarProps) {
         <div className="flex items-center gap-[12px]">
           <a
             href="/booking"
-            className="hidden sm:inline-flex bg-white hover:bg-[#faf7f2] border border-solid border-white items-center px-[22px] md:px-[28px] py-[10px] md:py-[12px] rounded-[4px] gvk-button-52 no-underline cursor-pointer shadow-md hover:shadow-lg transition-all"
+            className="hidden sm:inline-flex bg-white border border-solid border-white items-center px-[22px] md:px-[28px] py-[10px] md:py-[12px] rounded-[4px] gvk-button-52 no-underline cursor-pointer shadow-md hover:shadow-lg transition-all group"
           >
-            <span className="font-['Lora:Medium'] font-medium text-[13px] md:text-[14px] text-[#7c510a] whitespace-nowrap uppercase tracking-[0.5px]">
+            <span className="font-['Lora:Medium'] font-medium text-[13px] md:text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap uppercase tracking-[0.5px] transition-colors">
               BOOK NOW →
             </span>
           </a>
@@ -137,7 +137,7 @@ export default function Navbar({ className = "", activePath }: NavbarProps) {
             <a
               href="/booking"
               onClick={() => setMobileMenuOpen(false)}
-              className="mt-[8px] bg-white text-[#7c510a] text-center font-['Lora:Medium'] font-medium py-[14px] rounded-[4px] text-[14px] uppercase tracking-[1px] no-underline shadow-md"
+              className="mt-[8px] bg-white text-[#20242b] hover:text-[#7c510a] text-center font-['Lora:Medium'] font-medium py-[14px] rounded-[4px] text-[14px] uppercase tracking-[1px] no-underline shadow-md transition-colors"
             >
               BOOK NOW →
             </a>

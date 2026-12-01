@@ -125,8 +125,8 @@ export default function PricingPage() {
           Compare our day outing, celebration, and overnight options to understand what each experience includes before you book.
         </p>
         <div className="content-stretch flex items-center relative shrink-0 gvk-hero-anim-btn">
-          <a aria-label="Book your stay at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex h-[52px] items-center px-[32px] py-[24px] relative rounded-[2px] shrink-0 gvk-button-52 cursor-pointer no-underline hover:bg-[#faf7f2] shadow-md hover:shadow-lg transition-all" data-node-id="538:2812">
-            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap" data-node-id="538:2813">
+          <a aria-label="Book your stay at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex h-[52px] items-center px-[32px] py-[24px] relative rounded-[2px] shrink-0 gvk-button-52 cursor-pointer no-underline shadow-md hover:shadow-lg transition-all group" data-node-id="538:2812">
+            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap transition-colors" data-node-id="538:2813">
               BOOK YOUR STAY →
             </p>
           </a>
@@ -220,7 +220,7 @@ export default function PricingPage() {
                 </p>
               </div>
             </div>
-            <a aria-label="Book day outing at GVK Resorts" href="/booking?experience=day-outing" className="bg-[var(--charcoal-headings,#20242b)] col-1 content-stretch flex h-[52px] items-center justify-center ml-[163px] mt-[432px] p-[8px] relative rounded-[4px] row-1 w-[245px] gvk-button-52 cursor-pointer no-underline hover:bg-[#2c323c] transition-colors" data-node-id="538:2962">
+            <a aria-label="Book day outing at GVK Resorts" href="/booking?experience=day-outing" className="bg-[var(--charcoal-headings,#20242b)] col-1 content-stretch flex h-[52px] items-center justify-center ml-[163px] mt-[432px] p-[8px] relative rounded-[4px] row-1 w-[245px] gvk-button-52 cursor-pointer no-underline hover:bg-[#7c510a] transition-colors" data-node-id="538:2962">
               <div className="content-stretch flex items-center px-[32px] py-[16px] relative rounded-[5px] shrink-0" data-node-id="538:2963">
                 <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="538:2964">
                   BOOK DAY OUTING →
@@ -286,7 +286,7 @@ export default function PricingPage() {
             </div>
           </div>
           <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="538:2977">
-            <a aria-label="Plan your celebration at GVK Resorts" href="/booking?experience=celebrations" className="bg-[var(--charcoal-headings,#20242b)] col-1 content-stretch flex h-[52px] items-center justify-center ml-[155.5px] mt-[442.25px] p-[8px] relative rounded-[4px] row-1 w-[245px] gvk-button-52 cursor-pointer no-underline hover:bg-[#2c323c] transition-colors" data-node-id="538:2978">
+            <a aria-label="Plan your celebration at GVK Resorts" href="/booking?experience=celebrations" className="bg-[var(--charcoal-headings,#20242b)] col-1 content-stretch flex h-[52px] items-center justify-center ml-[155.5px] mt-[442.25px] p-[8px] relative rounded-[4px] row-1 w-[245px] gvk-button-52 cursor-pointer no-underline hover:bg-[#7c510a] transition-colors" data-node-id="538:2978">
               <div className="content-stretch flex items-center px-[32px] py-[16px] relative rounded-[5px] shrink-0" data-node-id="538:2979">
                 <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="538:2980">
                   PLAN YOUR CELEBRATION →
@@ -397,7 +397,7 @@ export default function PricingPage() {
           </div>
           <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="538:3001">
             <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-[150px] mt-[129px] place-items-start relative row-1" data-node-id="538:3002">
-              <a aria-label="Book overnight stay at GVK Resorts" href="/booking?experience=overnight-stay" className="bg-[var(--charcoal-headings,#20242b)] col-1 content-stretch flex h-[52px] items-center justify-center ml-0 mt-[308.75px] p-[8px] relative rounded-[4px] row-1 w-[245px] gvk-button-52 cursor-pointer no-underline hover:bg-[#2c323c] transition-colors" data-node-id="538:3003">
+              <a aria-label="Book overnight stay at GVK Resorts" href="/booking?experience=overnight-stay" className="bg-[var(--charcoal-headings,#20242b)] col-1 content-stretch flex h-[52px] items-center justify-center ml-0 mt-[308.75px] p-[8px] relative rounded-[4px] row-1 w-[245px] gvk-button-52 cursor-pointer no-underline hover:bg-[#7c510a] transition-colors" data-node-id="538:3003">
                 <div className="content-stretch flex items-center px-[32px] py-[16px] relative rounded-[5px] shrink-0" data-node-id="538:3004">
                   <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="538:3005">
                     BOOK OVERNIGHT STAY →
@@ -515,8 +515,8 @@ export default function PricingPage() {
             Choose your date and book the entire resort for your group.
           </p>
         </div>
-        <a aria-label="Book now at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex h-[52px] items-center px-[64px] py-[24px] relative rounded-[4px] shrink-0 gvk-button-52 cursor-pointer no-underline hover:bg-[#faf7f2] shadow-md hover:shadow-lg transition-all" data-node-id="538:3040">
-          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap" data-node-id="538:3041">
+        <a aria-label="Book now at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex h-[52px] items-center px-[64px] py-[24px] relative rounded-[4px] shrink-0 gvk-button-52 cursor-pointer no-underline shadow-md hover:shadow-lg transition-all group" data-node-id="538:3040">
+          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap transition-colors" data-node-id="538:3041">
             BOOK NOW →
           </p>
         </a>

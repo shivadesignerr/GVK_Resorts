@@ -511,7 +511,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <a href="/facilities" className="[word-break:break-word] font-['Lora:SemiBold'] font-semibold leading-[25px] relative shrink-0 text-[#253775] hover:text-[#7c510a] transition-colors cursor-pointer no-underline text-[14px] text-center uppercase w-full" data-node-id="538:361">
+        <a href="/facilities" className="[word-break:break-word] font-['Lora:SemiBold'] font-semibold leading-[25px] relative shrink-0 text-[#20242b] hover:text-[#7c510a] transition-colors cursor-pointer no-underline text-[14px] text-center uppercase w-full" data-node-id="538:361">
           view all facilities →
         </a>
       </div>
@@ -725,7 +725,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <a href="/gallery" className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[25px] min-w-full relative shrink-0 text-[#253775] hover:text-[#7c510a] transition-colors cursor-pointer no-underline text-[14px] text-center uppercase w-[min-content]" data-node-id="538:452">{` VIEW FULL GALLERY →`}</a>
+          <a href="/gallery" className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[25px] min-w-full relative shrink-0 text-[#20242b] hover:text-[#7c510a] transition-colors cursor-pointer no-underline text-[14px] text-center uppercase w-[min-content]" data-node-id="538:452">{` VIEW FULL GALLERY →`}</a>
         </div>
       </div>
       <div className="absolute content-stretch flex gap-[48px] items-center justify-center left-[99px] px-[16px] py-[32px] top-[7009.48px] w-[1242px]" data-node-id="538:453">
@@ -755,8 +755,8 @@ export default function HomePage() {
               </div>
             </div>
             <div className="content-stretch flex gap-[28px] items-center relative shrink-0" data-node-id="538:464">
-              <a href="https://www.google.com/maps/dir/?api=1&destination=Survey%20No.%2042%2F2%2C%20Warangal%20-%20Mulugu%20Road%2C%20Near%20Ghanpur%2C%20Warangal%2C%20Telangana%20506002%2C%20India" target="_blank" rel="noreferrer" aria-label="Get directions to GVK Resorts" className="bg-white content-stretch flex items-center p-[16px] relative rounded-[2px] shrink-0 no-underline gvk-button-52" data-node-id="538:465">
-                <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[#20242b] text-[14px] whitespace-nowrap" data-node-id="538:466">
+              <a href="https://www.google.com/maps/dir/?api=1&destination=Survey%20No.%2042%2F2%2C%20Warangal%20-%20Mulugu%20Road%2C%20Near%20Ghanpur%2C%20Warangal%2C%20Telangana%20506002%2C%20India" target="_blank" rel="noreferrer" aria-label="Get directions to GVK Resorts" className="bg-white content-stretch flex items-center p-[16px] relative rounded-[2px] shrink-0 no-underline gvk-button-52 transition-colors group" data-node-id="538:465">
+                <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[#20242b] group-hover:text-[#7c510a] text-[14px] whitespace-nowrap transition-colors" data-node-id="538:466">
                   GET DIRECTIONS →
                 </p>
               </a>
@@ -823,8 +823,8 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <a href="/booking" className="border border-[#8b8b8b] border-solid content-stretch flex items-center justify-center px-[40px] py-[16px] relative rounded-[2px] shrink-0 w-[500px] no-underline hover:bg-[#20242b] hover:text-white transition-colors cursor-pointer group" data-node-id="538:499">
-            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[25px] relative shrink-0 text-[18px] text-black group-hover:text-white text-center uppercase whitespace-nowrap transition-colors" data-node-id="538:500">
+          <a href="/booking" className="bg-[#20242b] hover:bg-[#7c510a] border border-[#20242b] hover:border-[#7c510a] border-solid content-stretch flex items-center justify-center px-[40px] py-[16px] relative rounded-[2px] shrink-0 w-[500px] no-underline transition-colors cursor-pointer group shadow-sm hover:shadow-md" data-node-id="538:499">
+            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[25px] relative shrink-0 text-[18px] text-white text-center uppercase whitespace-nowrap transition-colors" data-node-id="538:500">
               REVIEW DETAILS →
             </p>
           </a>
@@ -894,8 +894,8 @@ export default function HomePage() {
             Choose your date and book the entire resort for your group.
           </p>
         </div>
-        <a href="/booking" aria-label="Book your stay at GVK Resorts" className="bg-white hover:bg-[#faf7f2] border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[4px] shrink-0 no-underline cursor-pointer gvk-button-52 shadow-md hover:shadow-lg transition-all" data-node-id="538:519">
-          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[#7c510a] text-[14px] whitespace-nowrap" data-node-id="538:520">
+        <a href="/booking" aria-label="Book your stay at GVK Resorts" className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[4px] shrink-0 no-underline cursor-pointer gvk-button-52 shadow-md hover:shadow-lg transition-all group" data-node-id="538:519">
+          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[#20242b] group-hover:text-[#7c510a] text-[14px] whitespace-nowrap transition-colors" data-node-id="538:520">
             BOOK NOW →
           </p>
         </a>
@@ -939,8 +939,8 @@ export default function HomePage() {
           <p className="leading-[25px] whitespace-pre">unforgettable group moments.</p>
         </div>
         <div className="content-stretch flex gap-[25px] h-[52px] items-center relative shrink-0 gvk-hero-anim-btn" data-node-id="538:809">
-          <a aria-label="Book now at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[4px] shrink-0 gvk-button-52 cursor-pointer no-underline hover:bg-[#faf7f2] shadow-md hover:shadow-lg transition-all" data-node-id="538:810">
-            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[#7e5b21] text-[14px] whitespace-nowrap" data-node-id="538:811">
+          <a aria-label="Book now at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[4px] shrink-0 gvk-button-52 cursor-pointer no-underline shadow-md hover:shadow-lg transition-all group" data-node-id="538:810">
+            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[#20242b] group-hover:text-[#7c510a] text-[14px] whitespace-nowrap transition-colors" data-node-id="538:811">
               BOOK NOW →
             </p>
           </a>

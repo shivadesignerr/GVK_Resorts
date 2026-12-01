@@ -130,8 +130,8 @@ export default function ResortsPage() {
           Explore the spaces, atmosphere, and experiences that make GVK Resorts a private destination in Warangal.
         </p>
         <div className="content-stretch flex gap-[25px] items-center relative shrink-0 gvk-hero-anim-btn" data-node-id="538:973">
-          <a href="/booking" aria-label="Book your stay at GVK Resorts" className="bg-white hover:bg-[#faf7f2] border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[2px] shrink-0 no-underline cursor-pointer gvk-button-52 shadow-md hover:shadow-lg transition-all" data-node-id="538:974">
-            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap" data-node-id="538:975">
+          <a href="/booking" aria-label="Book your stay at GVK Resorts" className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[2px] shrink-0 no-underline cursor-pointer gvk-button-52 shadow-md hover:shadow-lg transition-all group" data-node-id="538:974">
+            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap transition-colors" data-node-id="538:975">
               BOOK YOUR STAY →
             </p>
           </a>

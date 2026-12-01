@@ -135,8 +135,8 @@ export default function FacilitiesPage() {
           Discover the spaces and facilities at GVK Resorts, created for relaxation, recreation, comfortable stays, and memorable time together.
         </p>
         <div className="content-stretch flex gap-[25px] items-center relative shrink-0 gvk-hero-anim-btn" data-node-id="538:1818">
-          <a aria-label="Book your stay at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[2px] shrink-0 gvk-button-52 cursor-pointer no-underline hover:bg-[#faf7f2] shadow-md hover:shadow-lg transition-all" data-node-id="538:1819">
-            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap" data-node-id="538:1820">
+          <a aria-label="Book your stay at GVK Resorts" href="/booking" className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[2px] shrink-0 gvk-button-52 cursor-pointer no-underline shadow-md hover:shadow-lg transition-all group" data-node-id="538:1819">
+            <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap transition-colors" data-node-id="538:1820">
               BOOK YOUR STAY →
             </p>
           </a>
@@ -296,8 +296,8 @@ export default function FacilitiesPage() {
             Choose your date and book the entire resort for your group.
           </p>
         </div>
-        <div className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[4px] shrink-0" data-node-id="538:2013">
-          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap" data-node-id="538:2014">
+        <div className="bg-white border border-solid border-white content-stretch flex items-center px-[32px] py-[16px] relative rounded-[4px] shrink-0 group" data-node-id="538:2013">
+          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap transition-colors" data-node-id="538:2014">
             BOOK NOW →
           </p>
         </div>

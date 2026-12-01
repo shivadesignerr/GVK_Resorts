@@ -309,7 +309,7 @@ export default function FaqsPoliciesPage() {
                 setSearchQuery("");
                 setActiveCategoryFilter("ALL");
               }}
-              className="px-[24px] py-[10px] bg-[#7c510a] text-white text-[14px] font-['Lora:Medium'] rounded-[2px]"
+              className="px-[24px] py-[10px] bg-[#20242b] hover:bg-[#7c510a] text-white text-[14px] font-['Lora:Medium'] rounded-[2px] transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
@@ -399,7 +399,7 @@ export default function FaqsPoliciesPage() {
           </div></div>
           <a
             href="/contact"
-            className="shrink-0 bg-[#7c510a] hover:bg-[#654206] text-white px-[28px] py-[14px] rounded-[2px] font-['Lora:Medium'] text-[14px] tracking-wide transition-all shadow-sm no-underline whitespace-nowrap"
+            className="shrink-0 bg-[#20242b] hover:bg-[#7c510a] text-white px-[28px] py-[14px] rounded-[2px] font-['Lora:Medium'] text-[14px] tracking-wide transition-all shadow-sm no-underline whitespace-nowrap"
           >
             CONTACT OUR TEAM →
           </a>
@@ -438,10 +438,10 @@ export default function FaqsPoliciesPage() {
             <div className="mt-[16px] mb-[12px]">
               <a
                 href="/booking"
-                className="inline-flex bg-white hover:bg-[#faf7f2] border border-solid border-white items-center justify-center px-[48px] sm:px-[64px] py-[16px] rounded-[4px] gvk-button-52 no-underline transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 cursor-pointer group"
+                className="inline-flex bg-white border border-solid border-white items-center justify-center px-[48px] sm:px-[64px] py-[16px] rounded-[4px] gvk-button-52 no-underline transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 cursor-pointer group"
                 data-node-id="538:3295"
               >
-                <p className="font-['Lora:Medium'] font-medium text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap leading-none">
+                <p className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap leading-none transition-colors">
                   BOOK NOW →
                 </p>
               </a>

@@ -218,7 +218,7 @@ export default function ContactPage() {
               <p className="leading-[25px] mb-0">{`Speak with our team for booking `}</p>
               <p className="leading-[25px]">assistance and resort enquiries.</p>
             </div>
-            <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--charcoal-headings,#20242b)] hover:text-[var(--brown-accent,#7c510a)] uppercase w-full" data-node-id="538:3654">
+            <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase w-full" data-node-id="538:3654">
               CALL NOW →
             </a>
           </div>
@@ -231,7 +231,7 @@ export default function ContactPage() {
               <p className="leading-[25px] mb-0">{`Send us your questions and `}</p>
               <p className="leading-[25px]">{`we'll help you with the details.`}</p>
             </div>
-            <a href="mailto:hello@gvkresorts.com" className="font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--charcoal-headings,#20242b)] uppercase w-full" data-node-id="538:3659">
+            <a href="mailto:hello@gvkresorts.com" className="font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase w-full" data-node-id="538:3659">
               SEND EMAIL →
             </a>
           </div>
@@ -244,7 +244,7 @@ export default function ContactPage() {
               <p className="leading-[25px] mb-0">Message us directly for quick questions,</p>
               <p className="leading-[25px]">{` booking assistance, and enquiries.`}</p>
             </div>
-            <a href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking" target="_blank" rel="noopener noreferrer" className="font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--charcoal-headings,#20242b)] hover:text-[#25D366] uppercase w-full" data-node-id="538:3664">
+            <a href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking" target="_blank" rel="noopener noreferrer" className="font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase w-full" data-node-id="538:3664">
               CHAT ON WHATSAPP →
             </a>
           </div>
@@ -298,7 +298,7 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=Survey%20No.%2042%2F2%2C%20Warangal%20-%20Mulugu%20Road%2C%20Near%20Ghanpur%2C%20Warangal%2C%20Telangana%20506002%2C%20India" target="_blank" rel="noreferrer" className="bg-[var(--charcoal-headings,#20242b)] content-stretch flex items-center p-[16px] relative rounded-[2px] shrink-0 no-underline gvk-button-52" data-node-id="538:3682" aria-label="Get directions to GVK Resorts">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Survey%20No.%2042%2F2%2C%20Warangal%20-%20Mulugu%20Road%2C%20Near%20Ghanpur%2C%20Warangal%2C%20Telangana%20506002%2C%20India" target="_blank" rel="noreferrer" className="bg-[#20242b] hover:bg-[#7c510a] content-stretch flex items-center p-[16px] relative rounded-[2px] shrink-0 no-underline gvk-button-52 transition-colors" data-node-id="538:3682" aria-label="Get directions to GVK Resorts">
               <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-white whitespace-nowrap" data-node-id="538:3683">
                 GET DIRECTIONS →
               </p>
@@ -479,7 +479,7 @@ export default function ContactPage() {
               <p id="contact-confirmation-copy">We’ve successfully received your enquiry. We’ll get back to you shortly.</p>
               <button
                 type="button"
-                className="contact-confirmation-action gvk-button-52 w-full mt-6 py-[14px] text-[15px]"
+                className="contact-confirmation-action gvk-button-52 w-full mt-6 py-[14px] text-[15px] bg-[#20242b] hover:bg-[#7c510a] text-white rounded-[4px] cursor-pointer transition-colors"
                 onClick={() => setFormStatus('')}
               >
                 GOT IT
@@ -506,8 +506,8 @@ export default function ContactPage() {
             Choose your experience, select your date, and book the entire resort for your group.
           </p>
         </div>
-        <a href="/booking" className="bg-white hover:bg-[#faf7f2] border border-solid border-white content-stretch flex items-center px-[64px] relative rounded-[4px] shrink-0 gvk-button-52 no-underline cursor-pointer shadow-md hover:shadow-lg transition-all" data-node-id="538:3718">
-          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[color:var(--brown-accent,#7c510a)] whitespace-nowrap" data-node-id="538:3719">
+        <a href="/booking" className="bg-white border border-solid border-white content-stretch flex items-center px-[64px] relative rounded-[4px] shrink-0 gvk-button-52 no-underline cursor-pointer shadow-md hover:shadow-lg transition-all group" data-node-id="538:3718">
+          <p className="[word-break:break-word] font-['Lora:Medium'] font-medium leading-[normal] relative shrink-0 text-[14px] text-[#20242b] group-hover:text-[#7c510a] whitespace-nowrap transition-colors" data-node-id="538:3719">
             PLAN YOUR VISIT →
           </p>
         </a>

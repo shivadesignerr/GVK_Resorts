@@ -216,8 +216,8 @@ export default function GalleryPage() {
             Explore the resort through a collection of images showcasing its spaces, surroundings, accommodation, recreation, and gathering areas.
           </p>
           <div className="mt-[28px] content-stretch flex h-[52px] items-center justify-center relative shrink-0 gvk-hero-anim-btn">
-            <a href="/booking" className="bg-white hover:bg-[#faf7f2] border border-solid border-white content-stretch flex h-[52px] items-center justify-center px-[32px] py-[14px] relative rounded-[4px] shrink-0 no-underline gvk-button-52 shadow-md hover:shadow-lg transition-all" data-node-id="538:2204">
-              <span className="font-['Lora:Medium'] font-medium text-[#7c510a] text-[14px] uppercase whitespace-nowrap">
+            <a href="/booking" className="bg-white border border-solid border-white content-stretch flex h-[52px] items-center justify-center px-[32px] py-[14px] relative rounded-[4px] shrink-0 no-underline gvk-button-52 shadow-md hover:shadow-lg transition-all group" data-node-id="538:2204">
+              <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[14px] uppercase whitespace-nowrap transition-colors">
                 BOOK YOUR STAY →
               </span>
             </a>
@@ -518,9 +518,9 @@ export default function GalleryPage() {
           <div className="pt-[12px] flex flex-col items-center gap-[16px]">
             <a
               href="/booking"
-              className="bg-white border border-solid border-white inline-flex items-center justify-center px-[38px] py-0 h-[52px] rounded-[4px] no-underline gvk-button-52 shadow-lg hover:bg-[#faf7f2] transition-transform"
+              className="bg-white border border-solid border-white inline-flex items-center justify-center px-[38px] py-0 h-[52px] rounded-[4px] no-underline gvk-button-52 shadow-lg transition-transform group"
             >
-              <span className="font-['Lora:Medium'] font-medium text-[#7c510a] text-[14px] tracking-[1px] uppercase leading-none">
+              <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[14px] tracking-[1px] uppercase leading-none transition-colors">
                 BOOK NOW →
               </span>
             </a>

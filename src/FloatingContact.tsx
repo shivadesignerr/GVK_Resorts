@@ -1,7 +1,60 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export default function FloatingContact() {
   const [hoveredButton, setHoveredButton] = useState<string | null>(null);
+  const [overDarkSurface, setOverDarkSurface] = useState(false);
+  const callBtnRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let rafId = 0;
+    const evaluateCallButtonSurface = () => {
+      const btn = callBtnRef.current;
+      if (!btn) return;
+      const btnRect = btn.getBoundingClientRect();
+      const probeX = btnRect.left + btnRect.width / 2;
+      const probeY = btnRect.top + btnRect.height / 2;
+
+      const darkNodes = document.querySelectorAll<HTMLElement>(
+        'header:not(.gvk-navbar-wrapper), footer.gvk-footer, [class*="rgba(0,0,0,0.6"], [class*="rgba(0,0,0,0.7"], [class*="rgba(18,12,6"], [data-node-id="538:676"], [data-node-id="538:513"] > div, [data-node-id="538:1803"] > div, [data-node-id="538:2007"] > div, [data-node-id="538:2240"] > div, [data-node-id="538:3034"] > div, [data-node-id="538:3290"] > div, [data-node-id="538:3712"] > div',
+      );
+
+      let matchedDark = false;
+      for (let i = 0; i < darkNodes.length; i += 1) {
+        const rect = darkNodes[i].getBoundingClientRect();
+        if (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          probeX >= rect.left &&
+          probeX <= rect.right &&
+          probeY >= rect.top &&
+          probeY <= rect.bottom
+        ) {
+          matchedDark = true;
+          break;
+        }
+      }
+      setOverDarkSurface(matchedDark);
+    };
+
+    const scheduleCheck = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(evaluateCallButtonSurface);
+    };
+
+    evaluateCallButtonSurface();
+    const timer = window.setTimeout(evaluateCallButtonSurface, 160);
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
+    };
+  }, []);
 
   const phoneNumber = "+916302848001";
   const displayPhone = "+91 63028 48001";
@@ -59,11 +112,16 @@ export default function FloatingContact() {
           Call {displayPhone}
         </span>
         <a
+          ref={callBtnRef}
           href={`tel:${phoneNumber}`}
           onMouseEnter={() => setHoveredButton("call")}
           onMouseLeave={() => setHoveredButton(null)}
           aria-label={`Call ${displayPhone}`}
-          className="w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] rounded-full bg-[#20242b] hover:bg-[#7C510A] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(32,36,43,0.35)] hover:shadow-[0_4px_16px_rgba(124,81,10,0.4)] transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#20242b] focus:ring-offset-2"
+          className={`w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+            overDarkSurface
+              ? "bg-white text-[#20242b] hover:text-[#7C510A] border border-white/80 shadow-[0_4px_16px_rgba(0,0,0,0.35)] focus:ring-white"
+              : "bg-[#20242b] hover:bg-[#7C510A] text-white shadow-[0_4px_16px_rgba(32,36,43,0.35)] hover:shadow-[0_4px_16px_rgba(124,81,10,0.4)] focus:ring-[#20242b]"
+          }`}
         >
           <svg
             className="w-[18px] h-[18px] sm:w-[22px] sm:h-[22px]"

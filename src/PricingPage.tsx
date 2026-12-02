@@ -44,7 +44,7 @@ export default function PricingPage() {
 
       {/* HERO */}
       <header
-        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[763px] flex flex-col items-center justify-center overflow-hidden pt-[104px] sm:pt-[118px] lg:pt-[124px] pb-[76px] sm:pb-[56px] px-[var(--container-px)]"
+        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[800px] flex flex-col items-center justify-center overflow-hidden pt-[104px] sm:pt-[118px] lg:pt-[124px] pb-[76px] sm:pb-[56px] px-[var(--container-px)]"
         data-node-id="538:2807"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">

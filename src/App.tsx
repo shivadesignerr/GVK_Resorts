@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 import { Check, Star } from "lucide-react";
@@ -22,6 +22,7 @@ const imgRectangle37 = `${assetPathPrefix}/c88e0.png`;
 const imgRectangle38 = `${assetPathPrefix}/6d775.png`;
 const imgRectangle39 = `${assetPathPrefix}/82cb6.png`;
 const heroVideoSrc = `${assetPathPrefix}/home-hero-video.mp4`;
+const heroMobileVideoSrc = `${assetPathPrefix}/home-hero-video-mobile.mp4`;
 
 function BackgroundBorder({ className = "" }: { className?: string }) {
   const items = [
@@ -337,6 +338,18 @@ const guestReviews = [
 
 export default function HomePage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isMobileHero, setIsMobileHero] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia("(max-width: 767px)");
+    const handleChange = (event: MediaQueryListEvent) => setIsMobileHero(event.matches);
+    setIsMobileHero(mql.matches);
+    mql.addEventListener("change", handleChange);
+    return () => mql.removeEventListener("change", handleChange);
+  }, []);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -351,7 +364,7 @@ export default function HomePage() {
       return;
     }
     el.play().catch(() => {});
-  }, []);
+  }, [isMobileHero]);
 
   return (
     <div className="home-page bg-[#f7f5ef] relative w-full flex flex-col" data-node-id="538:241" data-name="Home Page">
@@ -359,24 +372,32 @@ export default function HomePage() {
 
       {/* HERO SECTION */}
       <header
-        className="relative isolate w-full min-h-[500px] sm:min-h-[680px] lg:min-h-[811px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative isolate w-full min-h-[500px] sm:min-h-[680px] lg:min-h-[840px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:676"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate z-0">
           <div className="absolute inset-0 z-0 overflow-hidden bg-black">
             <video
+              key={isMobileHero ? "mobile-hero-video" : "desktop-hero-video"}
               ref={videoRef}
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="absolute inset-0 w-full h-full object-cover lg:object-fill object-center"
               style={{
                 filter: "brightness(0.55) contrast(1.04)",
                 transform: "translateZ(0)",
               }}
-              src={heroVideoSrc}
-              poster={imgRectangle24}
+              src={isMobileHero ? heroMobileVideoSrc : heroVideoSrc}
+              poster={isMobileHero ? undefined : imgRectangle24}
+              preload="auto"
               autoPlay
               loop
               muted
               playsInline
+              onCanPlay={(e) => {
+                const vid = e.currentTarget;
+                vid.defaultMuted = true;
+                vid.muted = true;
+                vid.play().catch(() => {});
+              }}
             />
           </div>
           <div
@@ -801,7 +822,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="home-gallery-image aspect-[849/433] max-h-[450px] overflow-hidden relative w-full max-w-[880px]" data-node-id="538:451">
+            <div className="home-gallery-image aspect-[548/367] md:aspect-[849/433] max-h-[340px] md:max-h-[450px] overflow-hidden relative w-full max-w-[880px]" data-node-id="538:451">
               <img alt="Celebrations at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle39} loading="lazy" />
               <div aria-hidden="true" className="home-gallery-caption">CELEBRATIONS</div>
             </div>

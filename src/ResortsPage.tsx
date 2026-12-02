@@ -3,7 +3,7 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/540bb.png`;
+const imgFrame10 = `${assetPathPrefix}/gallery-dusk-villa.png`;
 const imgRectangle23 = `${assetPathPrefix}/efd23.png`;
 const imgRectangle24 = `${assetPathPrefix}/60a10.png`;
 const imgRectangle40 = `${assetPathPrefix}/0f837.png`;
@@ -106,11 +106,11 @@ export default function ResortsPage() {
 
       {/* HERO */}
       <header
-        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[763px] flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[84px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[790px] flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[84px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:968"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
-          <img alt="" className="absolute inset-0 z-0 w-full h-full object-cover object-bottom" src={imgFrame10} fetchPriority="high" loading="eager" />
+          <img alt="" className="absolute inset-0 z-0 w-full h-full object-cover object-center" src={imgFrame10} fetchPriority="high" loading="eager" />
           <div
             className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.65)]"
             style={{

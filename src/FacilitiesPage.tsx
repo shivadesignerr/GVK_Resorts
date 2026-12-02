@@ -104,7 +104,7 @@ export default function FacilitiesPage() {
 
       {/* HERO */}
       <header
-        className="relative w-full min-h-[430px] sm:min-h-[640px] lg:min-h-[763px] flex flex-col items-center justify-center overflow-hidden pt-[84px] sm:pt-[116px] lg:pt-[100px] pb-[112px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative w-full min-h-[430px] sm:min-h-[640px] lg:min-h-[800px] flex flex-col items-center justify-center overflow-hidden pt-[84px] sm:pt-[116px] lg:pt-[100px] pb-[112px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:1813"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">

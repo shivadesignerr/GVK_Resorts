@@ -188,7 +188,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           HERO SECTION (node 538:2172)
           ========================================================================= */}
-      <header className="relative min-h-[480px] sm:min-h-[640px] lg:min-h-[763px] w-full flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[80px] sm:pb-[48px] px-[var(--container-px)]" data-node-id="538:2172">
+      <header className="relative min-h-[480px] sm:min-h-[640px] lg:min-h-[800px] w-full flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[80px] sm:pb-[48px] px-[var(--container-px)]" data-node-id="538:2172">
         <div aria-hidden className="absolute inset-0 pointer-events-none gvk-hero-background isolate">
           <div className="absolute inset-0 z-0 overflow-hidden">
             <img
@@ -505,7 +505,7 @@ export default function GalleryPage() {
           </div>
 
           <div className="relative z-10 flex flex-col items-center justify-center text-center px-[24px] sm:px-[48px] py-[48px] gap-[20px] sm:gap-[24px] max-w-[900px]">
-            <p className="gvk-type-eyebrow text-[#ffc881] m-0">
+            <p className="gvk-type-eyebrow text-white/95 m-0">
               READY TO EXPERIENCE GVK?
             </p>
             <h2 className="gvk-type-h2 text-white uppercase m-0">

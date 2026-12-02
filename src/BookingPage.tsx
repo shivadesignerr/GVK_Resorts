@@ -1938,21 +1938,21 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
               </div>
 
               {/* 3 Detail Boxes at Bottom */}
-              <div className="grid grid-cols-3 gap-[6px] sm:gap-[8px] pt-[20px] border-t border-[#f0ede6]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-[10px] sm:gap-[8px] pt-[20px] border-t border-[#f0ede6]">
                 {/* Box 1: IDEAL FOR */}
-                <div className="border border-[#7c510a] rounded-[2px] bg-[#f8f9fa] hover:bg-[#faf5eb] hover:border-[#5c3c07] hover:shadow-md hover:-translate-y-[4px] transition-all duration-300 ease-out py-[12px] px-[6px] text-center flex flex-col items-center justify-center min-h-[92px] cursor-pointer group">
-                  <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] mb-[4px] leading-tight transition-colors duration-300">
+                <div className="border border-[#7c510a] rounded-[2px] bg-[#f8f9fa] hover:bg-[#faf5eb] hover:border-[#5c3c07] hover:shadow-md hover:-translate-y-[4px] transition-all duration-300 ease-out py-[12px] px-[12px] sm:px-[6px] text-center flex flex-col items-center justify-center sm:min-h-[92px] cursor-pointer group">
+                  <p className="font-['Lora:Medium'] font-medium text-[15px] sm:text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] mb-[4px] leading-tight transition-colors duration-300">
                     IDEAL FOR
                   </p>
                   <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#1e252b] group-hover:text-[#000000] leading-[1.3] text-center transition-colors duration-300">
-                    <span className="block">{currentExperience.idealForLine1}</span>
-                    <span className="block">{currentExperience.idealForLine2}</span>
+                    <span className="inline sm:block">{currentExperience.idealForLine1}</span>{" "}
+                    <span className="inline sm:block">{currentExperience.idealForLine2}</span>
                   </p>
                 </div>
 
                 {/* Box 2: DURATION */}
-                <div className="border border-[#7c510a] rounded-[2px] bg-[#f8f9fa] hover:bg-[#faf5eb] hover:border-[#5c3c07] hover:shadow-md hover:-translate-y-[4px] transition-all duration-300 ease-out py-[12px] px-[6px] text-center flex flex-col items-center justify-center min-h-[92px] cursor-pointer group">
-                  <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] mb-[6px] leading-tight transition-colors duration-300">
+                <div className="border border-[#7c510a] rounded-[2px] bg-[#f8f9fa] hover:bg-[#faf5eb] hover:border-[#5c3c07] hover:shadow-md hover:-translate-y-[4px] transition-all duration-300 ease-out py-[12px] px-[12px] sm:px-[6px] text-center flex flex-col items-center justify-center sm:min-h-[92px] cursor-pointer group">
+                  <p className="font-['Lora:Medium'] font-medium text-[15px] sm:text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] mb-[4px] sm:mb-[6px] leading-tight transition-colors duration-300">
                     DURATION
                   </p>
                   <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#1e252b] group-hover:text-[#000000] leading-[1.3] transition-colors duration-300">
@@ -1961,13 +1961,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                 </div>
 
                 {/* Box 3: GUEST CAPACITY */}
-                <div className="border border-[#7c510a] rounded-[2px] bg-[#f8f9fa] hover:bg-[#faf5eb] hover:border-[#5c3c07] hover:shadow-md hover:-translate-y-[4px] transition-all duration-300 ease-out py-[12px] px-[6px] text-center flex flex-col items-center justify-center min-h-[92px] cursor-pointer group">
+                <div className="border border-[#7c510a] rounded-[2px] bg-[#f8f9fa] hover:bg-[#faf5eb] hover:border-[#5c3c07] hover:shadow-md hover:-translate-y-[4px] transition-all duration-300 ease-out py-[12px] px-[12px] sm:px-[6px] text-center flex flex-col items-center justify-center sm:min-h-[92px] cursor-pointer group">
                   <div className="mb-[4px]">
-                    <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] leading-[1.1] transition-colors duration-300">
-                      GUEST
-                    </p>
-                    <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] leading-[1.1] transition-colors duration-300">
-                      CAPACITY
+                    <p className="font-['Lora:Medium'] font-medium text-[15px] sm:text-[18px] text-[#7c510a] group-hover:text-[#5c3c07] uppercase tracking-[0.02em] leading-[1.15] sm:leading-[1.1] transition-colors duration-300">
+                      <span className="inline sm:block">GUEST</span>{" "}
+                      <span className="inline sm:block">CAPACITY</span>
                     </p>
                   </div>
                   <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#1e252b] group-hover:text-[#000000] leading-[1.3] transition-colors duration-300">

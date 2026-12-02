@@ -92,7 +92,7 @@ export default function ContactPage() {
 
       {/* HERO WITH 3 CONTACT CARDS */}
       <header
-        className="relative w-full min-h-[640px] lg:min-h-[771px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
+        className="relative w-full min-h-[640px] lg:min-h-[810px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
         data-node-id="538:3516"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 
@@ -6,6 +7,7 @@ const imgFrame10 = `${assetPathPrefix}/540bb.png`;
 const imgRectangle23 = `${assetPathPrefix}/efd23.png`;
 const imgRectangle24 = `${assetPathPrefix}/60a10.png`;
 const imgRectangle40 = `${assetPathPrefix}/0f837.png`;
+const resortOrbitVideoSrc = `${assetPathPrefix}/resorts-drone-orbit.mp4`;
 const imgFrame = `${assetPathPrefix}/1fb09.svg`;
 const imgFrame1 = `${assetPathPrefix}/72066.svg`;
 const imgFrame2 = `${assetPathPrefix}/f50a1.svg`;
@@ -81,6 +83,23 @@ const glanceFeatures = [
 ];
 
 export default function ResortsPage() {
+  const orbitVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = orbitVideoRef.current;
+    if (!el) return;
+    el.defaultMuted = true;
+    el.muted = true;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      el.pause();
+      return;
+    }
+    el.play().catch(() => {});
+  }, []);
+
   return (
     <div className="resorts-page bg-[#f7f5ef] relative w-full flex flex-col" data-node-id="538:967" data-name="Resorts Page">
       <Navbar />
@@ -102,7 +121,7 @@ export default function ResortsPage() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[32px] items-center justify-center text-center max-w-[900px] w-full mx-auto">
+        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[32px] items-center justify-center text-center max-w-[900px] w-full mx-auto">
           <div className="flex flex-col items-center justify-center text-center text-white w-full gap-[8px]" data-node-id="538:969">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:970">
               ABOUT GVK RESORTS
@@ -130,7 +149,7 @@ export default function ResortsPage() {
             <a
               href="/experiences"
               aria-label="Explore experiences at GVK Resorts"
-              className="border border-solid border-white flex items-center justify-center px-[26px] sm:px-[32px] rounded-[2px] no-underline cursor-pointer gvk-button-52 hover:bg-white/10 transition-colors"
+              className="border border-solid border-white flex items-center justify-center px-[26px] sm:px-[32px] rounded-[2px] no-underline cursor-pointer gvk-button-52 gvk-btn-secondary-sweep"
               data-node-id="538:976"
             >
               <span className="font-['Lora:Medium'] font-medium text-[13px] sm:text-[14px] text-white whitespace-nowrap" data-node-id="538:977">
@@ -143,22 +162,26 @@ export default function ResortsPage() {
 
       {/* SECTION 1: ABOUT THE RESORT */}
       <section id="resort" className="gvk-container gvk-section-py" data-node-id="538:1105">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[56px] xl:gap-[64px] items-center">
-          <div className="lg:col-span-6 gvk-photo-zoom-wrap aspect-[593/536] max-w-[600px] max-h-[540px] mx-auto lg:mx-0 w-full overflow-hidden" data-node-id="538:1106">
-            <img alt="GVK Resorts outdoor seating, garden, and pool at sunset" className="w-full h-full object-cover" src={imgRectangle23} loading="lazy" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] xl:gap-[56px] items-center">
+          <div className="lg:col-span-6 gvk-photo-zoom-wrap aspect-[660/540] max-w-[660px] max-h-[540px] mx-auto lg:mx-0 w-full overflow-hidden" data-node-id="538:1106">
+            <img alt="GVK Resorts outdoor seating, garden, and pool at sunset" className="w-full h-full object-cover object-[50%_58%]" src={imgRectangle23} loading="lazy" />
           </div>
 
-          <div className="lg:col-span-6 flex flex-col gap-[24px] lg:gap-[32px] items-start" data-node-id="538:1108">
+          <div className="lg:col-span-6 flex flex-col gap-[24px] lg:gap-[32px] items-start w-full max-w-[600px]" data-node-id="538:1108">
             <div className="flex flex-col gap-[16px] items-start w-full" data-node-id="538:1109">
               <div className="flex flex-col gap-[10px] items-start w-full" data-node-id="538:1110">
                 <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:1111">
                   ABOUT THE RESORT
                 </p>
-                <h2 className="gvk-type-h2 text-[#20242b] m-0 font-['Playfair_Display:Medium','Playfair_Display',Georgia,serif] font-medium" data-node-id="538:1112">
-                  A PLACE MADE TO COME TOGETHER
+                <h2
+                  className="gvk-type-h2 text-[#20242b] m-0 [text-wrap:normal]"
+                  data-node-id="538:1112"
+                >
+                  <span className="block xl:whitespace-nowrap">A PLACE MADE TO COME</span>
+                  <span className="block">TOGETHER</span>
                 </h2>
               </div>
-              <p className="gvk-type-body text-[#4f5661] m-0 max-w-[56ch]" data-node-id="538:1113">
+              <p className="gvk-type-body text-[#4f5661] m-0 w-full md:text-justify [text-wrap:normal]" data-node-id="538:1113">
                 GVK Resorts brings together comfortable stays, open spaces, recreation, and gathering areas in one private setting designed for families, friends, couples, and groups.
               </p>
             </div>
@@ -167,10 +190,10 @@ export default function ResortsPage() {
               {resortPillars.map((pillar) => (
                 <div
                   key={pillar.title}
-                  className="bg-white border border-[#d9dde3] border-solid flex items-center gap-[16px] min-h-[66px] px-[16px] py-[12px] rounded-[5px] w-full"
+                  className="bg-white border border-[#d9dde3] border-solid flex items-center gap-[16px] min-h-[66px] px-[20px] py-[14px] rounded-[5px] w-full"
                 >
                   {pillar.icon}
-                  <div className="flex min-w-0 flex-col gap-[2px]">
+                  <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                     <p className="font-['Lora:Medium'] font-medium leading-[24px] text-[17px] sm:text-[18px] text-[#20242b] m-0">
                       {pillar.title}
                     </p>
@@ -204,7 +227,7 @@ export default function ResortsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] items-center" data-node-id="538:1177">
             <div className="lg:col-span-6 flex flex-col gap-[28px] lg:gap-[36px] items-start" data-node-id="538:1178">
-              <p className="font-['Lora:Regular'] font-normal leading-[28px] text-[14px] sm:text-[15px] text-[#4f5661] m-0" data-node-id="538:1179">
+              <p className="gvk-type-body text-[#4f5661] m-0 md:text-justify [text-wrap:normal]" data-node-id="538:1179">
                 Located in Warangal, Telangana, GVK Resorts is a spacious private resort spread across 1,879.69 square yards. Designed for families, friends, couples, and groups to spend quality time together in a private setting. The property brings together comfortable guest rooms, open spaces, recreation, leisure, and gathering areas. Its convenient location makes it accessible from the city and surrounding areas. The resort is suited for day outings, overnight stays, celebrations, and group gatherings. More than a place to stay, GVK Resorts is a destination created for memorable moments together.
               </p>
 
@@ -228,8 +251,8 @@ export default function ResortsPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 gvk-photo-zoom-wrap aspect-[562/504] max-w-[580px] max-h-[520px] mx-auto lg:mx-0 lg:ml-auto w-full overflow-hidden" data-node-id="538:1195">
-              <img alt="GVK Resorts villa and pool courtyard" className="w-full h-full object-cover" src={imgRectangle40} loading="lazy" />
+            <div className="lg:col-span-6 gvk-photo-zoom-wrap aspect-[562/504] max-w-[640px] max-h-[520px] mx-auto lg:mx-0 lg:ml-auto w-full overflow-hidden" data-node-id="538:1195">
+              <img alt="GVK Resorts villa and pool courtyard" className="w-full h-full object-cover object-[50%_42%]" src={imgRectangle40} loading="lazy" />
             </div>
           </div>
         </div>
@@ -242,7 +265,7 @@ export default function ResortsPage() {
             <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:1129">
               THE RESORT AT A GLANCE
             </p>
-            <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.45rem,2.75vw,2.75rem)] lg:whitespace-nowrap" data-node-id="538:1130">
+            <h2 className="gvk-type-h2 text-[#20242b] m-0 xl:whitespace-nowrap" data-node-id="538:1130">
               EVERYTHING YOU NEED, ALL IN ONE PLACE
             </h2>
             <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[760px]" data-node-id="538:1131">
@@ -252,11 +275,29 @@ export default function ResortsPage() {
 
           <div
             id="gallery"
-            className="relative aspect-[16/9] sm:aspect-[1240/617] max-h-[560px] w-full overflow-hidden"
+            className="relative w-full overflow-hidden isolate bg-black"
             data-node-id="538:1132"
           >
-            <img alt="GVK Resorts Experience" className="w-full h-full object-cover" src={imgRectangle24} loading="lazy" />
-            <div className="absolute bg-[rgba(0,0,0,0.2)] inset-0 pointer-events-none" />
+            <video
+              ref={orbitVideoRef}
+              className="w-full h-auto block relative z-0"
+              src={resortOrbitVideoSrc}
+              poster={imgRectangle24}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="Drone orbit tour of GVK Resorts"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 z-[1] pointer-events-none"
+              style={{
+                backgroundColor: "rgba(0, 0, 0, 0.12)",
+                transform: "translateZ(0)",
+              }}
+            />
           </div>
 
           <div

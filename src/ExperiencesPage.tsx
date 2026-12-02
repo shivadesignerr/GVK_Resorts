@@ -214,12 +214,12 @@ export default function ExperiencesPage() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto">
+        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[32px] items-center justify-center text-center max-w-[1200px] w-full mx-auto">
           <div className="flex flex-col items-center justify-center text-center text-white w-full gap-[8px]" data-node-id="538:1356">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:1357">
               EXPERIENCES AT GVK
             </p>
-            <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0" data-node-id="538:1358">
+            <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0 xl:whitespace-nowrap" data-node-id="538:1358">
               MAKE TIME FOR WHAT MATTERS
             </h1>
           </div>
@@ -242,7 +242,7 @@ export default function ExperiencesPage() {
             <a
               aria-label="Explore experiences section"
               href="#experiences"
-              className="border border-solid border-white flex items-center justify-center px-[26px] sm:px-[32px] rounded-[2px] gvk-button-52 cursor-pointer no-underline hover:bg-white/10 transition-colors"
+              className="border border-solid border-white flex items-center justify-center px-[26px] sm:px-[32px] rounded-[2px] gvk-button-52 gvk-btn-secondary-sweep cursor-pointer no-underline"
               data-node-id="538:1363"
             >
               <span className="font-['Lora:Medium'] font-medium text-[13px] sm:text-[14px] text-white whitespace-nowrap uppercase" data-node-id="538:1364">

@@ -208,13 +208,13 @@ export default function FaqsPoliciesPage() {
         data-node-id="538:3230"
       >
         <p
-          className="gvk-type-eyebrow text-[#7c510a] tracking-[0.1em] uppercase mb-[14px] gvk-hero-anim-subtitle"
+          className="gvk-type-eyebrow text-[#7c510a] mb-[8px] gvk-hero-anim-subtitle"
           data-node-id="538:3231"
         >
           HELP &amp; INFORMATION
         </p>
         <h1
-          className="gvk-type-h2 font-['Playfair_Display:Medium','Playfair_Display',Georgia,serif] font-medium text-[#1e252b] tracking-[-0.01em] uppercase mb-[18px] gvk-hero-anim-title max-w-[920px] mx-auto"
+          className="gvk-type-h1 text-[#1e252b] uppercase mb-[20px] sm:mb-[24px] lg:mb-[28px] gvk-hero-anim-title max-w-[920px] mx-auto"
           data-node-id="538:3232"
         >
           EVERYTHING YOU NEED TO KNOW BEFORE BOOKING
@@ -232,7 +232,7 @@ export default function FaqsPoliciesPage() {
             e.preventDefault();
             document.getElementById("faq-categories")?.scrollIntoView({ behavior: "smooth" });
           }}
-          className="mt-[40px] w-full max-w-[720px] mx-auto flex flex-col sm:flex-row items-center gap-[12px] gvk-hero-anim-btn"
+          className="mt-[24px] sm:mt-[28px] lg:mt-[32px] w-full max-w-[720px] mx-auto flex flex-col sm:flex-row items-center gap-[12px] gvk-hero-anim-btn"
         >
           <div className="relative w-full">
             <svg
@@ -434,13 +434,13 @@ export default function FaqsPoliciesPage() {
 
           {/* Banner Content */}
           <div className="relative z-10 flex flex-col items-center gap-[16px] max-w-[800px] text-white">
-            <p className="font-['Lora:Regular'] text-[13px] sm:text-[14px] tracking-[0.15em] text-[#e8dac7] uppercase mb-[2px]">
+            <p className="gvk-type-eyebrow text-[#e8dac7] mb-[2px]">
               READY TO PLAN YOUR VISIT?
             </p>
-            <h2 className="gvk-type-h2 text-white uppercase tracking-[0.02em] m-0">
+            <h2 className="gvk-type-h2 text-white uppercase m-0">
               FIND YOUR DATE AND GET STARTED
             </h2>
-            <p className="font-['Lora:Regular'] text-[16px] sm:text-[18px] text-[#e2ddd3] max-w-[620px] leading-[1.6]">
+            <p className="gvk-type-body-lg text-[#e2ddd3] max-w-[620px] m-0">
               Choose your date and book the entire resort for your group.
             </p>
 

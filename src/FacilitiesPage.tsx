@@ -119,13 +119,14 @@ export default function FacilitiesPage() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-col gap-[14px] sm:gap-[28px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto">
+        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[32px] items-center justify-center text-center max-w-[1260px] w-full mx-auto">
           <div className="flex flex-col items-center justify-center text-center text-white w-full gap-[8px]" data-node-id="538:1814">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:1815">
               FACILITIES AT GVK
             </p>
-            <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0" data-node-id="538:1816">
-              EVERYTHING YOU NEED TO ENJOY YOUR STAY
+            <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0 [text-wrap:normal]" data-node-id="538:1816">
+              <span className="xl:whitespace-nowrap">EVERYTHING YOU NEED TO ENJOY</span>{" "}
+              <span className="xl:block xl:whitespace-nowrap">YOUR STAY</span>
             </h1>
           </div>
 
@@ -133,7 +134,7 @@ export default function FacilitiesPage() {
             Discover the spaces and facilities at GVK Resorts, created for relaxation, recreation, comfortable stays, and memorable time together.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-[12px] sm:gap-[25px] gvk-hero-anim-btn" data-node-id="538:1818">
+          <div className="flex flex-wrap items-center justify-center gap-[14px] sm:gap-[24px] gvk-hero-anim-btn" data-node-id="538:1818">
             <a
               aria-label="Book your stay at GVK Resorts"
               href="/booking"
@@ -147,7 +148,7 @@ export default function FacilitiesPage() {
             <a
               aria-label="Explore facilities section"
               href="#facilities"
-              className="border border-solid border-white flex items-center justify-center px-[18px] sm:px-[32px] rounded-[2px] gvk-button-52 cursor-pointer no-underline hover:bg-white/10 transition-colors"
+              className="border border-solid border-white flex items-center justify-center px-[18px] sm:px-[32px] rounded-[2px] gvk-button-52 gvk-btn-secondary-sweep cursor-pointer no-underline"
               data-node-id="538:1821"
             >
               <span className="font-['Lora:Medium'] font-medium text-[13px] sm:text-[14px] text-white whitespace-nowrap" data-node-id="538:1822">

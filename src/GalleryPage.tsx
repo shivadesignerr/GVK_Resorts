@@ -210,19 +210,20 @@ export default function GalleryPage() {
         </div>
 
         {/* Hero Centered Content (node 538:2200) */}
-        <div className="relative flex flex-col items-center justify-center max-w-[900px] w-full mx-auto text-center z-10" data-node-id="538:2200">
-          <div className="flex flex-col gap-[12px] items-center justify-center w-full">
+        <div className="relative flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[32px] items-center justify-center max-w-[1100px] w-full mx-auto text-center z-10" data-node-id="538:2200">
+          <div className="flex flex-col gap-[8px] items-center justify-center w-full">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:2201">
               A GLIMPSE OF GVK RESORTS
             </p>
-            <h1 className="gvk-type-hero text-white tracking-[1px] uppercase m-0 gvk-hero-anim-title" data-node-id="538:2202">
-              WHERE MOMENTS COME ALIVE
+            <h1 className="gvk-type-hero text-white uppercase m-0 gvk-hero-anim-title [text-wrap:normal]" data-node-id="538:2202">
+              <span className="md:whitespace-nowrap">WHERE MOMENTS COME</span>{" "}
+              <span className="md:block md:whitespace-nowrap">ALIVE</span>
             </h1>
           </div>
-          <p className="mt-[18px] gvk-type-body-lg text-white/95 max-w-[720px] m-0 gvk-hero-anim-desc" data-node-id="538:2203">
+          <p className="gvk-type-body-lg text-white/95 max-w-[720px] m-0 gvk-hero-anim-desc" data-node-id="538:2203">
             Explore the resort through a collection of images showcasing its spaces, surroundings, accommodation, recreation, and gathering areas.
           </p>
-          <div className="mt-[28px] flex items-center justify-center gvk-hero-anim-btn">
+          <div className="flex items-center justify-center gvk-hero-anim-btn">
             <a href="/booking" className="bg-white border border-solid border-white flex items-center justify-center px-[28px] sm:px-[32px] rounded-[4px] no-underline gvk-button-52 shadow-md hover:shadow-lg transition-all group" data-node-id="538:2204">
               <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[13px] sm:text-[14px] uppercase whitespace-nowrap transition-colors">
                 BOOK YOUR STAY →
@@ -504,10 +505,10 @@ export default function GalleryPage() {
           </div>
 
           <div className="relative z-10 flex flex-col items-center justify-center text-center px-[24px] sm:px-[48px] py-[48px] gap-[20px] sm:gap-[24px] max-w-[900px]">
-            <p className="font-['Lora:SemiBold'] font-semibold text-[#ffc881] text-[13px] sm:text-[14px] tracking-[3px] uppercase m-0">
+            <p className="gvk-type-eyebrow text-[#ffc881] m-0">
               READY TO EXPERIENCE GVK?
             </p>
-            <h2 className="gvk-type-h2 text-white tracking-[1px] uppercase m-0">
+            <h2 className="gvk-type-h2 text-white uppercase m-0">
               TURN THE VIEW INTO A REAL EXPERIENCE
             </h2>
             <p className="gvk-type-body-lg text-white/95 max-w-[680px] m-0">

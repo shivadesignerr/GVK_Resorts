@@ -92,7 +92,7 @@ export default function ContactPage() {
 
       {/* HERO WITH 3 CONTACT CARDS */}
       <header
-        className="relative w-full min-h-[640px] lg:min-h-[771px] flex flex-col gap-[36px] lg:gap-[48px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
+        className="relative w-full min-h-[640px] lg:min-h-[771px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
         data-node-id="538:3516"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -107,12 +107,12 @@ export default function ContactPage() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-col gap-[14px] items-center text-center text-white max-w-[780px] mx-auto" data-node-id="538:3644">
-          <div className="flex flex-col gap-[6px] items-center w-full" data-node-id="538:3645">
+        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[28px] items-center text-center text-white max-w-[780px] mx-auto" data-node-id="538:3644">
+          <div className="flex flex-col gap-[8px] items-center w-full" data-node-id="538:3645">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:3646">
               GET IN TOUCH
             </p>
-            <h1 className="gvk-type-h2 font-['Playfair_Display:Medium','Playfair_Display',Georgia,serif] font-medium text-white gvk-hero-anim-title m-0" data-node-id="538:3647">
+            <h1 className="gvk-type-h1 text-white gvk-hero-anim-title m-0" data-node-id="538:3647">
               LET&apos;S PLAN YOUR VISIT
             </h1>
           </div>
@@ -206,18 +206,22 @@ export default function ContactPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[28px] lg:gap-[40px] items-stretch w-full" data-node-id="538:3671">
-          <div className="lg:col-span-4 bg-white border border-[#d9dde3] border-solid flex flex-col justify-between gap-[28px] px-[20px] sm:px-[24px] py-[28px] rounded-[3px]" data-node-id="538:3672">
+          <div className="lg:col-span-4 h-full bg-white border border-[#d9dde3] border-solid flex flex-col justify-between gap-[24px] px-[20px] sm:px-[24px] py-[28px] rounded-[3px]" data-node-id="538:3672">
             <div className="flex flex-col gap-[20px]" data-node-id="538:3673">
               <div className="flex flex-col gap-[8px]" data-node-id="538:3675">
                 <p className="font-['Lora:SemiBold'] font-semibold text-[18px] text-[#7c510a] uppercase flex items-center gap-[8px] m-0" data-node-id="538:3676">
                   <MapPin className="size-[18px] text-[#7c510a] shrink-0" />
                   <span>Location Details</span>
                 </p>
-                <div className="font-['Lora:Regular'] font-normal text-[14px] leading-[25px] text-[#4f5661]" data-node-id="538:3677">
-                  <p className="font-['Lora:Medium'] font-medium m-0 text-[#20242b]">GVK RESORTS</p>
-                  <p className="m-0">Survey No. 42/2,</p>
-                  <p className="m-0">Warangal–Mulugu Road, Near Ghanpur,</p>
-                  <p className="m-0">Warangal, Telangana — 506002, India</p>
+                <div className="font-['Lora:Regular'] font-normal text-[14px] leading-[26px] text-[#4f5661] flex flex-col gap-[2px]" data-node-id="538:3677">
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">Property:</span> GVK Resorts</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">Survey Number:</span> 42/2</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">Road:</span> Warangal–Mulugu Road</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">Locality:</span> Near Ghanpur</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">City:</span> Warangal</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">State:</span> Telangana</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">PIN Code:</span> 506002</p>
+                  <p className="m-0"><span className="font-['Lora:Medium'] font-medium text-[#20242b]">Country:</span> India</p>
                 </div>
               </div>
 
@@ -226,9 +230,10 @@ export default function ContactPage() {
                   <Compass className="size-[18px] text-[#7c510a] shrink-0" />
                   <span>LANDMARK</span>
                 </p>
-                <p className="font-['Lora:Regular'] font-normal leading-[25px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3681">
-                  Near Ghanpur Lake, Warangal
-                </p>
+                <div className="font-['Lora:Regular'] font-normal leading-[25px] text-[14px] text-[#4f5661]" data-node-id="538:3681">
+                  <p className="m-0">Near Ghanpur Lake,</p>
+                  <p className="m-0">Warangal, Telangana, India.</p>
+                </div>
               </div>
             </div>
 
@@ -246,10 +251,10 @@ export default function ContactPage() {
             </a>
           </div>
 
-          <div className="lg:col-span-8 border border-[#d9dde3] border-solid min-h-[300px] sm:min-h-[380px] lg:min-h-[420px] relative rounded-[6px] overflow-hidden w-full" data-node-id="538:3684">
+          <div className="lg:col-span-8 h-full border border-[#d9dde3] border-solid min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] relative rounded-[6px] overflow-hidden w-full flex" data-node-id="538:3684">
             <iframe
               title="Google Map showing GVK Resorts"
-              className="w-full h-full min-h-[300px] sm:min-h-[380px] lg:min-h-[420px] border-0 rounded-[6px]"
+              className="w-full h-full min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] flex-1 border-0 rounded-[6px]"
               src="https://maps.google.com/maps?q=Survey+No.+42%2F2%2C+Warangal+-+Mulugu+Road%2C+Near+Ghanpur%2C+Warangal%2C+Telangana+506002%2C+India&z=15&output=embed"
               loading="lazy"
               allowFullScreen

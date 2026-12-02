@@ -9,26 +9,30 @@ const imgFrame125 = `${assetPathPrefix}/3ae7c.png`;
 const beforeYouBookItems = [
   {
     nodeId: "538:3022",
+    num: "01",
     icon: <CalendarCheck className="size-[20px] text-[#7c510a] shrink-0" />,
-    title: "01 — Check your date before booking",
+    title: "Check your date before booking",
     desc: "Select your preferred date during the booking process and the system will automatically check whether GVK Resorts is available. If your selected date is unavailable, you can choose another date before continuing.",
   },
   {
     nodeId: "538:3025",
+    num: "02",
     icon: <Key className="size-[20px] text-[#7c510a] shrink-0" />,
-    title: "02 — The entire resort is yours",
+    title: "The entire resort is yours",
     desc: "Every booking is made for the entire private resort rather than individual rooms. Your selected package, date, and booking duration determine the access and experience available to your group.",
   },
   {
     nodeId: "538:3028",
+    num: "03",
     icon: <Users className="size-[20px] text-[#7c510a] shrink-0" />,
-    title: "03 — Plan your group accordingly",
+    title: "Plan your group accordingly",
     desc: "Guest capacity varies depending on the selected package. The applicable capacity will be clearly displayed during the booking process so you can choose the option that suits your group.",
   },
   {
     nodeId: "538:3031",
+    num: "04",
     icon: <CreditCard className="size-[20px] text-[#7c510a] shrink-0" />,
-    title: "04 — Know your total before you pay",
+    title: "Know your total before you pay",
     desc: "Your selected package price, applicable charges, payment amount, and any remaining balance will be displayed clearly before you proceed with payment and confirm your booking.",
   },
 ];
@@ -55,13 +59,14 @@ export default function PricingPage() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto">
+        <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[32px] items-center justify-center text-center max-w-[1260px] w-full mx-auto">
           <div className="flex flex-col items-center justify-center text-center text-white w-full gap-[8px]" data-node-id="538:2808">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:2809">
               PLAN YOUR VISIT
             </p>
-            <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0" data-node-id="538:2810">
-              ONE RESORT. THREE WAYS TO ENJOY IT.
+            <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0 [text-wrap:normal]" data-node-id="538:2810">
+              <span className="xl:whitespace-nowrap">ONE RESORT. THREE WAYS TO</span>{" "}
+              <span className="xl:block xl:whitespace-nowrap">ENJOY IT.</span>
             </h1>
           </div>
 
@@ -376,20 +381,29 @@ export default function PricingPage() {
           </h2>
         </div>
 
-        <div className="flex flex-col gap-[16px] items-start w-full" data-node-id="538:3021">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[20px] lg:gap-[28px] w-full items-stretch" data-node-id="538:3021">
           {beforeYouBookItems.map((item) => (
             <div
               key={item.nodeId}
-              className="bg-white border border-[#d9dde3] border-solid flex flex-col gap-[12px] items-start p-[20px] sm:p-[24px] rounded-[5px] w-full"
+              className="gvk-hover-lift bg-white border border-[#d9dde3] border-t-2 border-t-[#7c510a] border-solid flex flex-col gap-[16px] items-start p-[24px] sm:p-[28px] lg:p-[32px] rounded-[4px] w-full"
               data-node-id={item.nodeId}
             >
-              <p className="capitalize font-['Lora:Medium'] font-medium text-[17px] sm:text-[18px] text-[#20242b] flex items-center gap-[10px] m-0">
-                {item.icon}
-                <span>{item.title}</span>
-              </p>
-              <p className="font-['Lora:Regular'] font-normal leading-[25px] text-[14px] text-[#4f5661] m-0 max-w-[78ch]">
-                {item.desc}
-              </p>
+              <div className="flex items-center justify-between w-full gap-[12px]">
+                <div className="bg-[#f7f5ef] border border-[#e5dec9] rounded-[3px] size-[44px] flex items-center justify-center shrink-0">
+                  {item.icon}
+                </div>
+                <span className="gvk-type-eyebrow text-[#7c510a] m-0">
+                  {item.num}
+                </span>
+              </div>
+              <div className="flex flex-col gap-[8px] items-start w-full">
+                <h3 className="font-['Playfair_Display:Medium','Playfair_Display',Georgia,serif] font-medium text-[20px] sm:text-[22px] leading-[1.3] text-[#20242b] capitalize m-0">
+                  {item.title}
+                </h3>
+                <p className="font-['Lora:Regular'] font-normal leading-[1.65] text-[14px] sm:text-[15px] text-[#4f5661] m-0 w-full">
+                  {item.desc}
+                </p>
+              </div>
             </div>
           ))}
         </div>

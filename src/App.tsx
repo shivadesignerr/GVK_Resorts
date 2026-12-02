@@ -390,7 +390,7 @@ export default function HomePage() {
         </div>
 
         <div
-          className="relative z-10 flex flex-col gap-[20px] sm:gap-[26px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto"
+          className="relative z-10 flex flex-col gap-[20px] sm:gap-[24px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto"
           data-node-id="538:804"
         >
           <div className="flex flex-col items-center justify-center text-center text-white w-full gap-[8px]" data-node-id="538:805">
@@ -423,7 +423,7 @@ export default function HomePage() {
             <a
               aria-label="Explore experiences at GVK Resorts"
               href="/experiences"
-              className="border border-solid border-white flex items-center justify-center px-[26px] sm:px-[32px] rounded-[4px] gvk-button-52 cursor-pointer no-underline hover:bg-white/10 transition-colors"
+              className="border border-solid border-white flex items-center justify-center px-[26px] sm:px-[32px] rounded-[4px] gvk-button-52 gvk-btn-secondary-sweep cursor-pointer no-underline"
               data-node-id="538:812"
             >
               <span className="font-['Lora:Medium'] font-medium text-[13px] sm:text-[14px] text-white whitespace-nowrap" data-node-id="538:813">
@@ -439,7 +439,7 @@ export default function HomePage() {
       </header>
 
       {/* FULL-WIDTH ANNOUNCEMENT STRIP */}
-      <BackgroundBorder />
+      <BackgroundBorder className="mt-[40px] sm:mt-[48px] lg:mt-[58px]" />
 
       {/* SECTION 1: WHAT MAKES GVK DIFFERENT */}
       <section className="gvk-container gvk-section-py" data-node-id="538:242">
@@ -477,8 +477,8 @@ export default function HomePage() {
 
       {/* SECTION 2: WELCOME TO GVK RESORTS */}
       <section className="gvk-container gvk-section-py" data-node-id="538:263">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[56px] xl:gap-[64px] items-center">
-          <div className="lg:col-span-6 gvk-photo-zoom-wrap relative aspect-[610/492] max-w-[610px] max-h-[492px] mx-auto lg:mx-0 w-full overflow-hidden" data-node-id="538:264">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] xl:gap-[56px] items-center">
+          <div className="lg:col-span-6 gvk-photo-zoom-wrap relative aspect-[4/3] max-h-[540px] w-full overflow-hidden" data-node-id="538:264">
             <img alt="GVK Resorts poolside lawn and cottages" className="w-full h-full object-cover" src={imgRectangle23} loading="lazy" />
           </div>
 
@@ -531,17 +531,17 @@ export default function HomePage() {
             {experiences.map((exp) => (
               <div
                 key={exp.cardId}
-                className="gvk-hover-lift bg-white border border-[#d9dde3] border-solid flex flex-col gap-[18px] items-center justify-between p-[18px] sm:p-[20px] rounded-[8px]"
+                className="gvk-hover-lift bg-white border border-[#d9dde3] border-solid flex flex-col gap-[14px] items-center justify-between p-[16px] sm:p-[18px] rounded-[8px]"
                 data-node-id={exp.cardId}
               >
-                <div className="flex flex-col gap-[16px] items-center w-full">
+                <div className="flex flex-col gap-[12px] items-center w-full">
                   <div className="gvk-photo-zoom-wrap aspect-[16/10] max-h-[245px] w-full overflow-hidden" data-node-id={exp.imgId}>
                     <img alt={exp.title} className={`w-full h-full ${exp.imgPos}`} src={exp.img} loading="lazy" />
                   </div>
-                  <p className="font-['Lora:Medium'] font-medium leading-[25px] text-[#20242b] text-[17px] sm:text-[18px] text-center w-full m-0">
+                  <p className="font-['Lora:Medium'] font-medium leading-[24px] text-[#20242b] text-[17px] sm:text-[18px] text-center w-full m-0">
                     {exp.title}
                   </p>
-                  <p className="font-['Lora:Regular'] font-normal leading-[22px] text-[#4f5661] text-[14px] text-center m-0 max-w-[34ch]">
+                  <p className="font-['Lora:Regular'] font-normal leading-[21px] text-[#4f5661] text-[14px] text-center m-0 w-full px-[4px]">
                     {exp.desc}
                   </p>
                 </div>
@@ -669,12 +669,12 @@ export default function HomePage() {
       {/* SECTION 6: PRICING & EVENTS */}
       <section className="gvk-container gvk-section-py" data-node-id="538:399">
         <div className="flex flex-col gap-[36px] lg:gap-[48px] items-center w-full">
-          <div className="flex flex-col gap-[12px] items-center text-center w-full max-w-[1160px]" data-node-id="538:400">
+          <div className="flex flex-col gap-[12px] items-center text-center w-full max-w-[1200px]" data-node-id="538:400">
             <div className="flex flex-col gap-[6px] items-center w-full" data-node-id="538:401">
               <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:402">
                 PRICING &amp; EVENTS
               </p>
-              <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.45rem,2.75vw,2.75rem)] lg:whitespace-nowrap" data-node-id="538:403">
+              <h2 className="gvk-type-h2 text-[#20242b] m-0 xl:whitespace-nowrap" data-node-id="538:403">
                 FIND THE RIGHT EXPERIENCE FOR YOUR PLANS
               </h2>
             </div>
@@ -731,7 +731,7 @@ export default function HomePage() {
               <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:436">
                 GUEST EXPERIENCES
               </p>
-              <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.5rem,3.1vw,2.875rem)] md:whitespace-nowrap" data-node-id="538:437">
+              <h2 className="gvk-type-h2 text-[#20242b] m-0 lg:whitespace-nowrap" data-node-id="538:437">
                 GOOD TIMES, SHARED BY GUESTS
               </h2>
             </div>
@@ -780,7 +780,7 @@ export default function HomePage() {
               <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:442">
                 A GLIMPSE OF GVK
               </p>
-              <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.45rem,3.1vw,2.875rem)] md:whitespace-nowrap" data-node-id="538:443">
+              <h2 className="gvk-type-h2 text-[#20242b] m-0 lg:whitespace-nowrap" data-node-id="538:443">
                 MOMENTS WORTH COMING BACK TO
               </h2>
             </div>
@@ -822,12 +822,16 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] items-center">
           <div className="lg:col-span-6 flex flex-col gap-[28px] lg:gap-[40px] items-start" data-node-id="538:454">
             <div className="flex flex-col gap-[14px] items-start w-full" data-node-id="538:455">
-              <div className="flex flex-col gap-[6px] items-start" data-node-id="538:456">
+              <div className="flex flex-col gap-[6px] items-start w-full" data-node-id="538:456">
                 <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:457">
                   FIND GVK RESORTS
                 </p>
-                <h2 className="gvk-type-h2 text-[#20242b] m-0" data-node-id="538:458">
-                  A DESTINATION MADE FOR MEMORIES
+                <h2
+                  className="gvk-type-h2 text-[#20242b] m-0 [text-wrap:normal]"
+                  data-node-id="538:458"
+                >
+                  <span className="block xl:whitespace-nowrap">A DESTINATION MADE FOR</span>
+                  <span className="block">MEMORIES</span>
                 </h2>
               </div>
               <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[52ch]" data-node-id="538:459">

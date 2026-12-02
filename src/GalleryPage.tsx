@@ -6,18 +6,18 @@ import { createPortal } from 'react-dom';
 const assetPathPrefix = "/assets";
 
 // High-Resolution Images matching Figma Gallery design (node 538:2171) & user specifications
-const imgHeroBg = `${assetPathPrefix}/gallery-hero-bg.png`; // High-res 1447x1087 sunset poolside view
-const imgOutside1 = `${assetPathPrefix}/c88e0.png`; // Row 1 Left: High-res 1568x1003 Cottage gravel pathway
-const imgOutside2 = `${assetPathPrefix}/gallery-dusk-villa.png`; // Row 1 Right: High-res 2059x764 Illuminated dusk villas & pool
-const imgPool1 = `${assetPathPrefix}/gallery-pool-loungers.png`; // Row 2 Left: High-res 1536x1024 Poolside with sun lounger beds
-const imgOutside3 = `${assetPathPrefix}/gallery-aframe-villa.png`; // Row 2 Right: High-res 1122x1402 Architectural triangular A-frame villa
-const imgCelebration1 = `${assetPathPrefix}/gallery-presentation-lawn.png`; // Row 3 Panorama: High-res 1920x1013 Evening lawn celebration with stage, presentation screen & guests
-const imgCelebration2 = `${assetPathPrefix}/82cb6.png`; // Row 4 Col 1: High-res 1983x793 Grand wedding celebration mandap setup on lawn with warm lighting
-const imgKids1 = `${assetPathPrefix}/facility-kids-recreation.png`; // Row 4 Col 2: High-res 1536x1024 Kids playground with yellow slide & rocking horse
-const imgPool2 = `${assetPathPrefix}/facility-water-slide.png`; // Row 4 Col 3: High-res 1572x1001 Pool & water slide recreation
-const imgStay1 = `${assetPathPrefix}/facility-guest-rooms.png`; // Row 5 Left: High-res 1536x1024 Luxury bedroom suite with garden view
-const imgOutside4 = `${assetPathPrefix}/gallery-sunny-lawn.png`; // Row 5 Right: High-res 1536x1024 Sunny garden lawn with outdoor seating & palm trees
-const imgCtaBg = `${assetPathPrefix}/gallery-dusk-villa.png`; // Pre-footer CTA: High-res 2059x764 luxury evening panorama
+const imgHeroBg = `${assetPathPrefix}/gallery-hero-bg.jpg`; // High-res 1447x1087 sunset poolside view
+const imgOutside1 = `${assetPathPrefix}/c88e0.jpg`; // Row 1 Left: High-res 1568x1003 Cottage gravel pathway
+const imgOutside2 = `${assetPathPrefix}/gallery-dusk-villa.jpg`; // Row 1 Right: High-res 2059x764 Illuminated dusk villas & pool
+const imgPool1 = `${assetPathPrefix}/gallery-pool-loungers.jpg`; // Row 2 Left: High-res 1536x1024 Poolside with sun lounger beds
+const imgOutside3 = `${assetPathPrefix}/gallery-aframe-villa.jpg`; // Row 2 Right: High-res 1122x1402 Architectural triangular A-frame villa
+const imgCelebration1 = `${assetPathPrefix}/gallery-presentation-lawn.jpg`; // Row 3 Panorama: High-res 1920x1013 Evening lawn celebration with stage, presentation screen & guests
+const imgCelebration2 = `${assetPathPrefix}/82cb6.jpg`; // Row 4 Col 1: High-res 1983x793 Grand wedding celebration mandap setup on lawn with warm lighting
+const imgKids1 = `${assetPathPrefix}/facility-kids-recreation.jpg`; // Row 4 Col 2: High-res 1536x1024 Kids playground with yellow slide & rocking horse
+const imgPool2 = `${assetPathPrefix}/facility-water-slide.jpg`; // Row 4 Col 3: High-res 1572x1001 Pool & water slide recreation
+const imgStay1 = `${assetPathPrefix}/facility-guest-rooms.jpg`; // Row 5 Left: High-res 1536x1024 Luxury bedroom suite with garden view
+const imgOutside4 = `${assetPathPrefix}/gallery-sunny-lawn.jpg`; // Row 5 Right: High-res 1536x1024 Sunny garden lawn with outdoor seating & palm trees
+const imgCtaBg = `${assetPathPrefix}/gallery-dusk-villa.jpg`; // Pre-footer CTA: High-res 2059x764 luxury evening panorama
 
 // Shared SVG Vector Assets from project
 const imgGroup25 = `${assetPathPrefix}/ae5bc.svg`;
@@ -188,7 +188,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           HERO SECTION (node 538:2172)
           ========================================================================= */}
-      <header className="relative min-h-[480px] sm:min-h-[640px] lg:min-h-[800px] w-full flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[80px] sm:pb-[48px] px-[var(--container-px)]" data-node-id="538:2172">
+      <header className="relative min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] w-full flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[80px] sm:pb-[48px] px-[var(--container-px)]" data-node-id="538:2172">
         <div aria-hidden className="absolute inset-0 pointer-events-none gvk-hero-background isolate">
           <div className="absolute inset-0 z-0 overflow-hidden">
             <img

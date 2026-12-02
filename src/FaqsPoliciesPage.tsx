@@ -6,7 +6,7 @@ import Footer from "./Footer";
 const assetPathPrefix = "/assets";
 
 // Shared Assets matching Figma design
-const imgFrame125 = `${assetPathPrefix}/22a1a.png`; // Indoor games room & pool table matching Figma
+const imgFrame125 = `${assetPathPrefix}/22a1a.jpg`; // Indoor games room & pool table matching Figma
 const imgGroup24 = `${assetPathPrefix}/f4b60.svg`;
 const imgVector18 = `${assetPathPrefix}/d7f35.svg`;
 const imgLine15 = `${assetPathPrefix}/a39dc.svg`;

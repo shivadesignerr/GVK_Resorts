@@ -4,8 +4,8 @@ import Footer from "./Footer";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
 import { MapPin, Compass, User, Phone, Mail, MessageSquare, Send } from "lucide-react";
 
-const imgFrame254 = "/assets/3ae7c.png";
-const imgFrame223 = "/assets/ff322.png";
+const imgFrame254 = "/assets/3ae7c.jpg";
+const imgFrame223 = "/assets/ff322.jpg";
 
 export default function ContactPage() {
   const [formStatus, setFormStatus] = useState("");
@@ -92,7 +92,7 @@ export default function ContactPage() {
 
       {/* HERO WITH 3 CONTACT CARDS */}
       <header
-        className="relative w-full min-h-[640px] lg:min-h-[810px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
+        className="relative w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
         data-node-id="538:3516"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -497,7 +497,7 @@ export default function ContactPage() {
       <section className="gvk-container gvk-section-py" data-node-id="538:3712">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
-            <img alt="" className="w-full h-full object-cover" src={imgFrame223} loading="lazy" />
+            <img alt="" className="w-full h-full object-cover" src={imgFrame223} loading="eager" decoding="async" />
             <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
           </div>
 

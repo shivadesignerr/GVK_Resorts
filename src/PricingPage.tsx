@@ -3,8 +3,8 @@ import Navbar from "./Navbar";
 import { CheckCircle2, Tag, Clock, Users, CalendarCheck, Key, CreditCard } from "lucide-react";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/f261f.png`;
-const imgFrame125 = `${assetPathPrefix}/3ae7c.png`;
+const imgFrame10 = `${assetPathPrefix}/f261f.jpg`;
+const imgFrame125 = `${assetPathPrefix}/3ae7c.jpg`;
 
 const beforeYouBookItems = [
   {
@@ -44,7 +44,7 @@ export default function PricingPage() {
 
       {/* HERO */}
       <header
-        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[800px] flex flex-col items-center justify-center overflow-hidden pt-[104px] sm:pt-[118px] lg:pt-[124px] pb-[76px] sm:pb-[56px] px-[var(--container-px)]"
+        className="relative w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden pt-[104px] sm:pt-[118px] lg:pt-[124px] pb-[76px] sm:pb-[56px] px-[var(--container-px)]"
         data-node-id="538:2807"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -413,7 +413,7 @@ export default function PricingPage() {
       <section className="gvk-container gvk-section-py" data-node-id="538:3034">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
-            <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="lazy" />
+            <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="eager" decoding="async" />
             <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
           </div>
 

@@ -3,14 +3,14 @@ import Navbar from "./Navbar";
 import { Check, Users, Clock, Sparkles } from "lucide-react";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/82cb6.png`;
-const imgRectangle40 = `${assetPathPrefix}/experience-day-outing.png`;
-const imgRectangle41 = `${assetPathPrefix}/experience-friends-groups.png`;
-const imgRectangle42 = `${assetPathPrefix}/experience-couples.png`;
-const imgRectangle43 = `${assetPathPrefix}/experience-celebrations.png`;
-const imgRectangle44 = `${assetPathPrefix}/experience-team-outing.png`;
-const imgRectangle45 = `${assetPathPrefix}/experience-family-gatherings.png`;
-const imgFrame125 = `${assetPathPrefix}/a2e9e.png`;
+const imgFrame10 = `${assetPathPrefix}/82cb6.jpg`;
+const imgRectangle40 = `${assetPathPrefix}/experience-day-outing.jpg`;
+const imgRectangle41 = `${assetPathPrefix}/experience-friends-groups.jpg`;
+const imgRectangle42 = `${assetPathPrefix}/experience-couples.jpg`;
+const imgRectangle43 = `${assetPathPrefix}/experience-celebrations.jpg`;
+const imgRectangle44 = `${assetPathPrefix}/experience-team-outing.jpg`;
+const imgRectangle45 = `${assetPathPrefix}/experience-family-gatherings.jpg`;
+const imgFrame125 = `${assetPathPrefix}/a2e9e.jpg`;
 
 interface ExperienceBlock {
   id: string;
@@ -199,7 +199,7 @@ export default function ExperiencesPage() {
       {/* HERO */}
       <header
         id="top"
-        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[790px] flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[84px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[84px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:1355"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -289,7 +289,7 @@ export default function ExperiencesPage() {
                 alt={exp.title}
                 className={`w-full h-full ${exp.imgClass || "object-cover"}`}
                 src={exp.img}
-                loading="lazy"
+                loading="eager" decoding="async"
               />
             </div>
 
@@ -377,7 +377,7 @@ export default function ExperiencesPage() {
       <section id="contact" className="gvk-container pt-0 pb-[52px] sm:pb-[68px] lg:pb-[80px]" data-node-id="538:1803">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
-            <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="lazy" />
+            <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="eager" decoding="async" />
             <div className="absolute bg-[rgba(0,0,0,0.6)] inset-0" />
           </div>
 

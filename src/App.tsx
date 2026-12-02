@@ -4,23 +4,23 @@ import Navbar from "./Navbar";
 import { Check, Star } from "lucide-react";
 
 const assetPathPrefix = "/assets";
-const imgRectangle23 = `${assetPathPrefix}/3ae7c.png`;
-const imgRectangle24 = `${assetPathPrefix}/82587.png`;
-const imgRectangle25 = `${assetPathPrefix}/f261f.png`;
-const imgRectangle26 = `${assetPathPrefix}/8def1.png`;
-const imgRectangle27 = `${assetPathPrefix}/7c167.png`;
-const imgRectangle28 = `${assetPathPrefix}/e8d6d.png`;
-const imgRectangle29 = `${assetPathPrefix}/ff322.png`;
-const imgRectangle30 = `${assetPathPrefix}/3cc88.png`;
-const imgRectangle31 = `${assetPathPrefix}/19611.png`;
-const imgRectangle32 = `${assetPathPrefix}/a2e9e.png`;
-const imgRectangle33 = `${assetPathPrefix}/22a1a.png`;
-const imgRectangle34 = `${assetPathPrefix}/ee01a.png`;
-const imgRectangle35 = `${assetPathPrefix}/71c3e.png`;
-const imgRectangle36 = `${assetPathPrefix}/a74da.png`;
-const imgRectangle37 = `${assetPathPrefix}/c88e0.png`;
-const imgRectangle38 = `${assetPathPrefix}/6d775.png`;
-const imgRectangle39 = `${assetPathPrefix}/82cb6.png`;
+const imgRectangle23 = `${assetPathPrefix}/3ae7c.jpg`;
+const imgRectangle24 = `${assetPathPrefix}/82587.jpg`;
+const imgRectangle25 = `${assetPathPrefix}/f261f.jpg`;
+const imgRectangle26 = `${assetPathPrefix}/8def1.jpg`;
+const imgRectangle27 = `${assetPathPrefix}/7c167.jpg`;
+const imgRectangle28 = `${assetPathPrefix}/e8d6d.jpg`;
+const imgRectangle29 = `${assetPathPrefix}/ff322.jpg`;
+const imgRectangle30 = `${assetPathPrefix}/3cc88.jpg`;
+const imgRectangle31 = `${assetPathPrefix}/19611.jpg`;
+const imgRectangle32 = `${assetPathPrefix}/a2e9e.jpg`;
+const imgRectangle33 = `${assetPathPrefix}/22a1a.jpg`;
+const imgRectangle34 = `${assetPathPrefix}/ee01a.jpg`;
+const imgRectangle35 = `${assetPathPrefix}/71c3e.jpg`;
+const imgRectangle36 = `${assetPathPrefix}/a74da.jpg`;
+const imgRectangle37 = `${assetPathPrefix}/c88e0.jpg`;
+const imgRectangle38 = `${assetPathPrefix}/6d775.jpg`;
+const imgRectangle39 = `${assetPathPrefix}/82cb6.jpg`;
 const heroVideoSrc = `${assetPathPrefix}/home-hero-video.mp4`;
 const heroMobileVideoSrc = `${assetPathPrefix}/home-hero-video-mobile.mp4`;
 
@@ -372,7 +372,7 @@ export default function HomePage() {
 
       {/* HERO SECTION */}
       <header
-        className="relative isolate w-full min-h-[500px] sm:min-h-[680px] lg:min-h-[840px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative isolate w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:676"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate z-0">
@@ -499,7 +499,7 @@ export default function HomePage() {
       <section className="gvk-container gvk-section-py" data-node-id="538:263">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] xl:gap-[56px] items-center">
           <div className="lg:col-span-6 gvk-photo-zoom-wrap relative aspect-[4/3] max-h-[540px] w-full overflow-hidden" data-node-id="538:264">
-            <img alt="GVK Resorts poolside lawn and cottages" className="w-full h-full object-cover" src={imgRectangle23} loading="lazy" />
+            <img alt="GVK Resorts poolside lawn and cottages" className="w-full h-full object-cover" src={imgRectangle23} loading="eager" decoding="async" />
           </div>
 
           <div className="lg:col-span-6 flex flex-col gap-[20px] items-start" data-node-id="538:265">
@@ -556,7 +556,7 @@ export default function HomePage() {
               >
                 <div className="flex flex-col gap-[12px] items-center w-full">
                   <div className="gvk-photo-zoom-wrap aspect-[16/10] max-h-[245px] w-full overflow-hidden" data-node-id={exp.imgId}>
-                    <img alt={exp.title} className={`w-full h-full ${exp.imgPos}`} src={exp.img} loading="lazy" />
+                    <img alt={exp.title} className={`w-full h-full ${exp.imgPos}`} src={exp.img} loading="eager" decoding="async" />
                   </div>
                   <p className="font-['Lora:Medium'] font-medium leading-[24px] text-[#20242b] text-[17px] sm:text-[18px] text-center w-full m-0">
                     {exp.title}
@@ -605,7 +605,7 @@ export default function HomePage() {
                   alt={fac.title}
                   className="absolute inset-0 w-full h-full object-cover"
                   src={fac.img}
-                  loading="lazy"
+                  loading="eager" decoding="async"
                   data-node-id={fac.imgId}
                 />
                 <div
@@ -681,7 +681,7 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6 xl:col-span-7 gvk-photo-zoom-wrap relative aspect-[4/3] max-h-[580px] w-full overflow-hidden" data-node-id="538:398">
-            <img alt="GVK Resorts celebration and architecture" className="w-full h-full object-cover object-center" src={imgRectangle36} loading="lazy" />
+            <img alt="GVK Resorts celebration and architecture" className="w-full h-full object-cover object-center" src={imgRectangle36} loading="eager" decoding="async" />
           </div>
         </div>
       </section>
@@ -812,17 +812,17 @@ export default function HomePage() {
           <div className="flex flex-col gap-[24px] lg:gap-[40px] items-center w-full" data-node-id="538:445">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-[24px] lg:gap-[40px] items-center w-full max-w-[1160px]" data-node-id="538:447">
               <div className="md:col-span-7 home-gallery-image aspect-[548/367] max-h-[390px] overflow-hidden relative w-full" data-node-id="538:448">
-                <img alt="Outdoor view at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle37} loading="lazy" />
+                <img alt="Outdoor view at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle37} loading="eager" decoding="async" />
                 <div aria-hidden="true" className="home-gallery-caption">OUTDOOR VIEW</div>
               </div>
               <div className="md:col-span-5 home-gallery-image aspect-[459/307] max-h-[340px] overflow-hidden relative w-full" data-node-id="538:449">
-                <img alt="Swimming pool at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle38} loading="lazy" />
+                <img alt="Swimming pool at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle38} loading="eager" decoding="async" />
                 <div aria-hidden="true" className="home-gallery-caption">SWIMMING POOL</div>
               </div>
             </div>
 
             <div className="home-gallery-image aspect-[548/367] md:aspect-[849/433] max-h-[340px] md:max-h-[450px] overflow-hidden relative w-full max-w-[880px]" data-node-id="538:451">
-              <img alt="Celebrations at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle39} loading="lazy" />
+              <img alt="Celebrations at GVK Resorts" className="w-full h-full object-cover" src={imgRectangle39} loading="eager" decoding="async" />
               <div aria-hidden="true" className="home-gallery-caption">CELEBRATIONS</div>
             </div>
 
@@ -902,7 +902,7 @@ export default function HomePage() {
               title="Google Map showing GVK Resorts"
               className="w-full h-full border-0 rounded-[6px]"
               src="https://maps.google.com/maps?q=Survey+No.+42%2F2%2C+Warangal+-+Mulugu+Road%2C+Near+Ghanpur%2C+Warangal%2C+Telangana+506002%2C+India&z=15&output=embed"
-              loading="lazy"
+              loading="eager" decoding="async"
               allowFullScreen
               referrerPolicy="no-referrer-when-downgrade"
             />
@@ -914,7 +914,7 @@ export default function HomePage() {
       <section className="gvk-container gvk-section-py" data-node-id="538:513">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
-            <img alt="" className="w-full h-full object-cover" src={imgRectangle24} loading="lazy" />
+            <img alt="" className="w-full h-full object-cover" src={imgRectangle24} loading="eager" decoding="async" />
             <div className="absolute bg-[rgba(0,0,0,0.6)] inset-0" />
           </div>
 

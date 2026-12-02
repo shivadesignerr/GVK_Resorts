@@ -4,16 +4,16 @@ import Navbar from "./Navbar";
 import { Waves, Sparkles, BedDouble, Gamepad2, Music } from "lucide-react";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/3ae7c.png`;
-const imgRectangle40 = `${assetPathPrefix}/facility-swimming-pool.png`;
-const imgRectangle41 = `${assetPathPrefix}/facility-water-slide.png`;
-const imgRectangle42 = `${assetPathPrefix}/facility-guest-rooms.png`;
-const imgRectangle43 = `${assetPathPrefix}/facility-indoor-games.png`;
-const imgRectangle44 = `${assetPathPrefix}/facility-kids-recreation.png`;
-const imgRectangle45 = `${assetPathPrefix}/facility-event-lawn.png`;
-const imgRectangle46 = `${assetPathPrefix}/facility-bbq-kitchen.png`;
-const imgRectangle47 = `${assetPathPrefix}/facility-music-setup.png`;
-const imgFrame125 = `${assetPathPrefix}/3cc88.png`;
+const imgFrame10 = `${assetPathPrefix}/3ae7c.jpg`;
+const imgRectangle40 = `${assetPathPrefix}/facility-swimming-pool.jpg`;
+const imgRectangle41 = `${assetPathPrefix}/facility-water-slide.jpg`;
+const imgRectangle42 = `${assetPathPrefix}/facility-guest-rooms.jpg`;
+const imgRectangle43 = `${assetPathPrefix}/facility-indoor-games.jpg`;
+const imgRectangle44 = `${assetPathPrefix}/facility-kids-recreation.jpg`;
+const imgRectangle45 = `${assetPathPrefix}/facility-event-lawn.jpg`;
+const imgRectangle46 = `${assetPathPrefix}/facility-bbq-kitchen.jpg`;
+const imgRectangle47 = `${assetPathPrefix}/facility-music-setup.jpg`;
+const imgFrame125 = `${assetPathPrefix}/3cc88.jpg`;
 
 interface FacilityItem {
   nodeId: string;
@@ -104,7 +104,7 @@ export default function FacilitiesPage() {
 
       {/* HERO */}
       <header
-        className="relative w-full min-h-[430px] sm:min-h-[640px] lg:min-h-[800px] flex flex-col items-center justify-center overflow-hidden pt-[84px] sm:pt-[116px] lg:pt-[100px] pb-[112px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden pt-[84px] sm:pt-[116px] lg:pt-[100px] pb-[112px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:1813"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -181,7 +181,7 @@ export default function FacilitiesPage() {
                 alt={item.eyebrow}
                 className="w-full h-full object-cover"
                 src={item.img}
-                loading="lazy"
+                loading="eager" decoding="async"
               />
             </div>
 
@@ -208,7 +208,7 @@ export default function FacilitiesPage() {
       <section className="gvk-container gvk-section-py" data-node-id="538:2007">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
-            <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="lazy" />
+            <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="eager" decoding="async" />
             <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
           </div>
 

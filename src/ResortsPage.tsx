@@ -3,10 +3,10 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/gallery-dusk-villa.png`;
-const imgRectangle23 = `${assetPathPrefix}/efd23.png`;
-const imgRectangle24 = `${assetPathPrefix}/60a10.png`;
-const imgRectangle40 = `${assetPathPrefix}/0f837.png`;
+const imgFrame10 = `${assetPathPrefix}/gallery-dusk-villa.jpg`;
+const imgRectangle23 = `${assetPathPrefix}/efd23.jpg`;
+const imgRectangle24 = `${assetPathPrefix}/60a10.jpg`;
+const imgRectangle40 = `${assetPathPrefix}/0f837.jpg`;
 const resortOrbitVideoSrc = `${assetPathPrefix}/resorts-drone-orbit.mp4`;
 const imgFrame = `${assetPathPrefix}/1fb09.svg`;
 const imgFrame1 = `${assetPathPrefix}/72066.svg`;
@@ -106,7 +106,7 @@ export default function ResortsPage() {
 
       {/* HERO */}
       <header
-        className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[790px] flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[84px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[84px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:968"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -164,7 +164,7 @@ export default function ResortsPage() {
       <section id="resort" className="gvk-container gvk-section-py" data-node-id="538:1105">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] xl:gap-[56px] items-center">
           <div className="lg:col-span-6 gvk-photo-zoom-wrap aspect-[660/540] max-w-[660px] max-h-[540px] mx-auto lg:mx-0 w-full overflow-hidden" data-node-id="538:1106">
-            <img alt="GVK Resorts outdoor seating, garden, and pool at sunset" className="w-full h-full object-cover object-[50%_58%]" src={imgRectangle23} loading="lazy" />
+            <img alt="GVK Resorts outdoor seating, garden, and pool at sunset" className="w-full h-full object-cover object-[50%_58%]" src={imgRectangle23} loading="eager" decoding="async" />
           </div>
 
           <div className="lg:col-span-6 flex flex-col gap-[24px] lg:gap-[32px] items-start w-full max-w-[600px]" data-node-id="538:1108">
@@ -252,7 +252,7 @@ export default function ResortsPage() {
             </div>
 
             <div className="lg:col-span-6 gvk-photo-zoom-wrap aspect-[562/504] max-w-[640px] max-h-[520px] mx-auto lg:mx-0 lg:ml-auto w-full overflow-hidden" data-node-id="538:1195">
-              <img alt="GVK Resorts villa and pool courtyard" className="w-full h-full object-cover object-[50%_42%]" src={imgRectangle40} loading="lazy" />
+              <img alt="GVK Resorts villa and pool courtyard" className="w-full h-full object-cover object-[50%_42%]" src={imgRectangle40} loading="eager" decoding="async" />
             </div>
           </div>
         </div>

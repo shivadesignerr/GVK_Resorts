@@ -181,19 +181,19 @@ export default function GalleryPage() {
   }, [activeCategory]);
 
   return (
-    <div className="gallery-page bg-[#f7f5ef] relative w-[1440px] flex flex-col items-center" data-node-id="538:2171" data-name="Gallery page">
+    <div className="gallery-page bg-[#f7f5ef] relative w-full flex flex-col" data-node-id="538:2171" data-name="Gallery page">
       {/* Top Header / Navigation Bar */}
       <Navbar />
 
       {/* =========================================================================
           HERO SECTION (node 538:2172)
           ========================================================================= */}
-      <header className="relative h-[763px] min-h-[763px] max-h-[763px] w-[1440px] top-0 flex flex-col items-center justify-center overflow-hidden" data-node-id="538:2172">
+      <header className="relative min-h-[480px] sm:min-h-[640px] lg:min-h-[763px] w-full flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[80px] sm:pb-[48px] px-[var(--container-px)]" data-node-id="538:2172">
         <div aria-hidden className="absolute inset-0 pointer-events-none gvk-hero-background">
           <div className="absolute inset-0 overflow-hidden">
             <img
               alt="GVK Resorts Couple Poolside Escape"
-              className="absolute h-full left-0 max-w-none object-cover top-0 w-full"
+              className="w-full h-full object-cover"
               src={imgHeroBg}
               fetchPriority="high"
               loading="eager"
@@ -203,21 +203,21 @@ export default function GalleryPage() {
         </div>
 
         {/* Hero Centered Content (node 538:2200) */}
-        <div className="relative content-stretch flex flex-col items-center justify-center w-[900px] text-center z-10" data-node-id="538:2200">
+        <div className="relative flex flex-col items-center justify-center max-w-[900px] w-full mx-auto text-center z-10" data-node-id="538:2200">
           <div className="flex flex-col gap-[12px] items-center justify-center w-full">
-            <p className="font-['Lora:Regular'] font-normal leading-[normal] text-white text-[14px] uppercase gvk-hero-anim-subtitle" data-node-id="538:2201">
+            <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:2201">
               A GLIMPSE OF GVK RESORTS
             </p>
-            <h1 className="font-['Playfair_Display:Regular'] font-normal leading-[1.12] text-white text-[56px] tracking-[1px] uppercase m-0 gvk-hero-anim-title" data-node-id="538:2202">
+            <h1 className="gvk-type-hero text-white tracking-[1px] uppercase m-0 gvk-hero-anim-title" data-node-id="538:2202">
               WHERE MOMENTS COME ALIVE
             </h1>
           </div>
-          <p className="mt-[20px] font-['Lora:Regular'] font-normal leading-[26px] text-white text-[18px] max-w-[760px] m-0 gvk-hero-anim-desc" data-node-id="538:2203">
+          <p className="mt-[18px] gvk-type-body-lg text-white/95 max-w-[720px] m-0 gvk-hero-anim-desc" data-node-id="538:2203">
             Explore the resort through a collection of images showcasing its spaces, surroundings, accommodation, recreation, and gathering areas.
           </p>
-          <div className="mt-[28px] content-stretch flex h-[52px] items-center justify-center relative shrink-0 gvk-hero-anim-btn">
-            <a href="/booking" className="bg-white border border-solid border-white content-stretch flex h-[52px] items-center justify-center px-[32px] py-[14px] relative rounded-[4px] shrink-0 no-underline gvk-button-52 shadow-md hover:shadow-lg transition-all group" data-node-id="538:2204">
-              <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[14px] uppercase whitespace-nowrap transition-colors">
+          <div className="mt-[28px] flex items-center justify-center gvk-hero-anim-btn">
+            <a href="/booking" className="bg-white border border-solid border-white flex items-center justify-center px-[28px] sm:px-[32px] rounded-[4px] no-underline gvk-button-52 shadow-md hover:shadow-lg transition-all group" data-node-id="538:2204">
+              <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[13px] sm:text-[14px] uppercase whitespace-nowrap transition-colors">
                 BOOK YOUR STAY →
               </span>
             </a>
@@ -228,8 +228,8 @@ export default function GalleryPage() {
       {/* =========================================================================
           INTERACTIVE CATEGORY FILTER PILLS BAR (node 538:2210)
           ========================================================================= */}
-      <nav aria-label="Gallery Categories" className="w-full flex justify-center items-center mt-[80px] mb-0 py-[10px]" data-node-id="538:2210">
-        <div className="flex flex-wrap gap-[12px] md:gap-[16px] items-center justify-center max-w-[1240px] px-[16px]">
+      <nav aria-label="Gallery Categories" className="gvk-container pt-[48px] lg:pt-[72px] pb-[10px] flex justify-center items-center" data-node-id="538:2210">
+        <div className="flex flex-wrap gap-[10px] sm:gap-[14px] items-center justify-center w-full">
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
             return (
@@ -237,7 +237,7 @@ export default function GalleryPage() {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`transition-all duration-300 px-[26px] py-[11px] rounded-[999px] text-[12px] font-['Lora:Medium'] tracking-[1.5px] uppercase cursor-pointer ${
+                className={`transition-all duration-300 px-[18px] sm:px-[24px] py-[10px] rounded-[999px] text-[12px] font-['Lora:Medium'] tracking-[1.4px] uppercase cursor-pointer ${
                   isActive
                     ? 'bg-[#20242b] text-white border border-[#20242b] shadow-sm scale-105'
                     : 'bg-white text-[#20242b] border border-[#d9dde3] hover:border-[#7c510a] hover:bg-[#faf8f2]'
@@ -253,16 +253,15 @@ export default function GalleryPage() {
       {/* =========================================================================
           PHOTO GALLERY GRID CONTAINER (node 538:2220)
           ========================================================================= */}
-      <section className="w-[1240px] flex flex-col gap-[36px] mt-[80px] mb-0" data-node-id="538:2220">
+      <section className="gvk-container flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[36px] mt-[36px] lg:mt-[56px] mb-0" data-node-id="538:2220">
         {activeCategory === 'ALL' ? (
-          /* Exact 5-Row Editorial Layout from Figma Artboard 538:2171 with Identification Tags */
+          /* Editorial 5-Row Responsive Grid Layout */
           <>
-            {/* ROW 1: Narrow Left (450px) + Wide Right (flex-1) */}
-            <div className="flex gap-[32px] w-full h-[510px]">
-              {/* Card 1: Cottage Walkway */}
+            {/* ROW 1: Narrow Left (5 cols) + Wide Right (7 cols) */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-[20px] lg:gap-[32px] w-full">
               <div
                 onClick={() => setLightboxIndex(0)}
-                className="relative w-[450px] h-[510px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="md:col-span-5 relative aspect-[4/3] md:aspect-auto md:h-[380px] lg:h-[460px] xl:h-[500px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2221"
                 data-gallery-card="true"
               >
@@ -272,17 +271,16 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     OUTSIDE VIEW
                   </span>
                 </div>
               </div>
 
-              {/* Card 2: Illuminated Villas & Pool at Dusk */}
               <div
                 onClick={() => setLightboxIndex(1)}
-                className="relative flex-1 h-[510px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:h-[380px] lg:h-[460px] xl:h-[500px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2222"
                 data-gallery-card="true"
               >
@@ -292,7 +290,7 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     OUTSIDE VIEW
                   </span>
@@ -301,11 +299,10 @@ export default function GalleryPage() {
             </div>
 
             {/* ROW 2: Equal Split (Pool Left + Cottage Right) */}
-            <div className="flex gap-[32px] w-full h-[440px]">
-              {/* Card 3: Poolside with Sun Loungers */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[20px] lg:gap-[32px] w-full">
               <div
                 onClick={() => setLightboxIndex(2)}
-                className="relative flex-1 h-[440px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="relative aspect-[4/3] md:aspect-auto md:h-[360px] lg:h-[400px] xl:h-[440px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2223"
                 data-gallery-card="true"
               >
@@ -315,17 +312,16 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     POOL
                   </span>
                 </div>
               </div>
 
-              {/* Card 4: A-Frame Cottage */}
               <div
                 onClick={() => setLightboxIndex(3)}
-                className="relative flex-1 h-[440px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="relative aspect-[4/3] md:aspect-auto md:h-[360px] lg:h-[400px] xl:h-[440px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2224"
                 data-gallery-card="true"
               >
@@ -335,7 +331,7 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     OUTSIDE VIEW
                   </span>
@@ -343,10 +339,10 @@ export default function GalleryPage() {
               </div>
             </div>
 
-            {/* ROW 3: Full-Width Feature Panorama (Evening Presentation Lawn & Gathering) */}
+            {/* ROW 3: Full-Width Feature Panorama */}
             <div
               onClick={() => setLightboxIndex(4)}
-              className="relative w-full h-[520px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+              className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:h-[480px] xl:h-[520px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
               data-node-id="538:2225"
               data-gallery-card="true"
             >
@@ -356,19 +352,18 @@ export default function GalleryPage() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-85 group-hover:opacity-95 transition-opacity pointer-events-none" />
-              <div className="absolute bottom-[28px] left-[28px] pointer-events-none">
+              <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
                 <span className="font-['Lora:SemiBold'] text-[14px] tracking-[2px] text-white uppercase drop-shadow-md">
                   CELEBRATIONS
                 </span>
               </div>
             </div>
 
-            {/* ROW 4: 3-Column Grid (Wedding Mandap + Kids Play + Pool Slide) */}
-            <div className="grid grid-cols-3 gap-[32px] w-full h-[380px]">
-              {/* Card 6: Wedding Mandap Celebration */}
+            {/* ROW 4: 3-Column Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px] lg:gap-[32px] w-full">
               <div
                 onClick={() => setLightboxIndex(5)}
-                className="relative h-[380px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="relative aspect-[4/3] lg:aspect-auto lg:h-[340px] xl:h-[380px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2226"
                 data-gallery-card="true"
               >
@@ -378,17 +373,16 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     CELEBRATIONS
                   </span>
                 </div>
               </div>
 
-              {/* Card 7: Kids Play Area */}
               <div
                 onClick={() => setLightboxIndex(6)}
-                className="relative h-[380px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="relative aspect-[4/3] lg:aspect-auto lg:h-[340px] xl:h-[380px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2227"
                 data-gallery-card="true"
               >
@@ -398,17 +392,16 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     KIDS PLAY
                   </span>
                 </div>
               </div>
 
-              {/* Card 8: Pool Water Slide Recreation */}
               <div
                 onClick={() => setLightboxIndex(7)}
-                className="relative h-[380px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="sm:col-span-2 lg:col-span-1 relative aspect-[4/3] lg:aspect-auto lg:h-[340px] xl:h-[380px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2228"
                 data-gallery-card="true"
               >
@@ -418,7 +411,7 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     POOL
                   </span>
@@ -426,12 +419,11 @@ export default function GalleryPage() {
               </div>
             </div>
 
-            {/* ROW 5: Wide Left (Stay) + Narrow Right (Outside View Lawn) */}
-            <div className="flex gap-[32px] w-full h-[480px]">
-              {/* Card 9: Luxury Bedroom Suite */}
+            {/* ROW 5: Wide Left (7 cols) + Narrow Right (5 cols) */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-[20px] lg:gap-[32px] w-full">
               <div
                 onClick={() => setLightboxIndex(8)}
-                className="relative flex-1 h-[480px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:h-[360px] lg:h-[420px] xl:h-[460px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2229"
                 data-gallery-card="true"
               >
@@ -441,17 +433,16 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     STAY
                   </span>
                 </div>
               </div>
 
-              {/* Card 10: Sunny Garden Lawn & Outdoor Seating */}
               <div
                 onClick={() => setLightboxIndex(9)}
-                className="relative w-[480px] h-[480px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="md:col-span-5 relative aspect-[4/3] md:aspect-auto md:h-[360px] lg:h-[420px] xl:h-[460px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
                 data-node-id="538:2230"
                 data-gallery-card="true"
               >
@@ -461,7 +452,7 @@ export default function GalleryPage() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity pointer-events-none" />
-                <div className="absolute bottom-[24px] left-[24px] pointer-events-none">
+                <div className="absolute bottom-[20px] left-[20px] pointer-events-none">
                   <span className="font-['Lora:SemiBold'] text-[13px] tracking-[2px] text-white uppercase drop-shadow-md">
                     OUTSIDE VIEW
                   </span>
@@ -471,13 +462,13 @@ export default function GalleryPage() {
           </>
         ) : (
           /* Responsive Balanced Card Grid for Filtered Views */
-          <div className={`grid gap-[32px] w-full ${filteredItems.length === 1 ? 'grid-cols-1 max-w-[800px] mx-auto' : filteredItems.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          <div className={`grid gap-[20px] lg:gap-[32px] w-full ${filteredItems.length === 1 ? 'grid-cols-1 max-w-[800px] mx-auto' : filteredItems.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
             {filteredItems.map((item, idx) => (
               <div
                 key={item.id}
                 onClick={() => setLightboxIndex(idx)}
                 data-gallery-card="true"
-                className="relative h-[440px]  overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+                className="relative aspect-[4/3] sm:aspect-auto sm:h-[360px] lg:h-[440px] overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
               >
                 <img
                   src={item.src}
@@ -494,39 +485,41 @@ export default function GalleryPage() {
       {/* =========================================================================
           PRE-FOOTER CTA SECTION (node 538:2240)
           ========================================================================= */}
-      <section className="w-[1240px] h-[520px] overflow-hidden mt-[80px] mb-0 relative shadow-md" data-node-id="538:2240">
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <img
-            alt="Experience GVK Resorts"
-            className="w-full h-full object-cover"
-            src={imgCtaBg}
-          />
-          <div className="absolute inset-0 bg-[rgba(18,12,6,0.72)] backdrop-blur-[1px]" />
-        </div>
+      <section className="gvk-container gvk-section-py" data-node-id="538:2240">
+        <div className="relative w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] overflow-hidden shadow-md flex items-center justify-center">
+          <div aria-hidden className="absolute inset-0 pointer-events-none">
+            <img
+              alt="Experience GVK Resorts"
+              className="w-full h-full object-cover"
+              src={imgCtaBg}
+            />
+            <div className="absolute inset-0 bg-[rgba(18,12,6,0.72)] backdrop-blur-[1px]" />
+          </div>
 
-        <div className="relative z-10 size-full flex flex-col items-center justify-center text-center px-[32px] gap-[24px]">
-          <p className="font-['Lora:SemiBold'] font-semibold text-[#ffc881] text-[14px] tracking-[3px] uppercase m-0">
-            READY TO EXPERIENCE GVK?
-          </p>
-          <h2 className="font-['Playfair_Display:Regular'] font-normal text-white text-[48px] tracking-[1px] uppercase m-0 max-w-[900px] leading-[1.18]">
-            TURN THE VIEW INTO A REAL EXPERIENCE
-          </h2>
-          <p className="font-['Lora:Regular'] font-normal text-white text-[16px] max-w-[700px] leading-[26px] m-0">
-            You’ve seen the spaces. Now choose your experience, select your date, and make your plans at GVK Resorts.
-          </p>
+          <div className="relative z-10 flex flex-col items-center justify-center text-center px-[24px] sm:px-[48px] py-[48px] gap-[20px] sm:gap-[24px] max-w-[900px]">
+            <p className="font-['Lora:SemiBold'] font-semibold text-[#ffc881] text-[13px] sm:text-[14px] tracking-[3px] uppercase m-0">
+              READY TO EXPERIENCE GVK?
+            </p>
+            <h2 className="gvk-type-h2 text-white tracking-[1px] uppercase m-0">
+              TURN THE VIEW INTO A REAL EXPERIENCE
+            </h2>
+            <p className="gvk-type-body-lg text-white/95 max-w-[680px] m-0">
+              You’ve seen the spaces. Now choose your experience, select your date, and make your plans at GVK Resorts.
+            </p>
 
-          <div className="pt-[12px] flex flex-col items-center gap-[16px]">
-            <a
-              href="/booking"
-              className="bg-white border border-solid border-white inline-flex items-center justify-center px-[38px] py-0 h-[52px] rounded-[4px] no-underline gvk-button-52 shadow-lg transition-transform group"
-            >
-              <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[14px] tracking-[1px] uppercase leading-none transition-colors">
-                BOOK NOW →
+            <div className="pt-[8px] flex flex-col items-center gap-[16px]">
+              <a
+                href="/booking"
+                className="bg-white border border-solid border-white inline-flex items-center justify-center px-[36px] rounded-[4px] no-underline gvk-button-52 shadow-lg transition-transform group"
+              >
+                <span className="font-['Lora:Medium'] font-medium text-[#20242b] group-hover:text-[#7c510a] text-[14px] tracking-[1px] uppercase leading-none transition-colors">
+                  BOOK NOW →
+                </span>
+              </a>
+              <span className="font-['Lora:Medium'] text-[12px] tracking-[2.5px] text-white/75 uppercase">
+                SPACE TO RELAX · PLAY · CELEBRATE
               </span>
-            </a>
-            <span className="font-['Lora:Medium'] text-[12px] tracking-[3px] text-white/70 uppercase">
-              SPACE TO RELAX · PLAY · CELEBRATE
-            </span>
+            </div>
           </div>
         </div>
       </section>
@@ -534,7 +527,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           FOOTER SECTION (node 538:2250)
           ========================================================================= */}
-      <Footer className="relative mt-[80px]" dataNodeId="538:2250" />
+      <Footer className="relative mt-0" dataNodeId="538:2250" />
 
       {/* =========================================================================
           NATIVE VIEWPORT FULLSCREEN LIGHTBOX MODAL (PORTAL)

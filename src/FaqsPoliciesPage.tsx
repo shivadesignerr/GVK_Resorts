@@ -204,25 +204,23 @@ export default function FaqsPoliciesPage() {
 
       {/* 2. HERO / HEADER SECTION (Matching Figma node 538:3230) */}
       <section
-        className="w-full max-w-[1360px] mx-auto pt-[110px] sm:pt-[84px] md:pt-[64px] pb-0 mb-[80px] px-[20px] text-center"
+        className="gvk-container pt-[80px] sm:pt-[92px] md:pt-[104px] pb-0 mb-[48px] md:mb-[72px] text-center"
         data-node-id="538:3230"
       >
         <p
-          className="font-['Lora:SemiBold'] font-semibold text-[14px] text-[color:var(--brown-accent,#7c510a)] tracking-[0.1em] uppercase mb-[16px] gvk-hero-anim-subtitle"
+          className="gvk-type-eyebrow text-[#7c510a] tracking-[0.1em] uppercase mb-[14px] gvk-hero-anim-subtitle"
           data-node-id="538:3231"
         >
           HELP &amp; INFORMATION
         </p>
         <h1
-          className="font-['Playfair_Display:Medium'] font-medium text-[32px] sm:text-[40px] md:text-[48px] leading-[1.15] text-[#1e252b] tracking-[-0.01em] uppercase mb-[20px] gvk-hero-anim-title"
+          className="gvk-type-h2 font-['Playfair_Display:Medium','Playfair_Display',Georgia,serif] font-medium text-[#1e252b] tracking-[-0.01em] uppercase mb-[18px] gvk-hero-anim-title max-w-[920px] mx-auto"
           data-node-id="538:3232"
         >
-          EVERYTHING YOU NEED TO KNOW BEFORE
-          <br />
-          BOOKING
+          EVERYTHING YOU NEED TO KNOW BEFORE BOOKING
         </h1>
         <p
-          className="font-['Lora:Regular'] font-normal text-[16px] sm:text-[18px] text-[#4f5661] max-w-[800px] mx-auto leading-[1.65] gvk-hero-anim-desc"
+          className="gvk-type-body-lg text-[#4f5661] max-w-[780px] mx-auto gvk-hero-anim-desc"
           data-node-id="538:3233"
         >
           Find clear answers about booking, availability, stays, guests, food, celebrations, and resort policies.
@@ -294,7 +292,7 @@ export default function FaqsPoliciesPage() {
       </section>
 
       {/* 3. MAIN FAQS & POLICIES CONTENT (Matching Figma Typography & Layout) */}
-      <main className="w-full max-w-[900px] mx-auto px-[24px] pt-0 pb-0 mb-[79px]">
+      <main className="gvk-container pt-0 pb-0 mb-[56px] md:mb-[79px]">
         {filteredCategories.length === 0 ? (
           <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[48px] text-center my-[32px]">
             <p className="font-['Lora:SemiBold'] text-[20px] text-[#1e252b] mb-[8px]">
@@ -372,7 +370,7 @@ export default function FaqsPoliciesPage() {
                       {isOpen && (
                         <div className="mt-[14px] pt-[14px] border-t border-[#f0ede6] transition-all">
                           <p
-                            className="faq-answer font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] leading-[1.7]"
+                            className="faq-answer font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] leading-[1.7] max-w-[78ch]"
                             data-faq-answer
                           >
                             {item.answer}
@@ -408,10 +406,10 @@ export default function FaqsPoliciesPage() {
 
       {/* 4. CTA BANNER SECTION (Matching Figma node 538:3034 / Pool Table Background) */}
       <section
-        className="w-full max-w-[1240px] mx-auto mb-[80px] px-[20px]"
+        className="gvk-container mb-[56px] md:mb-[80px]"
         data-node-id="538:3290"
       >
-        <div className="relative overflow-hidden min-h-[540px] md:min-h-[616px] flex flex-col items-center justify-center text-center px-[32px] md:px-[64px] py-[48px] shadow-lg">
+        <div className="relative overflow-hidden min-h-[380px] sm:min-h-[480px] md:min-h-[616px] flex flex-col items-center justify-center text-center px-[24px] sm:px-[48px] md:px-[64px] py-[48px] shadow-lg">
           {/* Background image & dark overlay */}
           <div aria-hidden className="absolute inset-0 pointer-events-none">
             <img
@@ -427,7 +425,7 @@ export default function FaqsPoliciesPage() {
             <p className="font-['Lora:Regular'] text-[13px] sm:text-[14px] tracking-[0.15em] text-[#e8dac7] uppercase mb-[2px]">
               READY TO PLAN YOUR VISIT?
             </p>
-            <h2 className="font-['Playfair_Display:Regular'] font-normal text-[36px] sm:text-[46px] md:text-[52px] leading-[1.12] uppercase tracking-[0.02em] whitespace-normal">
+            <h2 className="gvk-type-h2 text-white uppercase tracking-[0.02em] m-0">
               FIND YOUR DATE AND GET STARTED
             </h2>
             <p className="font-['Lora:Regular'] text-[16px] sm:text-[18px] text-[#e2ddd3] max-w-[620px] leading-[1.6]">

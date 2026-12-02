@@ -12,7 +12,7 @@
     <title>GVK Resorts</title>
     <style>
       html {
-        overflow-x: hidden;
+        overflow-x: clip;
         overflow-y: scroll;
         scrollbar-gutter: stable;
         background: #f7f5ef;
@@ -20,29 +20,14 @@
       body {
         margin: 0;
         padding: 0;
-        overflow: visible;
+        overflow-x: clip;
         background: #f7f5ef;
       }
       #root {
-        width: 1440px;
-        margin: 0 auto;
-        zoom: var(--gvk-scale, 1);
-      }
-      @supports not (zoom: 1) {
-        #root {
-          transform: scale(var(--gvk-scale, 1));
-          transform-origin: top center;
-        }
+        width: 100%;
+        min-height: 100vh;
       }
     </style>
-    <script>
-      (function() {
-        var w = window.innerWidth || document.documentElement.clientWidth;
-        var isBooking = window.location.pathname.startsWith('/booking');
-        var scale = isBooking ? 1 : (w >= 1400 ? 1 : Math.min(1, w / 1440));
-        document.documentElement.style.setProperty('--gvk-scale', String(scale));
-      })();
-    </script>
     <!-- figma:head-end -->
   </head>
   <body>

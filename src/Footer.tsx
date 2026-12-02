@@ -66,122 +66,120 @@ export default function Footer({ className = "", dataNodeId, id }: FooterProps) 
     <footer
       id={id}
       data-node-id={dataNodeId}
-      className={`gvk-footer bg-[#20242b] content-stretch flex gap-[198px] h-[269px] items-center justify-center p-[32px] w-[1440px] ${className}`}
+      className={`gvk-footer bg-[#20242b] w-full pt-[40px] md:pt-[48px] pb-[116px] sm:pb-[156px] lg:pb-[48px] ${className}`}
     >
-      {/* Left Column: Brand Logo, Subsidiary Logos, Description, Social Icons */}
-      <div className="content-stretch flex flex-col gap-[21px] items-start relative shrink-0 w-[270px]">
-        <div
-          className="block shrink-0 mb-[4px] cursor-default select-none pointer-events-none"
-          aria-label="GVK Resorts Logo"
-        >
-          <img
-            src="/assets/gvk-resorts-logo-white.png"
-            alt="GVK Resorts"
-            className="h-[46px] w-auto object-contain pointer-events-none select-none"
-          />
-        </div>
+      <div className="gvk-container grid grid-cols-1 md:grid-cols-12 gap-y-[36px] gap-x-[24px] lg:gap-x-[36px] items-start text-[14px] text-white">
+        {/* Brand Column */}
+        <div className="md:col-span-5 lg:col-span-4 flex flex-col gap-[18px] items-start">
+          <div
+            className="block shrink-0 cursor-default select-none pointer-events-none"
+            aria-label="GVK Resorts Logo"
+          >
+            <img
+              src="/assets/gvk-resorts-logo-white.png"
+              alt="GVK Resorts"
+              className="h-[42px] md:h-[46px] w-auto object-contain pointer-events-none select-none"
+            />
+          </div>
 
-        {/* Mission Statement */}
-        <div className="[word-break:break-word] font-['Lora:Regular'] font-normal leading-[0] min-w-full relative shrink-0 text-[14px] text-white w-[min-content]">
-          <p className="leading-[25px] mb-0">A private resort destination in Warangal,</p>
-          <p className="leading-[25px] mb-0">Telangana, made for families, friends,</p>
-          <p className="leading-[25px]">couples, and memorable group moments.</p>
-        </div>
-
-        {/* Social Icons */}
-        <div className="content-center flex flex-wrap gap-[22px] items-center relative shrink-0">
-          <a href="https://instagram.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on Instagram">
-            <img alt="Instagram" className="absolute block inset-0 max-w-none size-full" src={imgGroup319} />
-          </a>
-          <a href="https://facebook.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on Facebook">
-            <img alt="Facebook" className="absolute block inset-0 max-w-none size-full" src={imgGroup320} />
-          </a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on LinkedIn">
-            <img alt="LinkedIn" className="absolute block inset-0 max-w-none size-full" src={imgGroup321} />
-          </a>
-          <a href="https://twitter.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on Twitter">
-            <img alt="Twitter" className="absolute block inset-0 max-w-none size-full" src={imgGroup868} />
-          </a>
-        </div>
-      </div>
-
-      {/* Right Column: 4 Columns of Nav Links */}
-      <div className="gvk-footer-links [word-break:break-word] content-stretch flex gap-[140px] items-start relative shrink-0 text-[14px] text-white">
-        {/* EXPLORE */}
-        <div className="content-stretch flex flex-col font-['Lora:Regular'] font-normal gap-[4px] items-start relative shrink-0 w-[105px]">
-          <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] relative shrink-0 text-center whitespace-nowrap uppercase tracking-wider text-white">
-            EXPLORE
+          <p className="font-['Lora:Regular'] font-normal leading-[24px] text-[14px] text-white/95 max-w-[300px] m-0">
+            A private resort destination in Warangal, Telangana, made for families, friends, couples, and memorable group moments.
           </p>
-          <div className="leading-[0] min-w-full relative shrink-0 w-[min-content] whitespace-pre-wrap flex flex-col">
-            <a className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/">Home</a>
-            <a className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/resorts") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/resorts">Resort</a>
-            <a className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/experiences") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/experiences">Experiences</a>
-            <a className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/facilities") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/facilities">Facilities</a>
-            <a className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/gallery") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/gallery">Gallery</a>
-            <a className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/pricing") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/pricing">Pricing</a>
+
+          {/* Social Icons */}
+          <div className="flex flex-wrap gap-[20px] items-center pt-[2px]">
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on Instagram">
+              <img alt="Instagram" className="block size-full" src={imgGroup319} />
+            </a>
+            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on Facebook">
+              <img alt="Facebook" className="block size-full" src={imgGroup320} />
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on LinkedIn">
+              <img alt="LinkedIn" className="block size-full" src={imgGroup321} />
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noreferrer" className="relative shrink-0 size-[25px] hover:opacity-80 transition-opacity" aria-label="GVK Resorts on Twitter">
+              <img alt="Twitter" className="block size-full" src={imgGroup868} />
+            </a>
           </div>
         </div>
 
-        {/* BOOK & SUPPORT */}
-        <div className="content-stretch flex flex-col font-['Lora:Regular'] font-normal gap-[4px] items-start relative shrink-0">
-          <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] relative shrink-0 text-center whitespace-nowrap uppercase tracking-wider text-white">
-            BOOK &amp; SUPPORT
-          </p>
-          <div className="leading-[0] min-w-full relative shrink-0 w-[min-content] flex flex-col">
-            <a href="/booking" className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/booking") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`}>Book Now</a>
-            <a href="/faqs-policies" className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/faqs-policies") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`}>FAQ &amp; Policies</a>
-            <a href="/contact" className={`leading-[25px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/contact") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`}>Contact Us</a>
-          </div>
-        </div>
-
-        {/* FIND US */}
-        <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-[187px] whitespace-nowrap">
-          <div className="content-stretch flex flex-col gap-[4px] items-start relative shrink-0">
-            <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] relative shrink-0 text-center uppercase tracking-wider text-white flex items-center gap-[6px]">
-              <MapPin className="size-[14px] text-[#ffc881] shrink-0" />
-              FIND US
+        {/* Navigation & Contact Columns */}
+        <div className="md:col-span-7 lg:col-span-8 gvk-footer-links grid grid-cols-2 sm:grid-cols-3 gap-y-[28px] gap-x-[24px] lg:gap-x-[40px] items-start">
+          {/* EXPLORE */}
+          <div className="flex flex-col font-['Lora:Regular'] font-normal gap-[6px] items-start">
+            <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] uppercase tracking-wider text-white m-0">
+              EXPLORE
             </p>
-            <div className="font-['Lora:Regular'] font-normal leading-[0] relative shrink-0">
-              <p className="leading-[25px] mb-0 text-white">
-                GVK Resorts
-                <br aria-hidden />
-                Warangal, Telangana, India
-              </p>
-              <a
-                className="leading-[25px] no-underline hover:underline text-[#ffc881] font-medium"
-                href="https://www.google.com/maps/dir/?api=1&destination=Survey%20No.%2042%2F2%2C%20Warangal%20-%20Mulugu%20Road%2C%20Near%20Ghanpur%2C%20Warangal%2C%20Telangana%20506002%2C%20India"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GET DIRECTIONS →
-              </a>
+            <div className="flex flex-col gap-[2px]">
+              <a className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/">Home</a>
+              <a className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/resorts") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/resorts">Resort</a>
+              <a className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/experiences") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/experiences">Experiences</a>
+              <a className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/facilities") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/facilities">Facilities</a>
+              <a className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/gallery") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/gallery">Gallery</a>
+              <a className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/pricing") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`} href="/pricing">Pricing</a>
             </div>
           </div>
 
-          {/* CONTACT */}
-          <div className="content-stretch flex flex-col font-['Lora:Regular'] font-normal gap-[4px] items-start relative shrink-0 w-full">
-            <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] relative shrink-0 text-center uppercase tracking-wider text-white flex items-center gap-[6px]">
-              <Phone className="size-[14px] text-[#ffc881] shrink-0" />
-              CONTACT
+          {/* BOOK & SUPPORT */}
+          <div className="flex flex-col font-['Lora:Regular'] font-normal gap-[6px] items-start">
+            <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] uppercase tracking-wider text-white m-0">
+              BOOK &amp; SUPPORT
             </p>
-            <p className="leading-[0] relative shrink-0">
-              <span className="leading-[25px] text-white flex items-center gap-[6px]">
-                Phone:{" "}
-                <a href="tel:+916302848001" className="text-white hover:text-[#ffc881] no-underline hover:underline transition-colors">
-                  +91 63028 48001
-                </a>
-              </span>
-              <span className="leading-[25px] text-white flex items-center gap-[6px] mt-[2px]">
-                <Mail className="size-[12px] text-[#ffc881] shrink-0" />
-                Email:{" "}
+            <div className="flex flex-col gap-[2px]">
+              <a href="/booking" className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/booking") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`}>Book Now</a>
+              <a href="/faqs-policies" className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/faqs-policies") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`}>FAQ &amp; Policies</a>
+              <a href="/contact" className={`leading-[26px] block no-underline hover:underline cursor-pointer transition-colors ${isCurrent("/contact") ? "text-[#ffc881] font-medium" : "text-white hover:text-[#ffc881]"}`}>Contact Us</a>
+            </div>
+          </div>
+
+          {/* FIND US & CONTACT */}
+          <div className="col-span-2 sm:col-span-1 flex flex-col gap-[16px] items-start">
+            <div className="flex flex-col gap-[4px] items-start">
+              <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] uppercase tracking-wider text-white flex items-center gap-[6px] m-0">
+                <MapPin className="size-[14px] text-[#ffc881] shrink-0" />
+                FIND US
+              </p>
+              <div className="font-['Lora:Regular'] font-normal">
+                <p className="leading-[24px] mb-0 text-white">
+                  GVK Resorts
+                  <br aria-hidden />
+                  Warangal, Telangana, India
+                </p>
                 <a
-                  className="cursor-pointer leading-[25px] underline text-white hover:text-[#ffc881] transition-colors"
-                  href="mailto:hello@gvkresorts.com"
+                  className="inline-block leading-[26px] no-underline hover:underline text-[#ffc881] font-medium mt-[2px]"
+                  href="https://www.google.com/maps/dir/?api=1&destination=Survey%20No.%2042%2F2%2C%20Warangal%20-%20Mulugu%20Road%2C%20Near%20Ghanpur%2C%20Warangal%2C%20Telangana%20506002%2C%20India"
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  hello@gvkresorts.com
+                  GET DIRECTIONS →
                 </a>
-              </span>
-            </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col font-['Lora:Regular'] font-normal gap-[4px] items-start w-full">
+              <p className="font-['Lora:SemiBold'] font-semibold leading-[25px] uppercase tracking-wider text-white flex items-center gap-[6px] m-0">
+                <Phone className="size-[14px] text-[#ffc881] shrink-0" />
+                CONTACT
+              </p>
+              <div className="flex flex-col gap-[4px]">
+                <span className="leading-[24px] text-white flex flex-wrap items-center gap-[6px]">
+                  Phone:{" "}
+                  <a href="tel:+916302848001" className="text-white hover:text-[#ffc881] no-underline hover:underline transition-colors whitespace-nowrap">
+                    +91 63028 48001
+                  </a>
+                </span>
+                <span className="leading-[24px] text-white flex flex-wrap items-center gap-[6px]">
+                  <Mail className="size-[12px] text-[#ffc881] shrink-0" />
+                  Email:{" "}
+                  <a
+                    className="cursor-pointer leading-[24px] underline text-white hover:text-[#ffc881] transition-colors break-all sm:break-normal"
+                    href="mailto:hello@gvkresorts.com"
+                  >
+                    hello@gvkresorts.com
+                  </a>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

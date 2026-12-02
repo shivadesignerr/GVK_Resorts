@@ -1182,10 +1182,10 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       <Navbar />
 
       {/* 2. MAIN BOOKING SECTION (Matching Figma node 538:3876 / Desktop - 2 & Desktop - 3) */}
-      <main className="w-full max-w-[1240px] mx-auto px-[16px] sm:px-[24px] pt-[124px] pb-[80px]">
+      <main className="gvk-container pt-[80px] sm:pt-[92px] lg:pt-[104px] pb-[108px] sm:pb-[80px]">
         {(bookingStep === 1 || bookingStep === 2) && (
           /* White Card Container for Step 1 & Step 2 */
-          <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[40px] lg:p-[48px] shadow-sm">
+          <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[16px] sm:p-[32px] lg:p-[48px] shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-[36px] lg:gap-[48px] items-start">
             
             {/* LEFT COLUMN: STEP 1 (FORM) OR STEP 2 (REVIEW) */}
@@ -1322,7 +1322,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
                       {/* Custom Luxury Calendar Dropdown */}
                       {calendarOpen && (
-                        <div className="absolute left-0 top-full mt-[6px] z-50 w-full sm:w-[360px] bg-white border border-[#e8e4db] rounded-[4px] shadow-2xl p-[16px] select-none animate-in fade-in zoom-in-95 duration-150">
+                        <div className="absolute left-0 top-full mt-[6px] z-50 w-full max-w-[calc(100vw-32px)] sm:w-[360px] bg-white border border-[#e8e4db] rounded-[4px] shadow-2xl p-[12px] sm:p-[16px] select-none animate-in fade-in zoom-in-95 duration-150">
                           {/* Top Section: Select Number of Days in Calendar */}
                           <div className="mb-[14px] pb-[12px] border-b border-[#f0ede6]">
                             <div className="flex items-center justify-between mb-[8px]">
@@ -1386,15 +1386,15 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </button>
 
                             {/* Month & Year Select Dropdowns */}
-                            <div className="flex items-center gap-[6px] flex-1 justify-center">
+                            <div className="flex items-center gap-[6px] flex-1 justify-center min-w-0">
                               {/* Month Selector */}
-                              <div className="relative">
+                              <div className="relative min-w-0">
                                 <select
                                   value={calendarView.month}
                                   onChange={(e) =>
                                     setCalendarView((prev) => ({ ...prev, month: parseInt(e.target.value, 10) }))
                                   }
-                                  className="appearance-none bg-[#faf8f5] hover:bg-[#f3efe6] border border-[#d9dde3] hover:border-[#7c510a] rounded-[3px] pl-[10px] pr-[22px] py-[5px] font-['Lora:Medium'] font-medium text-[13px] text-[#1e252b] focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] focus:outline-none cursor-pointer transition-colors"
+                                  className="bg-[#faf8f5] hover:bg-[#f3efe6] border border-[#d9dde3] hover:border-[#7c510a] rounded-[3px] px-[8px] sm:px-[10px] py-[5px] font-['Lora:Medium'] font-medium text-[12px] sm:text-[13px] text-[#1e252b] max-w-[125px] sm:max-w-none focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] focus:outline-none cursor-pointer transition-colors"
                                   aria-label="Select month"
                                 >
                                   {monthNames.map((name, idx) => (
@@ -1407,13 +1407,10 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                     </option>
                                   ))}
                                 </select>
-                                <span className="pointer-events-none absolute right-[7px] top-[50%] -translate-y-[50%] text-[10px] text-[#7c510a]">
-                                  ▼
-                                </span>
                               </div>
 
                               {/* Year Selector */}
-                              <div className="relative">
+                              <div className="relative shrink-0">
                                 <select
                                   value={calendarView.year}
                                   onChange={(e) => {
@@ -1424,7 +1421,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                       return { year: newYear, month: newMonth };
                                     });
                                   }}
-                                  className="appearance-none bg-[#faf8f5] hover:bg-[#f3efe6] border border-[#d9dde3] hover:border-[#7c510a] rounded-[3px] pl-[10px] pr-[22px] py-[5px] font-['Lora:Medium'] font-medium text-[13px] text-[#1e252b] focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] focus:outline-none cursor-pointer transition-colors"
+                                  className="bg-[#faf8f5] hover:bg-[#f3efe6] border border-[#d9dde3] hover:border-[#7c510a] rounded-[3px] px-[8px] sm:px-[10px] py-[5px] font-['Lora:Medium'] font-medium text-[12px] sm:text-[13px] text-[#1e252b] focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] focus:outline-none cursor-pointer transition-colors"
                                   aria-label="Select year"
                                 >
                                   {availableYears.map((yr) => (
@@ -1433,9 +1430,6 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                     </option>
                                   ))}
                                 </select>
-                                <span className="pointer-events-none absolute right-[7px] top-[50%] -translate-y-[50%] text-[10px] text-[#7c510a]">
-                                  ▼
-                                </span>
                               </div>
                             </div>
 
@@ -2446,7 +2440,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </div>
 
                             {/* Resort UPI ID with Copy Button */}
-                            <div className="flex items-center justify-between text-[14px] pt-[2px]">
+                            <div className="flex flex-wrap items-center justify-between gap-[6px] text-[14px] pt-[2px]">
                               <span className="font-['Lora:Medium'] font-medium text-[#5c6470]">Resort UPI ID:</span>
                               <div className="flex items-center gap-[6px]">
                                 <span className="font-mono font-medium text-[14px] text-[#1e252b]">
@@ -2531,7 +2525,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                         className="py-[11px] px-[14px] bg-white border border-[#d9dde3] hover:border-[#002970] hover:bg-[#f0f8ff] rounded-[3px] flex items-center justify-center gap-[8px] transition-all cursor-pointer group"
                       >
                         <svg className="w-[62px] h-[22px] shrink-0" viewBox="0 7.8 24 8.5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path fill="#002970" d="M.232 9.4A.234.234 0 0 0 0 9.636v5.924c0 .132.096.238.216.241h1.09c.13 0 .237-.107.237-.24l.004-1.658H2.57c.857 0 1.453-.605 1.453-1.481v-1.538c0-.877-.596-1.484-1.453-1.484zm9.032 0a.24.24 0 0 0-.237.241v2.47c0 .94.657 1.608 1.579 1.608h.675s.016 0 .037.004a.253.253 0 0 1 .222.253c0 .13-.096.235-.219.251l-.018.004l-.303.006H9.739a.24.24 0 0 0-.236.24v1.09a.24.24 0 0 0 .236.242h1.75c.92 0 1.577-.669 1.577-1.608v-4.56a.24.24 0 0 0-.236-.24h-1.07a.24.24 0 0 0-.236.24c-.005.787 0 1.525 0 2.255a.253.253 0 0 1-.25.25h-.449a.253.253 0 0 1-.25-.255c.005-.754-.005-1.5-.005-2.25a.24.24 0 0 0-.236-.24zm-4.004.006a.23.23 0 0 0-.238.226v1.023c0 .132.113.24.252.24h1.413c.112.017.2.1.213.23v.14c-.013.124-.1.214-.207.224h-.7c-.93 0-1.594.63-1.594 1.515v1.269c0 .88.57 1.506 1.495 1.506h1.94c.348 0 .63-.27.63-.6v-4.136c0-1.004-.508-1.637-1.72-1.637zm-3.713 1.572h.678c.139 0 .25.115.25.256v.836a.253.253 0 0 1-.25.256h-.1q-.289.002-.578 0zm4.67 1.977h.445c.139 0 .252.108.252.24v.932a.2.2 0 0 1-.014.076a.25.25 0 0 .15-.003h-.638c-.461 0-.756-.252-.756-.723v-.257c0-.142.106-.268.245-.268z" />
+                          <path fill="#002970" d="M.232 9.4A.234.234 0 0 0 0 9.636v5.924c0 .132.096.238.216.241h1.09c.13 0 .237-.107.237-.24l.004-1.658H2.57c.857 0 1.453-.605 1.453-1.481v-1.538c0-.877-.596-1.484-1.453-1.484zm9.032 0a.24.24 0 0 0-.237.241v2.47c0 .94.657 1.608 1.579 1.608h.675s.016 0 .037.004a.253.253 0 0 1 .222.253c0 .13-.096.235-.219.251l-.018.004l-.303.006H9.739a.24.24 0 0 0-.236.24v1.09a.24.24 0 0 0 .236.242h1.75c.92 0 1.577-.669 1.577-1.608v-4.56a.24.24 0 0 0-.236-.24h-1.07a.24.24 0 0 0-.236.24c-.005.787 0 1.525 0 2.255a.253.253 0 0 1-.25.25h-.449a.253.253 0 0 1-.25-.255c.005-.754-.005-1.5-.005-2.25a.24.24 0 0 0-.236-.24zm-4.004.006a.23.23 0 0 0-.238.226v1.023c0 .132.113.24.252.24h1.413c.112.017.2.1.213.23v.14c-.013.124-.1.214-.207.224h-.7c-.93 0-1.594.63-1.594 1.515v1.269c0 .88.57 1.506 1.495 1.506h1.94c.348 0 .63-.27.63-.6v-4.136c0-1.004-.508-1.637-1.72-1.637zm-3.713 1.572h.678c.139 0 .25.115.25.256v.836a.253.253 0 0 1-.25.256h-.1q-.289.002-.578 0zm4.67 1.977h.445c.139 0 .252.108.252.24v.932a.2.2 0 0 1-.014.076a.25.25 0 0 1-.15.003h-.638c-.461 0-.756-.252-.756-.723v-.257c0-.142.106-.268.245-.268z" />
                           <path fill="#00BAF2" d="M15.85 8.167a.204.204 0 0 0-.04.004c-.68.19-.543 1.148-1.781 1.23h-.12a.2.2 0 0 0-.052.005h-.001a.24.24 0 0 0-.184.235v1.09c0 .134.106.241.237.241h.645v4.623c0 .132.104.238.233.238h1.058a.236.236 0 0 0 .233-.238v-4.623h.6c.13 0 .236-.107.236-.241v-1.09a.24.24 0 0 0-.236-.24h-.612V8.386a.22.22 0 0 0-.216-.22zm4.225 1.17c-.398 0-.762.15-1.042.395v-.124a.24.24 0 0 0-.234-.224h-1.07a.24.24 0 0 0-.236.242v5.92a.24.24 0 0 0 .236.242h1.07c.12 0 .217-.091.233-.209v-4.25a.393.393 0 0 1 .371-.408h.196a.4.4 0 0 1 .226.09a.4.4 0 0 1 .145.319v4.074l.004.155a.24.24 0 0 0 .237.241h1.07a.24.24 0 0 0 .235-.23l-.001-4.246c0-.14.062-.266.174-.34a.4.4 0 0 1 .196-.068h.198c.23.02.37.2.37.408c.005 1.396.004 2.8.004 4.224a.24.24 0 0 0 .237.241h1.07c.13 0 .236-.108.236-.241v-4.543c0-.31-.034-.442-.08-.577a1.6 1.6 0 0 0-1.51-1.09h-.015a1.58 1.58 0 0 0-1.152.5c-.291-.308-.7-.5-1.153-.5z" />
                         </svg>
                       </button>
@@ -2891,7 +2885,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </li>
                             <li className="flex items-baseline gap-[6px]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
-                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
+                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] break-all sm:break-normal">{email || "shivadesignerr@gmail.com"}</span>
                             </li>
                           </ul>
                         </div>
@@ -3004,7 +2998,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           <label className="block text-[13px] font-['Lora:Medium'] text-[#1e252b] uppercase tracking-[0.02em] mb-[12px]">
                             ENTER 6-DIGIT OTP:
                           </label>
-                          <div className="flex items-center gap-[10px] sm:gap-[14px]">
+                          <div className="flex items-center gap-[6px] sm:gap-[12px]">
                             {cardOtp.map((digit, idx) => (
                               <input
                                 key={idx}
@@ -3016,7 +3010,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 onChange={(e) => handleOtpBoxChange(idx, e.target.value, cardOtp, setCardOtp, "card-otp")}
                                 onKeyDown={(e) => handleOtpBoxKeyDown(idx, e, cardOtp, setCardOtp, "card-otp")}
                                 onPaste={(e) => handleOtpBoxPaste(e, setCardOtp, "card-otp")}
-                                className="w-[44px] h-[50px] sm:w-[50px] sm:h-[56px] text-center font-['Lora:SemiBold'] text-[20px] text-[#1e252b] bg-[#fdfdfd] border border-[#d9dde3] rounded-[4px] hover:border-[#7c510a] focus:outline-none focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] transition-all"
+                                className="flex-1 min-w-[36px] max-w-[50px] h-[46px] sm:h-[56px] text-center font-['Lora:SemiBold'] text-[20px] text-[#1e252b] bg-[#fdfdfd] border border-[#d9dde3] rounded-[4px] hover:border-[#7c510a] focus:outline-none focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] transition-all"
                               />
                             ))}
                           </div>
@@ -3150,7 +3144,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </li>
                             <li className="flex items-baseline gap-[6px]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
-                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
+                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] break-all sm:break-normal">{email || "shivadesignerr@gmail.com"}</span>
                             </li>
                           </ul>
                         </div>
@@ -3376,7 +3370,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </li>
                             <li className="flex items-baseline gap-[6px]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
-                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
+                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] break-all sm:break-normal">{email || "shivadesignerr@gmail.com"}</span>
                             </li>
                           </ul>
                         </div>
@@ -3459,19 +3453,19 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-[36px] lg:gap-[48px] items-start">
                         {/* LEFT COLUMN: BANK ACCOUNT FORM & DETAILS */}
-                        <div className="lg:col-span-7 flex flex-col gap-[20px]">
+                        <div className="lg:col-span-7 min-w-0 flex flex-col gap-[20px]">
                           {/* Bank Portal Card */}
-                          <div className="bg-[#fbf9f5] border border-[#e8e4db] rounded-[4px] p-[24px] flex flex-col gap-[18px]">
-                            <div className="flex items-center justify-between pb-[14px] border-b border-[#e8e4db]">
-                              <div className="flex items-center gap-[12px]">
+                          <div className="bg-[#fbf9f5] border border-[#e8e4db] rounded-[4px] p-[16px] sm:p-[24px] flex flex-col gap-[18px]">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[10px] pb-[14px] border-b border-[#e8e4db]">
+                              <div className="flex items-center gap-[12px] min-w-0 flex-1">
                                 <div
-                                  className="w-[40px] h-[40px] rounded-full flex items-center justify-center text-white font-bold text-[16px] shadow-xs"
+                                  className="w-[40px] h-[40px] shrink-0 rounded-full flex items-center justify-center text-white font-bold text-[16px] shadow-xs"
                                   style={{ backgroundColor: branchInfo.logoColor }}
                                 >
                                   🏛️
                                 </div>
-                                <div>
-                                  <p className="font-['Lora:Medium'] font-medium text-[16px] text-[#1e252b]">
+                                <div className="min-w-0 flex-1">
+                                  <p className="font-['Lora:Medium'] font-medium text-[15px] sm:text-[16px] text-[#1e252b] leading-snug">
                                     {branchInfo.fullName}
                                   </p>
                                   <p className="font-['Lora:Regular'] text-[12px] text-[#5c6470]">
@@ -3479,7 +3473,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                   </p>
                                 </div>
                               </div>
-                              <span className="px-[8px] py-[3px] bg-[#dcfce7] border border-[#bbf7d0] text-[#166534] text-[11px] font-['Lora:Medium'] rounded-[2px]">
+                              <span className="self-start sm:self-center px-[8px] py-[3px] bg-[#dcfce7] border border-[#bbf7d0] text-[#166534] text-[11px] font-['Lora:Medium'] rounded-[2px] whitespace-nowrap shrink-0">
                                 VERIFIED GATEWAY
                               </span>
                             </div>
@@ -3580,37 +3574,37 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
                               {/* Real Fetched Account Details Card */}
                               <div className="p-[14px] bg-white border border-[#e8e4db] rounded-[3px] flex flex-col gap-[10px]">
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-[6px]">
                                   <span className="font-['Lora:Regular'] text-[#5c6470]">Bank Branch:</span>
                                   <span className="font-['Lora:Medium'] text-[#1e252b] text-right">
                                     {branchInfo.branch}
                                   </span>
                                 </div>
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-[6px]">
                                   <span className="font-['Lora:Regular'] text-[#5c6470]">IFSC Code:</span>
                                   <span className="font-mono font-medium text-[#1e252b]">
                                     {branchInfo.ifsc}
                                   </span>
                                 </div>
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-[6px]">
                                   <span className="font-['Lora:Regular'] text-[#5c6470]">Account Holder:</span>
-                                  <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">
+                                  <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] break-all sm:break-normal">
                                     {(fullName || "REGULA SHIVA").toUpperCase()}
                                   </span>
                                 </div>
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-[6px]">
                                   <span className="font-['Lora:Regular'] text-[#5c6470]">Debit Account:</span>
                                   <span className="font-mono font-medium text-[#1e252b]">
                                     •••• •••• •••• {netBankingAccountNumber.slice(-4) || "8294"} ({netBankingAccountType === "savings" ? "Savings" : "Current"})
                                   </span>
                                 </div>
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-[6px]">
                                   <span className="font-['Lora:Regular'] text-[#5c6470]">Merchant / Payee:</span>
                                   <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">
                                     {gatewayConfig?.merchantName || "REGULA SHIVA"}
                                   </span>
                                 </div>
-                                <div className="flex items-center justify-between pt-[8px] border-t border-[#f0ede6]">
+                                <div className="flex flex-wrap items-center justify-between gap-[6px] pt-[8px] border-t border-[#f0ede6]">
                                   <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">Amount to Debit:</span>
                                   <span className="font-['Lora:Medium'] font-medium text-[18px] text-[#7c510a]">
                                     ₹{payableAmount.toLocaleString("en-IN")}
@@ -3627,7 +3621,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           )}
 
                           {/* ACTION BUTTONS */}
-                          <div className="pt-[24px] mt-[16px] border-t border-[#f0ede6] flex flex-col sm:flex-row items-center gap-[16px]">
+                          <div className="pt-[24px] mt-[16px] border-t border-[#f0ede6] flex flex-col sm:flex-row items-stretch sm:items-center gap-[12px] sm:gap-[16px]">
                             <button
                               type="button"
                               onClick={() => {
@@ -3635,7 +3629,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 setNetBankingDetailsError("");
                                 window.scrollTo({ top: 0, behavior: "smooth" });
                               }}
-                              className="w-full sm:w-auto px-[32px] py-[13px] bg-white border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer text-center"
+                              className="w-full sm:w-auto px-[16px] sm:px-[32px] py-[13px] bg-white border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[13px] sm:text-[14px] uppercase tracking-wide rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer text-center"
                             >
                               ← CHANGE BANK
                             </button>
@@ -3665,7 +3659,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 setNetBankingStage("bank-otp");
                                 window.scrollTo({ top: 0, behavior: "smooth" });
                               }}
-                              className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
+                              className="w-full sm:w-auto px-[16px] sm:px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[13px] sm:text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center"
                             >
                               REQUEST OTP FOR TRANSACTION →
                             </button>
@@ -3673,7 +3667,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                         </div>
 
                       {/* RIGHT COLUMN: SUMMARY BOX */}
-                      <div className="lg:col-span-5 bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[28px] flex flex-col gap-[24px]">
+                      <div className="lg:col-span-5 min-w-0 bg-white border border-[#e8e4db] rounded-[4px] p-[16px] sm:p-[28px] flex flex-col gap-[24px]">
                         {/* 1. BOOKING DETAILS */}
                         <div className="border-b border-[#f0ede6] pb-[20px]">
                           <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
@@ -3721,7 +3715,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </li>
                             <li className="flex items-baseline gap-[6px]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
-                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
+                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] break-all sm:break-normal">{email || "shivadesignerr@gmail.com"}</span>
                             </li>
                           </ul>
                         </div>
@@ -3835,7 +3829,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           <label className="block text-[13px] font-['Lora:Medium'] text-[#1e252b] uppercase tracking-[0.02em] mb-[12px]">
                             ENTER 6-DIGIT HIGH SECURITY OTP:
                           </label>
-                          <div className="flex items-center gap-[10px] sm:gap-[14px]">
+                          <div className="flex items-center gap-[6px] sm:gap-[12px]">
                             {netBankingOtp.map((digit, idx) => (
                               <input
                                 key={idx}
@@ -3847,7 +3841,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                 onChange={(e) => handleOtpBoxChange(idx, e.target.value, netBankingOtp, setNetBankingOtp, "nb-otp")}
                                 onKeyDown={(e) => handleOtpBoxKeyDown(idx, e, netBankingOtp, setNetBankingOtp, "nb-otp")}
                                 onPaste={(e) => handleOtpBoxPaste(e, setNetBankingOtp, "nb-otp")}
-                                className="w-[44px] h-[50px] sm:w-[50px] sm:h-[56px] text-center font-['Lora:SemiBold'] text-[20px] text-[#1e252b] bg-[#fdfdfd] border border-[#d9dde3] rounded-[4px] hover:border-[#7c510a] focus:outline-none focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] transition-all"
+                                className="flex-1 min-w-[36px] max-w-[50px] h-[46px] sm:h-[56px] text-center font-['Lora:SemiBold'] text-[20px] text-[#1e252b] bg-[#fdfdfd] border border-[#d9dde3] rounded-[4px] hover:border-[#7c510a] focus:outline-none focus:border-[#7c510a] focus:ring-1 focus:ring-[#7c510a] transition-all"
                               />
                             ))}
                           </div>
@@ -3981,7 +3975,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                             </li>
                             <li className="flex items-baseline gap-[6px]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
-                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
+                              <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661] break-all sm:break-normal">{email || "shivadesignerr@gmail.com"}</span>
                             </li>
                           </ul>
                         </div>

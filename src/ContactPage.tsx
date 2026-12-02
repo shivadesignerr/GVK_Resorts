@@ -86,13 +86,82 @@ export default function ContactPage() {
     }
   }
 
+  const contactCardsGrid = (
+    <div className="w-full max-w-[1480px] mx-auto" data-node-id="538:3649">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px] lg:gap-[36px] xl:gap-[48px] items-stretch text-center">
+        <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3650">
+          <div className="flex flex-col gap-[10px] items-center w-full">
+            <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3651">
+              CALL US
+            </p>
+            <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] hover:underline uppercase no-underline" data-node-id="538:3652">
+              +91 63028 48001
+            </a>
+            <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3653">
+              Speak with our team for booking assistance and resort enquiries.
+            </p>
+          </div>
+          <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]" data-node-id="538:3654">
+            CALL NOW →
+          </a>
+        </div>
+
+        <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3655">
+          <div className="flex flex-col gap-[10px] items-center w-full">
+            <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3656">
+              EMAIL US
+            </p>
+            <p className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] m-0 break-all" data-node-id="538:3657">
+              hello@gvkresorts.com
+            </p>
+            <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3658">
+              Send us your questions and we&apos;ll help you with the details.
+            </p>
+          </div>
+          <a href="mailto:hello@gvkresorts.com" className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]" data-node-id="538:3659">
+            SEND EMAIL →
+          </a>
+        </div>
+
+        <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3660">
+          <div className="flex flex-col gap-[10px] items-center w-full">
+            <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3661">
+              WHATSAPP
+            </p>
+            <a
+              href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] hover:underline uppercase no-underline"
+              data-node-id="538:3662"
+            >
+              +91 63028 48001
+            </a>
+            <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3663">
+              Message us directly for quick questions, booking assistance, and enquiries.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]"
+            data-node-id="538:3664"
+          >
+            CHAT ON WHATSAPP →
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="contact-page bg-[#f7f5ef] relative w-full flex flex-col" data-node-id="538:3515" data-name="CONTACT PAGE">
       <Navbar />
 
       {/* HERO WITH 3 CONTACT CARDS */}
       <header
-        className="relative w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
+        className="relative w-full min-h-[560px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col gap-[24px] sm:gap-[28px] lg:gap-[36px] items-center justify-center lg:justify-end pt-[88px] sm:pt-[116px] lg:pt-[132px] pb-[56px] sm:pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
         data-node-id="538:3516"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
@@ -121,73 +190,14 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="relative z-10 w-full max-w-[1480px] mx-auto gvk-hero-anim-btn" data-node-id="538:3649">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px] lg:gap-[36px] xl:gap-[48px] items-stretch text-center">
-            <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3650">
-              <div className="flex flex-col gap-[10px] items-center w-full">
-                <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3651">
-                  CALL US
-                </p>
-                <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] hover:underline uppercase no-underline" data-node-id="538:3652">
-                  +91 63028 48001
-                </a>
-                <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3653">
-                  Speak with our team for booking assistance and resort enquiries.
-                </p>
-              </div>
-              <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]" data-node-id="538:3654">
-                CALL NOW →
-              </a>
-            </div>
-
-            <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3655">
-              <div className="flex flex-col gap-[10px] items-center w-full">
-                <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3656">
-                  EMAIL US
-                </p>
-                <p className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] m-0 break-all" data-node-id="538:3657">
-                  hello@gvkresorts.com
-                </p>
-                <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3658">
-                  Send us your questions and we&apos;ll help you with the details.
-                </p>
-              </div>
-              <a href="mailto:hello@gvkresorts.com" className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]" data-node-id="538:3659">
-                SEND EMAIL →
-              </a>
-            </div>
-
-            <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3660">
-              <div className="flex flex-col gap-[10px] items-center w-full">
-                <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3661">
-                  WHATSAPP
-                </p>
-                <a
-                  href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] hover:underline uppercase no-underline"
-                  data-node-id="538:3662"
-                >
-                  +91 63028 48001
-                </a>
-                <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3663">
-                  Message us directly for quick questions, booking assistance, and enquiries.
-                </p>
-              </div>
-              <a
-                href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]"
-                data-node-id="538:3664"
-              >
-                CHAT ON WHATSAPP →
-              </a>
-            </div>
-          </div>
+        <div className="relative z-10 hidden lg:block w-full gvk-hero-anim-btn">
+          {contactCardsGrid}
         </div>
       </header>
+
+      <section className="lg:hidden gvk-container pt-[48px] pb-0">
+        {contactCardsGrid}
+      </section>
 
       {/* FIND US & MAP SECTION */}
       <section className="gvk-container gvk-section-py flex flex-col gap-[36px] lg:gap-[56px]" data-node-id="538:3665">

@@ -372,7 +372,7 @@ export default function HomePage() {
 
       {/* HERO SECTION */}
       <header
-        className="relative isolate w-full min-h-[500px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative isolate w-full min-h-[560px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[84px] sm:pt-[110px] lg:pt-[96px] pb-[52px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:676"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate z-0">

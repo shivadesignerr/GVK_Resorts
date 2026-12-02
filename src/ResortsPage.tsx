@@ -181,7 +181,7 @@ export default function ResortsPage() {
                   <span className="block">TOGETHER</span>
                 </h2>
               </div>
-              <p className="gvk-type-body text-[#4f5661] m-0 w-full md:text-justify [text-wrap:normal]" data-node-id="538:1113">
+              <p className="gvk-type-body text-[#4f5661] m-0 w-full" data-node-id="538:1113">
                 GVK Resorts brings together comfortable stays, open spaces, recreation, and gathering areas in one private setting designed for families, friends, couples, and groups.
               </p>
             </div>
@@ -227,7 +227,7 @@ export default function ResortsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] items-center" data-node-id="538:1177">
             <div className="lg:col-span-6 flex flex-col gap-[28px] lg:gap-[36px] items-start" data-node-id="538:1178">
-              <p className="gvk-type-body text-[#4f5661] m-0 md:text-justify [text-wrap:normal]" data-node-id="538:1179">
+              <p className="gvk-type-body text-[#4f5661] m-0" data-node-id="538:1179">
                 Located in Warangal, Telangana, GVK Resorts is a spacious private resort spread across 1,879.69 square yards. Designed for families, friends, couples, and groups to spend quality time together in a private setting. The property brings together comfortable guest rooms, open spaces, recreation, leisure, and gathering areas. Its convenient location makes it accessible from the city and surrounding areas. The resort is suited for day outings, overnight stays, celebrations, and group gatherings. More than a place to stay, GVK Resorts is a destination created for memorable moments together.
               </p>
 

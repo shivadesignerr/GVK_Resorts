@@ -512,7 +512,7 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <div className="gvk-type-body text-[#4f5661] flex flex-col gap-[16px] w-full max-w-[640px] md:text-justify [text-wrap:normal]" data-node-id="538:269">
+            <div className="gvk-type-body text-[#4f5661] flex flex-col gap-[16px] w-full max-w-[640px]" data-node-id="538:269">
               <p className="m-0">
                 From relaxed afternoons by the pool to lively celebrations with your favourite people, GVK Resorts gives you the space to enjoy every moment together.
               </p>

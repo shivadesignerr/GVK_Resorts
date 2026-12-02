@@ -238,14 +238,14 @@ export default function ResortsPage() {
       {/* SECTION 3: THE RESORT AT A GLANCE */}
       <section id="facilities" className="gvk-container gvk-section-py" data-node-id="538:1127">
         <div className="flex flex-col gap-[36px] lg:gap-[52px] items-center">
-          <div className="flex flex-col gap-[16px] items-center text-center max-w-[760px]" data-node-id="538:1128">
+          <div className="flex flex-col gap-[16px] items-center text-center w-full max-w-[1160px]" data-node-id="538:1128">
             <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:1129">
               THE RESORT AT A GLANCE
             </p>
-            <h2 className="gvk-type-h2 text-[#20242b] m-0" data-node-id="538:1130">
+            <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.45rem,2.75vw,2.75rem)] lg:whitespace-nowrap" data-node-id="538:1130">
               EVERYTHING YOU NEED, ALL IN ONE PLACE
             </h2>
-            <p className="gvk-type-body-lg text-[#4f5661] m-0" data-node-id="538:1131">
+            <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[760px]" data-node-id="538:1131">
               Explore the spaces and features that come together to create the GVK Resorts experience.
             </p>
           </div>

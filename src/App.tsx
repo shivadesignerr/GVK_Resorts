@@ -95,7 +95,7 @@ const experiences = [
     cardId: "538:283",
     imgId: "538:284",
     img: imgRectangle25,
-    imgPos: "object-cover object-bottom",
+    imgPos: "object-cover object-[50%_58%]",
     title: "02. FRIENDS & GROUPS",
     desc: "Bring your friends together for a fun-filled outing with pool time, games, open spaces, and plenty of room to enjoy the day as a group.",
     href: "/experiences#friends-and-groups",
@@ -105,7 +105,7 @@ const experiences = [
     cardId: "538:288",
     imgId: "538:289",
     img: imgRectangle26,
-    imgPos: "object-cover object-bottom",
+    imgPos: "object-cover object-[50%_34%]",
     title: "03. COUPLE MOMENTS",
     desc: "Enjoy meaningful time together in a comfortable resort setting, with space to relax, spend time by the pool, and enjoy a peaceful day together.",
     href: "/experiences#couple-moments",
@@ -492,12 +492,18 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <div className="gvk-type-body text-[#4f5661] flex flex-col gap-[16px] max-w-[58ch]" data-node-id="538:269">
+            <div className="gvk-type-body text-[#4f5661] flex flex-col gap-[16px] w-full max-w-[640px] md:text-justify [text-wrap:normal]" data-node-id="538:269">
               <p className="m-0">
                 From relaxed afternoons by the pool to lively celebrations with your favourite people, GVK Resorts gives you the space to enjoy every moment together.
               </p>
               <p className="m-0">
                 Set in Warangal, Telangana, the resort brings together comfortable stays, open spaces, recreation, and gathering areas for families, friends, couples, and small celebrations.
+              </p>
+              <p className="m-0">
+                With six bedrooms, a private swimming pool, indoor recreation, and dedicated spaces for gathering, GVK Resorts offers the flexibility to make every visit your own.
+              </p>
+              <p className="m-0">
+                Whether you are planning a refreshing day outing, an overnight stay, or a special gathering, discover a private setting where you can slow down, reconnect, and create lasting memories together.
               </p>
             </div>
           </div>
@@ -529,7 +535,7 @@ export default function HomePage() {
                 data-node-id={exp.cardId}
               >
                 <div className="flex flex-col gap-[16px] items-center w-full">
-                  <div className="gvk-photo-zoom-wrap aspect-[319/173] max-h-[225px] w-full overflow-hidden" data-node-id={exp.imgId}>
+                  <div className="gvk-photo-zoom-wrap aspect-[16/10] max-h-[245px] w-full overflow-hidden" data-node-id={exp.imgId}>
                     <img alt={exp.title} className={`w-full h-full ${exp.imgPos}`} src={exp.img} loading="lazy" />
                   </div>
                   <p className="font-['Lora:Medium'] font-medium leading-[25px] text-[#20242b] text-[17px] sm:text-[18px] text-center w-full m-0">
@@ -614,8 +620,8 @@ export default function HomePage() {
 
       {/* SECTION 5: WHY CHOOSE GVK */}
       <section className="gvk-container gvk-section-py" data-node-id="538:362">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[56px] xl:gap-[64px] items-center">
-          <div className="lg:col-span-6 flex flex-col gap-[32px] lg:gap-[40px] items-start" data-node-id="538:363">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] xl:gap-[56px] items-center">
+          <div className="lg:col-span-6 xl:col-span-5 flex flex-col gap-[32px] lg:gap-[40px] items-start" data-node-id="538:363">
             <div className="flex flex-col gap-[16px] items-start w-full" data-node-id="538:364">
               <div className="flex flex-col gap-[10px] items-start" data-node-id="538:365">
                 <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:366">
@@ -625,7 +631,7 @@ export default function HomePage() {
                   WHERE EVERY MOMENT FEELS SPECIAL
                 </h2>
               </div>
-              <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[54ch]" data-node-id="538:368">
+              <p className="gvk-type-body-lg text-[#4f5661] m-0 w-full" data-node-id="538:368">
                 GVK Resorts brings together private spaces, recreation, comfortable stays, and room to celebrate, giving every group the freedom to enjoy the day their way.
               </p>
             </div>
@@ -634,7 +640,10 @@ export default function HomePage() {
               {whyChooseItems.map((reason) => (
                 <div key={reason.nodeId} className="flex gap-[16px] sm:gap-[20px] items-center w-full" data-node-id={reason.nodeId}>
                   <div className="bg-white rounded-[3px] size-[52px] sm:size-[60px] shrink-0 flex items-center justify-center border border-[#e8e4db]">
-                    <span className="font-['Playfair_Display:Regular'] font-normal text-[#7c510a] text-[34px] sm:text-[42px] leading-none">
+                    <span
+                      className="font-['Playfair_Display:Regular','Playfair_Display',Georgia,serif] font-normal lining-nums tabular-nums text-[#7c510a] text-[28px] sm:text-[32px] leading-none -translate-y-[2px] block"
+                      style={{ fontFeatureSettings: '"lnum" 1, "tnum" 1' }}
+                    >
                       {reason.num}
                     </span>
                   </div>
@@ -651,8 +660,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 gvk-photo-zoom-wrap relative aspect-[610/564] max-w-[610px] max-h-[564px] mx-auto lg:mx-0 lg:ml-auto w-full overflow-hidden" data-node-id="538:398">
-            <img alt="GVK Resorts celebration and architecture" className="w-full h-full object-cover" src={imgRectangle36} loading="lazy" />
+          <div className="lg:col-span-6 xl:col-span-7 gvk-photo-zoom-wrap relative aspect-[4/3] max-h-[580px] w-full overflow-hidden" data-node-id="538:398">
+            <img alt="GVK Resorts celebration and architecture" className="w-full h-full object-cover object-center" src={imgRectangle36} loading="lazy" />
           </div>
         </div>
       </section>
@@ -660,16 +669,16 @@ export default function HomePage() {
       {/* SECTION 6: PRICING & EVENTS */}
       <section className="gvk-container gvk-section-py" data-node-id="538:399">
         <div className="flex flex-col gap-[36px] lg:gap-[48px] items-center w-full">
-          <div className="flex flex-col gap-[12px] items-center text-center max-w-[780px]" data-node-id="538:400">
+          <div className="flex flex-col gap-[12px] items-center text-center w-full max-w-[1160px]" data-node-id="538:400">
             <div className="flex flex-col gap-[6px] items-center w-full" data-node-id="538:401">
               <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:402">
                 PRICING &amp; EVENTS
               </p>
-              <h2 className="gvk-type-h2 text-[#20242b] m-0" data-node-id="538:403">
+              <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.45rem,2.75vw,2.75rem)] lg:whitespace-nowrap" data-node-id="538:403">
                 FIND THE RIGHT EXPERIENCE FOR YOUR PLANS
               </h2>
             </div>
-            <p className="gvk-type-body-lg text-[#4f5661] m-0" data-node-id="538:404">
+            <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[760px]" data-node-id="538:404">
               Choose the experience that fits your occasion, group, and plans.
             </p>
           </div>
@@ -717,16 +726,16 @@ export default function HomePage() {
       {/* SECTION 7: GUEST EXPERIENCES */}
       <section className="gvk-container gvk-section-py" data-node-id="546:350">
         <div className="flex flex-col gap-[32px] lg:gap-[48px] items-center">
-          <div className="flex flex-col gap-[12px] items-center text-center max-w-[780px]" data-node-id="538:433">
+          <div className="flex flex-col gap-[12px] items-center text-center w-full max-w-[1040px]" data-node-id="538:433">
             <div className="flex flex-col gap-[6px] items-center w-full" data-node-id="538:435">
               <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:436">
                 GUEST EXPERIENCES
               </p>
-              <h2 className="gvk-type-h2 text-[#20242b] m-0" data-node-id="538:437">
+              <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.5rem,3.1vw,2.875rem)] md:whitespace-nowrap" data-node-id="538:437">
                 GOOD TIMES, SHARED BY GUESTS
               </h2>
             </div>
-            <p className="gvk-type-body-lg text-[#4f5661] m-0" data-node-id="538:438">
+            <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[760px]" data-node-id="538:438">
               Hear what guests have to say about their time at GVK Resorts.
             </p>
           </div>
@@ -766,16 +775,16 @@ export default function HomePage() {
       {/* SECTION 8: A GLIMPSE OF GVK */}
       <section className="gvk-container gvk-section-py" data-node-id="538:439">
         <div className="flex flex-col gap-[36px] lg:gap-[48px] items-center justify-center w-full">
-          <div className="flex flex-col gap-[14px] items-center text-center max-w-[780px]" data-node-id="538:440">
+          <div className="flex flex-col gap-[14px] items-center text-center w-full max-w-[1040px]" data-node-id="538:440">
             <div className="flex flex-col gap-[6px] items-center w-full" data-node-id="538:441">
               <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:442">
                 A GLIMPSE OF GVK
               </p>
-              <h2 className="gvk-type-h2 text-[#20242b] m-0" data-node-id="538:443">
+              <h2 className="gvk-type-h2 text-[#20242b] m-0 text-[clamp(1.45rem,3.1vw,2.875rem)] md:whitespace-nowrap" data-node-id="538:443">
                 MOMENTS WORTH COMING BACK TO
               </h2>
             </div>
-            <p className="gvk-type-body-lg text-[#4f5661] m-0" data-node-id="538:444">
+            <p className="gvk-type-body-lg text-[#4f5661] m-0 max-w-[760px]" data-node-id="538:444">
               Explore the spaces, experiences, and moments waiting for you at GVK Resorts.
             </p>
           </div>

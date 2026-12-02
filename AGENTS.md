@@ -35,3 +35,9 @@ This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin con
 `src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
 
 Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
+
+## Git Push Workflow
+
+- Maintain **one single `backup` branch** in the repository (do not create a new backup branch each time).
+- When the user says **"push to github"**: make sure changes are committed on that single `backup` branch and run `git push origin backup` (do not push to `main`).
+- Only push to `main` (`git merge` into `main` and `git push origin main`) when the user explicitly says **"push to main branch"**.

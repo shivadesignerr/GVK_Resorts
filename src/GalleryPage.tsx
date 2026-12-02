@@ -189,8 +189,8 @@ export default function GalleryPage() {
           HERO SECTION (node 538:2172)
           ========================================================================= */}
       <header className="relative min-h-[480px] sm:min-h-[640px] lg:min-h-[763px] w-full flex flex-col items-center justify-center overflow-hidden pt-[96px] sm:pt-[116px] lg:pt-[100px] pb-[80px] sm:pb-[48px] px-[var(--container-px)]" data-node-id="538:2172">
-        <div aria-hidden className="absolute inset-0 pointer-events-none gvk-hero-background">
-          <div className="absolute inset-0 overflow-hidden">
+        <div aria-hidden className="absolute inset-0 pointer-events-none gvk-hero-background isolate">
+          <div className="absolute inset-0 z-0 overflow-hidden">
             <img
               alt="GVK Resorts Couple Poolside Escape"
               className="w-full h-full object-cover"
@@ -199,7 +199,14 @@ export default function GalleryPage() {
               loading="eager"
             />
           </div>
-          <div className="absolute bg-[rgba(0,0,0,0.65)] inset-0" />
+          <div
+            className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.68)]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.74) 100%)",
+              transform: "translateZ(0)",
+            }}
+          />
         </div>
 
         {/* Hero Centered Content (node 538:2200) */}

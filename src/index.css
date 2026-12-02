@@ -510,14 +510,14 @@ a.gvk-button-52 *,
    ========================================================================== */
 .gvk-motion-pending {
   opacity: 0;
-  filter: blur(8px);
-  transform: perspective(1000px) rotateX(16deg) translate3d(0, 72px, -48px) scale(0.93);
+  filter: blur(10px);
+  transform: perspective(1100px) rotateX(22deg) translate3d(0, 96px, -110px) scale(0.88);
   transform-origin: center top;
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 950ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 850ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1050ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 900ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--gvk-motion-delay, 0ms);
   will-change: opacity, transform, filter;
 }
@@ -525,7 +525,7 @@ a.gvk-button-52 *,
 .gvk-motion-pending.gvk-motion-visible {
   opacity: 1;
   filter: blur(0px);
-  transform: perspective(1000px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+  transform: perspective(1100px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
 }
 
 .gvk-gallery-card-reveal,
@@ -537,14 +537,14 @@ a.gvk-button-52 *,
 .gvk-facility-card,
 .gvk-contact-card {
   opacity: 0;
-  filter: blur(6px);
-  transform: perspective(900px) rotateX(14deg) translate3d(0, 52px, -34px) scale(0.94);
+  filter: blur(8px);
+  transform: perspective(950px) rotateX(20deg) rotateY(-4deg) translate3d(0, 76px, -85px) scale(0.88);
   transform-origin: center top;
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 980ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 850ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--gvk-motion-delay, 0ms);
   will-change: opacity, transform, filter;
 }
@@ -559,36 +559,36 @@ a.gvk-button-52 *,
 .gvk-contact-card.gvk-motion-visible {
   opacity: 1;
   filter: blur(0px);
-  transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+  transform: perspective(950px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1);
   transition-delay: 0ms;
 }
 
 .gvk-directional-motion-part {
   opacity: 0;
-  filter: blur(6px);
+  filter: blur(8px);
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 950ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 850ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1050ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 900ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--gvk-direction-delay, 0ms);
   will-change: opacity, transform, filter;
 }
 
-/* Gentle vertical 3D reveal on mobile/tablet so directional motion never causes horizontal overflow */
+/* Vertical 3D reveal on mobile/tablet so directional motion never causes horizontal overflow */
 .gvk-directional-motion-part.gvk-direction-from-left,
 .gvk-directional-motion-part.gvk-direction-from-right {
-  transform: perspective(1000px) translate3d(0, 56px, -40px) rotateX(14deg) scale(0.94);
+  transform: perspective(1000px) translate3d(0, 80px, -90px) rotateX(20deg) scale(0.88);
 }
 
 @media (min-width: 1024px) {
   .gvk-directional-motion-part.gvk-direction-from-left {
-    transform: perspective(1000px) translate3d(-84px, 32px, -48px) rotateY(14deg) rotateX(6deg) scale(0.93);
+    transform: perspective(1100px) translate3d(-110px, 48px, -110px) rotateY(22deg) rotateX(10deg) scale(0.88);
     transform-origin: left center;
   }
 
   .gvk-directional-motion-part.gvk-direction-from-right {
-    transform: perspective(1000px) translate3d(84px, 32px, -48px) rotateY(-14deg) rotateX(6deg) scale(0.93);
+    transform: perspective(1100px) translate3d(110px, 48px, -110px) rotateY(-22deg) rotateX(10deg) scale(0.88);
     transform-origin: right center;
   }
 }
@@ -596,7 +596,7 @@ a.gvk-button-52 *,
 .gvk-directional-motion-part.gvk-motion-visible {
   opacity: 1;
   filter: blur(0px);
-  transform: perspective(1000px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+  transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
   transition-delay: 0ms;
 }
 

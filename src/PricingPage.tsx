@@ -43,9 +43,16 @@ export default function PricingPage() {
         className="relative w-full min-h-[480px] sm:min-h-[640px] lg:min-h-[763px] flex flex-col items-center justify-center overflow-hidden pt-[104px] sm:pt-[118px] lg:pt-[124px] pb-[76px] sm:pb-[56px] px-[var(--container-px)]"
         data-node-id="538:2807"
       >
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <img alt="" className="w-full h-full object-cover" src={imgFrame10} fetchPriority="high" loading="eager" />
-          <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
+        <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
+          <img alt="" className="absolute inset-0 z-0 w-full h-full object-cover" src={imgFrame10} fetchPriority="high" loading="eager" />
+          <div
+            className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.7)]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0.66) 50%, rgba(0, 0, 0, 0.76) 100%)",
+              transform: "translateZ(0)",
+            }}
+          />
         </div>
 
         <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto">

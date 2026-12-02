@@ -95,9 +95,16 @@ export default function ContactPage() {
         className="relative w-full min-h-[640px] lg:min-h-[771px] flex flex-col gap-[36px] lg:gap-[48px] items-center justify-end pt-[116px] sm:pt-[132px] pb-[48px] lg:pb-[64px] px-[var(--container-px)] overflow-hidden"
         data-node-id="538:3516"
       >
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <img alt="" className="w-full h-full object-cover" src={imgFrame254} fetchPriority="high" loading="eager" />
-          <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
+        <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
+          <img alt="" className="absolute inset-0 z-0 w-full h-full object-cover" src={imgFrame254} fetchPriority="high" loading="eager" />
+          <div
+            className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.7)]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0.66) 50%, rgba(0, 0, 0, 0.76) 100%)",
+              transform: "translateZ(0)",
+            }}
+          />
         </div>
 
         <div className="relative z-10 flex flex-col gap-[14px] items-center text-center text-white max-w-[780px] mx-auto" data-node-id="538:3644">

@@ -227,7 +227,13 @@ export default function FaqsPoliciesPage() {
         </p>
 
         {/* Search & Category Filter Navigation */}
-        <div className="mt-[40px] max-w-[720px] mx-auto flex flex-col sm:flex-row items-center gap-[12px] gvk-hero-anim-btn">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            document.getElementById("faq-categories")?.scrollIntoView({ behavior: "smooth" });
+          }}
+          className="mt-[40px] w-full max-w-[720px] mx-auto flex flex-col sm:flex-row items-center gap-[12px] gvk-hero-anim-btn"
+        >
           <div className="relative w-full">
             <svg
               className="absolute left-[16px] top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#8c949f]"
@@ -259,13 +265,16 @@ export default function FaqsPoliciesPage() {
               </button>
             )}
           </div>
-        </div>
+        </form>
 
         {/* Category Pills */}
-        <div className="mt-[20px] flex flex-wrap items-center justify-center gap-[8px] max-w-[900px] mx-auto">
+        <div className="mt-[20px] flex flex-wrap items-center justify-center gap-[8px] w-full max-w-[900px] mx-auto">
           <button
             type="button"
-            onClick={() => setActiveCategoryFilter("ALL")}
+            onClick={() => {
+              setActiveCategoryFilter("ALL");
+              document.getElementById("faq-categories")?.scrollIntoView({ behavior: "smooth" });
+            }}
             className={`px-[16px] py-[8px] rounded-[999px] text-[13px] font-['Lora:Medium'] transition-all ${
               activeCategoryFilter === "ALL"
                 ? "bg-[#1e252b] text-white shadow-xs"
@@ -278,7 +287,10 @@ export default function FaqsPoliciesPage() {
             <button
               key={cat.id}
               type="button"
-              onClick={() => setActiveCategoryFilter(cat.id)}
+              onClick={() => {
+                setActiveCategoryFilter(cat.id);
+                document.getElementById("faq-categories")?.scrollIntoView({ behavior: "smooth" });
+              }}
               className={`px-[16px] py-[8px] rounded-[999px] text-[13px] font-['Lora:Medium'] transition-all ${
                 activeCategoryFilter === cat.id
                   ? "bg-[#1e252b] text-white shadow-xs"
@@ -292,7 +304,7 @@ export default function FaqsPoliciesPage() {
       </section>
 
       {/* 3. MAIN FAQS & POLICIES CONTENT (Matching Figma Typography & Layout) */}
-      <main className="gvk-container pt-0 pb-0 mb-[56px] md:mb-[79px]">
+      <main id="faq-categories" className="gvk-container pt-0 pb-0 mb-[56px] md:mb-[79px]">
         {filteredCategories.length === 0 ? (
           <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[48px] text-center my-[32px]">
             <p className="font-['Lora:SemiBold'] text-[20px] text-[#1e252b] mb-[8px]">

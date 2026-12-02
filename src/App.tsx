@@ -341,6 +341,7 @@ export default function HomePage() {
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
+    el.defaultMuted = true;
     el.muted = true;
     const prefersReducedMotion =
       typeof window !== "undefined" &&
@@ -358,21 +359,34 @@ export default function HomePage() {
 
       {/* HERO SECTION */}
       <header
-        className="relative w-full min-h-[500px] sm:min-h-[680px] lg:min-h-[811px] flex flex-col items-center justify-center overflow-hidden pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative isolate w-full min-h-[500px] sm:min-h-[680px] lg:min-h-[811px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] sm:pt-[110px] lg:pt-[96px] pb-[88px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:676"
       >
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <video
-            ref={videoRef}
-            className="absolute inset-0 w-full h-full object-cover object-center"
-            src={heroVideoSrc}
-            poster={imgRectangle24}
-            autoPlay
-            loop
-            muted
-            playsInline
+        <div aria-hidden className="absolute inset-0 pointer-events-none isolate z-0">
+          <div className="absolute inset-0 z-0 overflow-hidden bg-black">
+            <video
+              ref={videoRef}
+              className="absolute inset-0 w-full h-full object-cover object-center"
+              style={{
+                filter: "brightness(0.55) contrast(1.04)",
+                transform: "translateZ(0)",
+              }}
+              src={heroVideoSrc}
+              poster={imgRectangle24}
+              autoPlay
+              loop
+              muted
+              playsInline
+            />
+          </div>
+          <div
+            className="absolute inset-0 z-[2]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.58) 100%)",
+              transform: "translateZ(0)",
+            }}
           />
-          <div className="absolute bg-[rgba(0,0,0,0.7)] inset-0" />
         </div>
 
         <div

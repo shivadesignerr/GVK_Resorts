@@ -194,8 +194,12 @@ if ("IntersectionObserver" in window) {
     return false
   }
 
+  let hasUserScrolled =
+    (window.scrollY || document.documentElement.scrollTop || 0) > 8
+
   const revealObserver = new IntersectionObserver(
     (entries) => {
+      if (!hasUserScrolled) return
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         const target = entry.target as HTMLElement
@@ -203,7 +207,7 @@ if ("IntersectionObserver" in window) {
         revealObserver.unobserve(target)
       }
     },
-    { threshold: [0, 0.05], rootMargin: "0px 0px -40px 0px" },
+    { threshold: [0, 0.06], rootMargin: "0px 0px -60px 0px" },
   )
 
   const observedSections = new WeakSet<HTMLElement>()
@@ -217,7 +221,9 @@ if ("IntersectionObserver" in window) {
     observed.add(element)
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        if (element.isConnected) revealObserver.observe(element)
+        if (element.isConnected && hasUserScrolled) {
+          revealObserver.observe(element)
+        }
       }),
     )
   }
@@ -250,11 +256,27 @@ if ("IntersectionObserver" in window) {
     })
   }
 
+  const attachRevealObservers = () => {
+    document
+      .querySelectorAll<HTMLElement>(
+        ".gvk-motion-pending:not(.gvk-motion-visible), .gvk-directional-motion-part:not(.gvk-motion-visible)",
+      )
+      .forEach((el) => {
+        if (el.isConnected) revealObserver.observe(el)
+      })
+  }
+
   const checkVisibleElements = () => {
     if (isGalleryRoute) {
       observeGalleryCards()
     }
     const scrollY = window.scrollY || document.documentElement.scrollTop || 0
+    if (!hasUserScrolled && scrollY > 8) {
+      hasUserScrolled = true
+      attachRevealObservers()
+    }
+    if (!hasUserScrolled) return
+
     const vh = window.innerHeight || document.documentElement.clientHeight
     const scrollHeight =
       document.documentElement.scrollHeight || document.body.scrollHeight || 0
@@ -265,7 +287,7 @@ if ("IntersectionObserver" in window) {
     )
     pendingElements.forEach((el) => {
       const rect = el.getBoundingClientRect()
-      if ((rect.top <= vh * 0.92 && rect.bottom >= -60) || isNearBottom) {
+      if ((rect.top <= vh * 0.9 && rect.bottom >= -60) || isNearBottom) {
         el.classList.add("gvk-motion-visible")
         revealObserver.unobserve(el)
       }
@@ -276,7 +298,7 @@ if ("IntersectionObserver" in window) {
     )
     pendingDirectional.forEach((el) => {
       const rect = el.getBoundingClientRect()
-      if ((rect.top <= vh * 0.92 && rect.bottom >= -60) || isNearBottom) {
+      if ((rect.top <= vh * 0.9 && rect.bottom >= -60) || isNearBottom) {
         el.classList.add("gvk-motion-visible")
         revealObserver.unobserve(el)
       }
@@ -404,7 +426,7 @@ if ("IntersectionObserver" in window) {
         })
       page
         .querySelectorAll<HTMLElement>(
-          "[data-node-id='538:3672'], [data-node-id='538:3684']",
+          "[data-node-id='538:3665'] .bg-white, [data-node-id='538:3672'], [data-node-id='538:3684']",
         )
         .forEach((card, idx) => {
           observeCard(card, idx, "gvk-contact-card")
@@ -412,6 +434,23 @@ if ("IntersectionObserver" in window) {
     }
 
     if (isResortsRoute) {
+      const registerDirectionalPair = (leftSel: string, rightSel: string, delayBase = 0) => {
+        const left = page.querySelector<HTMLElement>(leftSel)
+        const right = page.querySelector<HTMLElement>(rightSel)
+        if (left) {
+          left.classList.add("gvk-directional-motion-part", "gvk-direction-from-left")
+          left.style.setProperty("--gvk-direction-delay", `${delayBase}ms`)
+          observeAfterStartingPaint(left, observedDirectionalParts)
+        }
+        if (right) {
+          right.classList.add("gvk-directional-motion-part", "gvk-direction-from-right")
+          right.style.setProperty("--gvk-direction-delay", `${delayBase + 60}ms`)
+          observeAfterStartingPaint(right, observedDirectionalParts)
+        }
+      }
+      registerDirectionalPair("[data-node-id='538:1106']", "[data-node-id='538:1108']")
+      registerDirectionalPair("[data-node-id='538:1178']", "[data-node-id='538:1195']")
+
       page
         .querySelectorAll<HTMLElement>(
           "[data-node-id='538:1114'] > div, [data-node-id='538:1171'] #pricing > div, [data-node-id='538:1132'], [data-node-id='538:1133'] > div",
@@ -421,10 +460,18 @@ if ("IntersectionObserver" in window) {
         })
     }
 
+    if (isExperiencesRoute) {
+      page
+        .querySelectorAll<HTMLElement>("#experiences > div .bg-white")
+        .forEach((card, idx) => {
+          observeCard(card, idx, "gvk-experience-card")
+        })
+    }
+
     if (isFaqRoute) {
       page
         .querySelectorAll<HTMLElement>(
-          "[data-node-id^='category-'], [data-node-id='538:3290']",
+          "[data-node-id^='category-'], #faq-categories > div:last-child, [data-node-id='538:3290']",
         )
         .forEach((sec, idx) => {
           observeSection(sec, idx)
@@ -442,6 +489,22 @@ if ("IntersectionObserver" in window) {
     })
 
     if (isHomePage) {
+      const registerDirectionalHomePair = (leftSel: string, rightSel: string) => {
+        const left = page.querySelector<HTMLElement>(leftSel)
+        const right = page.querySelector<HTMLElement>(rightSel)
+        if (left) {
+          left.classList.add("gvk-directional-motion-part", "gvk-direction-from-left")
+          observeAfterStartingPaint(left, observedDirectionalParts)
+        }
+        if (right) {
+          right.classList.add("gvk-directional-motion-part", "gvk-direction-from-right")
+          observeAfterStartingPaint(right, observedDirectionalParts)
+        }
+      }
+      registerDirectionalHomePair("[data-node-id='538:264']", "[data-node-id='538:265']")
+      registerDirectionalHomePair("[data-node-id='538:363']", "[data-node-id='538:398']")
+      registerDirectionalHomePair("[data-node-id='538:454']", "[data-node-id='538:469']")
+
       const homeRevealGroups: Array<{ ids: string[]; cls: string }> = [
         { ids: ["538:247", "538:251", "538:255", "538:259"], cls: "gvk-card-reveal" },
         {
@@ -449,7 +512,7 @@ if ("IntersectionObserver" in window) {
           cls: "gvk-amenity-card",
         },
         {
-          ids: ["538:319", "538:326", "538:333", "538:341", "538:348", "538:355"],
+          ids: ["538:318", "538:325", "538:332", "538:340", "538:347", "538:354"],
           cls: "gvk-facility-card",
         },
         { ids: ["538:370", "538:377", "538:384", "538:391"], cls: "gvk-card-reveal" },
@@ -463,7 +526,7 @@ if ("IntersectionObserver" in window) {
       })
 
       page
-        .querySelectorAll<HTMLElement>("[data-node-id='538:405'] > div, [data-node-id='538:469']")
+        .querySelectorAll<HTMLElement>("[data-node-id='538:405'] > div")
         .forEach((card, idx) => {
           observeCard(card, idx, "gvk-pricing-card")
         })
@@ -472,22 +535,21 @@ if ("IntersectionObserver" in window) {
       const strip = page.querySelector<HTMLElement>('[data-node-id="538:815"]')
       if (heading) observeSection(heading, 1)
       if (strip) observeSection(strip, 2)
-      const guestIds = ["538:817", "538:823", "538:829", "538:836", "538:842", "538:848"]
-      guestIds.forEach((nodeId, index) => {
-        const card = page.querySelector<HTMLElement>(`[data-node-id="${nodeId}"]`)
-        if (card) observeCard(card, index, "gvk-home-guest-card")
-      })
+      page
+        .querySelectorAll<HTMLElement>("[data-node-id='538:815'] > div")
+        .forEach((card, idx) => {
+          observeCard(card, idx, "gvk-home-guest-card")
+        })
     }
 
-    const initialScrollY = window.scrollY || document.documentElement.scrollTop || 0
-    if (initialScrollY > 40) {
+    if ((window.scrollY || document.documentElement.scrollTop || 0) > 8 || window.location.hash) {
       requestAnimationFrame(checkVisibleElements)
-      window.setTimeout(checkVisibleElements, 120)
+      window.setTimeout(checkVisibleElements, 140)
     }
   }
 
   const sectionMountObserver = new MutationObserver(revealPageSections)
-  sectionMountObserver.observe(appRoot, { childList: true })
+  sectionMountObserver.observe(appRoot, { childList: true, subtree: isGalleryRoute })
   requestAnimationFrame(revealPageSections)
   window.addEventListener(
     "pagehide",

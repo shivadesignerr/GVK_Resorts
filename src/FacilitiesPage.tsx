@@ -107,9 +107,16 @@ export default function FacilitiesPage() {
         className="relative w-full min-h-[430px] sm:min-h-[640px] lg:min-h-[763px] flex flex-col items-center justify-center overflow-hidden pt-[84px] sm:pt-[116px] lg:pt-[100px] pb-[112px] sm:pb-[48px] px-[var(--container-px)]"
         data-node-id="538:1813"
       >
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <img alt="" className="w-full h-full object-cover" src={imgFrame10} fetchPriority="high" loading="eager" />
-          <div className="absolute bg-[rgba(0,0,0,0.75)] inset-0" />
+        <div aria-hidden className="absolute inset-0 pointer-events-none isolate">
+          <img alt="" className="absolute inset-0 z-0 w-full h-full object-cover" src={imgFrame10} fetchPriority="high" loading="eager" />
+          <div
+            className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.75)]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.68) 45%, rgba(0, 0, 0, 0.78) 100%)",
+              transform: "translateZ(0)",
+            }}
+          />
         </div>
 
         <div className="relative z-10 flex flex-col gap-[14px] sm:gap-[28px] lg:gap-[32px] items-center justify-center text-center max-w-[920px] w-full mx-auto">

@@ -447,7 +447,6 @@ export default function BookingPage() {
   useEffect(() => {
     setGuestInputStr(String(guestCount));
   }, [guestCount]);
-  const [promoCode, setPromoCode] = useState("");
   const [formError, setFormError] = useState("");
   const [bookingStep, setBookingStep] = useState<1 | 2 | 3 | 4 | 5>(1); // 1 = Plan, 2 = Review, 3 = Complete Payment, 4 = Card Details, 5 = Confirmation
 
@@ -1134,9 +1133,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
   // Pricing calculations based on selected experience and daysCount
   const singleDayPrice = currentExperience.price;
   const basePrice = singleDayPrice * daysCount;
-  const isDiscountEligible = promoCode.trim().length > 0 || true; // First visit discount applies automatically matching Figma
-  const discountAmount = isDiscountEligible ? Math.round(basePrice * 0.1) : 0;
-  const finalTotal = basePrice - discountAmount;
+  const finalTotal = basePrice;
 
   // Advance and payable amounts
   const advanceAmount = useMemo(() => {
@@ -1744,20 +1741,6 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                       </div>
                     </div>
 
-                    {/* FIELD 7: ENTER promo CODE (If Any) */}
-                    <div>
-                      <label className="block text-[14px] font-['Lora:Medium'] text-[#1e252b] mb-[6px]">
-                        ENTER promo CODE (If Any)
-                      </label>
-                      <input
-                        type="text"
-                        value={promoCode}
-                        onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                        placeholder="FIRSTVISIT or GVKSPECIAL"
-                        className="w-full px-[16px] py-[13px] bg-[#fdfdfd] border border-[#d9dde3] rounded-[3px] text-[14px] font-['Lora:Regular'] text-[#1e252b] placeholder-[#8c949f] uppercase hover:border-[#7c510a] focus:outline-none focus:border-[#7c510a] transition-colors"
-                      />
-                    </div>
-
                     {formError && (
                       <p className="text-[13px] font-['Lora:Regular'] text-[#b91c1c] bg-[#fef2f2] border border-[#fecaca] p-[10px] rounded-[3px]">
                         {formError}
@@ -1856,23 +1839,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           </span>
                           <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                         </li>
-                        {discountAmount > 0 && (
-                          <li className="flex items-center justify-between text-[#7c510a]">
-                            <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                            <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                          </li>
-                        )}
                         <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                           <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                           <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                         </li>
                       </ul>
-                      {discountAmount > 0 && (
-                        <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                          <span>✓</span>
-                          <span>First visit discount applied</span>
-                        </p>
-                      )}
                     </div>
 
                     {/* Action Buttons: EDIT BOOKING vs PROCEED TO PAYMENT */}
@@ -2307,23 +2278,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                       </span>
                       <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                     </li>
-                    {discountAmount > 0 && (
-                      <li className="flex items-center justify-between text-[#7c510a]">
-                        <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                        <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                      </li>
-                    )}
                     <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                       <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                       <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                     </li>
                   </ul>
-                  {discountAmount > 0 && (
-                    <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                      <span>✓</span>
-                      <span>First visit discount applied</span>
-                    </p>
-                  )}
                 </div>
 
                 {/* 4. PAYMENT SUMMARY (If advance chosen) */}
@@ -2610,23 +2569,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           </span>
                           <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                         </li>
-                        {discountAmount > 0 && (
-                          <li className="flex items-center justify-between text-[#7c510a]">
-                            <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                            <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                          </li>
-                        )}
                         <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                           <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                           <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                         </li>
                       </ul>
-                      {discountAmount > 0 && (
-                        <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                          <span>✓</span>
-                          <span>First visit discount applied</span>
-                        </p>
-                      )}
                     </div>
 
                     {/* 4. PAYMENT SUMMARY (If advance chosen) */}
@@ -2900,23 +2847,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               </span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                             </li>
-                            {discountAmount > 0 && (
-                              <li className="flex items-center justify-between text-[#7c510a]">
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                              </li>
-                            )}
                             <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                             </li>
                           </ul>
-                          {discountAmount > 0 && (
-                            <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                              <span>✓</span>
-                              <span>First visit discount applied</span>
-                            </p>
-                          )}
                         </div>
 
                         {/* 4. PAYMENT SUMMARY (If advance chosen) */}
@@ -3159,23 +3094,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               </span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                             </li>
-                            {discountAmount > 0 && (
-                              <li className="flex items-center justify-between text-[#7c510a]">
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                              </li>
-                            )}
                             <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                             </li>
                           </ul>
-                          {discountAmount > 0 && (
-                            <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                              <span>✓</span>
-                              <span>First visit discount applied</span>
-                            </p>
-                          )}
                         </div>
 
                         {/* 4. PAYMENT SUMMARY (If advance chosen) */}
@@ -3385,23 +3308,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               </span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                             </li>
-                            {discountAmount > 0 && (
-                              <li className="flex items-center justify-between text-[#7c510a]">
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                              </li>
-                            )}
                             <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                             </li>
                           </ul>
-                          {discountAmount > 0 && (
-                            <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                              <span>✓</span>
-                              <span>First visit discount applied</span>
-                            </p>
-                          )}
                         </div>
 
                         {/* 4. PAYMENT SUMMARY (If advance chosen) */}
@@ -3730,23 +3641,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               </span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                             </li>
-                            {discountAmount > 0 && (
-                              <li className="flex items-center justify-between text-[#7c510a]">
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                              </li>
-                            )}
                             <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                             </li>
                           </ul>
-                          {discountAmount > 0 && (
-                            <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                              <span>✓</span>
-                              <span>First visit discount applied</span>
-                            </p>
-                          )}
                         </div>
 
                         {/* 4. PAYMENT SUMMARY (If advance chosen) */}
@@ -3990,23 +3889,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               </span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
                             </li>
-                            {discountAmount > 0 && (
-                              <li className="flex items-center justify-between text-[#7c510a]">
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">• First Visit Discount (10%)</span>
-                                <span className="font-['Lora:Medium'] font-medium text-[14px]">- ₹{discountAmount.toLocaleString("en-IN")}</span>
-                              </li>
-                            )}
                             <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
                               <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
                             </li>
                           </ul>
-                          {discountAmount > 0 && (
-                            <p className="mt-[8px] text-[14px] font-['Lora:Medium'] font-medium text-[#7c510a] flex items-center gap-[4px]">
-                              <span>✓</span>
-                              <span>First visit discount applied</span>
-                            </p>
-                          )}
                         </div>
 
                         {/* 4. PAYMENT SUMMARY (If advance chosen) */}

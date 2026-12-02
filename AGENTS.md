@@ -39,5 +39,5 @@ Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascad
 ## Git Push Workflow
 
 - Maintain **one single `backup` branch** in the repository (do not create a new backup branch each time).
-- When the user says **"push to github"**: make sure changes are committed on that single `backup` branch and run `git push origin backup` (do not push to `main`).
-- Only push to `main` (`git merge` into `main` and `git push origin main`) when the user explicitly says **"push to main branch"**.
+- **After completing any task** (and whenever the user says **"push to github"**): automatically commit the changes on that single `backup` branch and run `git push origin backup` (do not push to `main`).
+- Only push to `main` (`git merge` into `main` and `git push origin main`, then switch back to `backup`) when the user explicitly says **"push to github main branch"** or **"push to main branch"**.

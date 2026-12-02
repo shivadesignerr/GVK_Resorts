@@ -386,7 +386,6 @@ export default function HomePage() {
                 transform: "translateZ(0)",
               }}
               src={isMobileHero ? heroMobileVideoSrc : heroVideoSrc}
-              poster={isMobileHero ? undefined : imgRectangle24}
               preload="auto"
               autoPlay
               loop

@@ -75,19 +75,19 @@ const appRoot = document.getElementById("root")!
 const pageSectionNodeIds = isBookingRoute
   ? []
   : isGalleryRoute
-    ? ["538:2210", "538:2240", "538:2250"]
+    ? ["538:2210", "538:2240"]
     : isResortsRoute
-      ? ["538:1105", "538:1127", "538:1132", "538:1133", "538:1171", "538:1196"]
+      ? ["538:1105", "538:1127", "538:1132", "538:1133", "538:1171"]
       : isExperiencesRoute
-        ? ["538:1492", "538:1803", "538:1648"]
+        ? ["538:1492", "538:1803"]
         : isFacilitiesRoute
-          ? ["538:2007", "538:2016"]
+          ? ["538:2007"]
           : isPricingRoute
-            ? ["538:2942", "538:2965", "538:2990", "538:3016", "538:3034", "538:3043"]
+            ? ["538:2942", "538:2965", "538:2990", "538:3016", "538:3034"]
             : isContactRoute
-              ? ["538:3665", "538:3712", "538:3721"]
+              ? ["538:3665", "538:3712"]
               : isFaqRoute
-                ? ["538:3290", "538:3300"]
+                ? ["538:3290"]
                 : [
                     "538:242",
                     "538:263",
@@ -98,7 +98,6 @@ const pageSectionNodeIds = isBookingRoute
                     "538:439",
                     "538:453",
                     "538:513",
-                    "538:521",
                   ]
 
 const syncNavbarState = () => {
@@ -230,6 +229,7 @@ if ("IntersectionObserver" in window) {
 
   const observeSection = (element: HTMLElement, index: number) => {
     if (isHeroElement(element)) return
+    if (element.tagName === "FOOTER" || element.classList.contains("gvk-footer")) return
     if (!element.classList.contains("gvk-motion-pending")) {
       element.classList.add("gvk-motion-pending")
       element.style.setProperty(
@@ -335,9 +335,6 @@ if ("IntersectionObserver" in window) {
     syncNavbarState()
 
     if (isBookingRoute) {
-      page.querySelectorAll<HTMLElement>("footer, .gvk-footer").forEach((f) => {
-        observeSection(f, 99)
-      })
       return
     }
 
@@ -347,14 +344,6 @@ if ("IntersectionObserver" in window) {
       if (isHeroElement(child)) return
       observeSection(child, sectionIdx++)
     })
-
-    page
-      .querySelectorAll<HTMLElement>(
-        "footer, .gvk-footer, [data-node-id='538:521'], [data-node-id='538:1196'], [data-node-id='538:2250']",
-      )
-      .forEach((f) => {
-        observeSection(f, 99)
-      })
 
     const revealDirectionalRows = (listSelector: string) => {
       const list = page.querySelector<HTMLElement>(listSelector)

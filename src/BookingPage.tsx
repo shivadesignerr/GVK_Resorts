@@ -1177,12 +1177,12 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
 
   return (
-    <div className="booking-page bg-[#fbf9f5] min-h-screen text-[#1e252b]" data-node-id="538:3876">
+    <div className="booking-page bg-[#fbf9f5] min-h-screen flex flex-col text-[#1e252b]" data-node-id="538:3876">
       {/* 1. SHARED FLOATING PILL NAVBAR (Matching Figma node 538:677 / Home Page style & position) */}
       <Navbar />
 
       {/* 2. MAIN BOOKING SECTION (Matching Figma node 538:3876 / Desktop - 2 & Desktop - 3) */}
-      <main className="gvk-container pt-[80px] sm:pt-[92px] lg:pt-[104px] pb-[108px] sm:pb-[80px]">
+      <main className="gvk-container flex-1 w-full pt-[80px] sm:pt-[92px] lg:pt-[104px] pb-[108px] sm:pb-[80px]">
         {(bookingStep === 1 || bookingStep === 2) && (
           /* White Card Container for Step 1 & Step 2 */
           <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[16px] sm:p-[32px] lg:p-[48px] shadow-sm">
@@ -4370,7 +4370,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       )}
 
       {/* 3. FOOTER (Matching dark aesthetic of GVK Resorts) */}
-      <Footer className="relative mt-0" />
+      <Footer className="relative" />
     </div>
   );
 }

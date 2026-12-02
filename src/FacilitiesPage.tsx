@@ -162,7 +162,7 @@ export default function FacilitiesPage() {
       {/* FACILITIES EDITORIAL ROWS */}
       <section
         id="facilities"
-        className="gvk-container gvk-section-py flex flex-col gap-[64px] sm:gap-[80px] lg:gap-[96px]"
+        className="gvk-container gvk-section-py flex flex-col gap-[56px] sm:gap-[72px] lg:gap-[80px]"
         data-node-id="538:1950"
       >
         {facilities.map((item) => (
@@ -205,7 +205,7 @@ export default function FacilitiesPage() {
       </section>
 
       {/* PRE-FOOTER CTA */}
-      <section className="gvk-container pb-[48px] sm:pb-[64px] lg:pb-[80px] pt-[16px]" data-node-id="538:2007">
+      <section className="gvk-container gvk-section-py" data-node-id="538:2007">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
             <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="lazy" />

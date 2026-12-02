@@ -66,7 +66,7 @@ export default function Footer({ className = "", dataNodeId, id }: FooterProps) 
     <footer
       id={id}
       data-node-id={dataNodeId}
-      className={`gvk-footer bg-[#20242b] w-full pt-[40px] md:pt-[48px] pb-[116px] sm:pb-[156px] lg:pb-[48px] ${className}`}
+      className={`gvk-footer bg-[#20242b] mt-auto w-full pt-[40px] md:pt-[48px] pb-[116px] sm:pb-[156px] lg:pb-[48px] ${className}`}
     >
       <div className="gvk-container grid grid-cols-1 md:grid-cols-12 gap-y-[36px] gap-x-[24px] lg:gap-x-[36px] items-start text-[14px] text-white">
         {/* Brand Column */}

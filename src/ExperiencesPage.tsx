@@ -254,7 +254,7 @@ export default function ExperiencesPage() {
       </header>
 
       {/* INTRO */}
-      <section className="gvk-container pt-[48px] sm:pt-[64px] lg:pt-[80px] pb-[24px] text-center" data-node-id="538:1492">
+      <section className="gvk-container pt-[52px] sm:pt-[68px] lg:pt-[80px] pb-[20px] lg:pb-[28px] text-center" data-node-id="538:1492">
         <div className="flex flex-col gap-[14px] items-center max-w-[820px] mx-auto">
           <div className="flex flex-col gap-[6px] items-center w-full" data-node-id="538:1493">
             <p className="gvk-type-eyebrow text-[#7c510a] m-0" data-node-id="538:1494">
@@ -271,7 +271,7 @@ export default function ExperiencesPage() {
       </section>
 
       {/* EXPERIENCES LIST */}
-      <section id="experiences" className="gvk-container py-[40px] lg:py-[56px] flex flex-col gap-[64px] lg:gap-[96px]" data-node-id="538:1497">
+      <section id="experiences" className="gvk-container pt-[20px] lg:pt-[28px] pb-[52px] sm:pb-[68px] lg:pb-[80px] flex flex-col gap-[56px] sm:gap-[72px] lg:gap-[80px]" data-node-id="538:1497">
         {experienceList.map((exp) => (
           <div
             key={exp.id}
@@ -374,7 +374,7 @@ export default function ExperiencesPage() {
       </section>
 
       {/* PRE-FOOTER CTA */}
-      <section id="contact" className="gvk-container gvk-section-py" data-node-id="538:1803">
+      <section id="contact" className="gvk-container pt-0 pb-[52px] sm:pb-[68px] lg:pb-[80px]" data-node-id="538:1803">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
             <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="lazy" />

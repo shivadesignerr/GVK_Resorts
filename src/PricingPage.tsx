@@ -90,7 +90,7 @@ export default function PricingPage() {
       </header>
 
       {/* PRICING PACKAGES */}
-      <section id="pricing" className="gvk-container gvk-section-py flex flex-col gap-[36px] lg:gap-[56px]" data-node-id="538:2941">
+      <section id="pricing" className="gvk-container gvk-section-py flex flex-col gap-[48px] sm:gap-[64px] lg:gap-[80px]" data-node-id="538:2941">
         {/* 01 — DAY OUTING */}
         <div
           id="day-outing"
@@ -410,7 +410,7 @@ export default function PricingPage() {
       </section>
 
       {/* PRE-FOOTER CTA */}
-      <section className="gvk-container pb-[48px] sm:pb-[64px] lg:pb-[80px] pt-[16px]" data-node-id="538:3034">
+      <section className="gvk-container gvk-section-py" data-node-id="538:3034">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
             <img alt="" className="w-full h-full object-cover" src={imgFrame125} loading="lazy" />

@@ -236,7 +236,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           INTERACTIVE CATEGORY FILTER PILLS BAR (node 538:2210)
           ========================================================================= */}
-      <nav aria-label="Gallery Categories" className="gvk-container pt-[48px] lg:pt-[72px] pb-[10px] flex justify-center items-center" data-node-id="538:2210">
+      <nav aria-label="Gallery Categories" className="gvk-container pt-[52px] sm:pt-[68px] lg:pt-[80px] pb-[24px] lg:pb-[36px] flex justify-center items-center" data-node-id="538:2210">
         <div className="flex flex-wrap gap-[10px] sm:gap-[14px] items-center justify-center w-full">
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
@@ -261,7 +261,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           PHOTO GALLERY GRID CONTAINER (node 538:2220)
           ========================================================================= */}
-      <section className="gvk-container flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[36px] mt-[36px] lg:mt-[56px] mb-0" data-node-id="538:2220">
+      <section className="gvk-container flex flex-col gap-[20px] sm:gap-[28px] lg:gap-[36px] mt-0 pb-[52px] sm:pb-[68px] lg:pb-[80px]" data-node-id="538:2220">
         {activeCategory === 'ALL' ? (
           /* Editorial 5-Row Responsive Grid Layout */
           <>
@@ -493,7 +493,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           PRE-FOOTER CTA SECTION (node 538:2240)
           ========================================================================= */}
-      <section className="gvk-container gvk-section-py" data-node-id="538:2240">
+      <section className="gvk-container pt-0 pb-[52px] sm:pb-[68px] lg:pb-[80px]" data-node-id="538:2240">
         <div className="relative w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] overflow-hidden shadow-md flex items-center justify-center">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
             <img
@@ -535,7 +535,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           FOOTER SECTION (node 538:2250)
           ========================================================================= */}
-      <Footer className="relative mt-0" dataNodeId="538:2250" />
+      <Footer className="relative" dataNodeId="538:2250" />
 
       {/* =========================================================================
           NATIVE VIEWPORT FULLSCREEN LIGHTBOX MODAL (PORTAL)

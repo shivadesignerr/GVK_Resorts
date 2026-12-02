@@ -195,7 +195,7 @@ export default function FaqsPoliciesPage() {
 
   return (
     <div
-      className="faqs-policies-page bg-[#fbf9f5] relative w-full overflow-hidden text-[#1e252b] min-h-screen"
+      className="faqs-policies-page bg-[#fbf9f5] relative w-full overflow-hidden text-[#1e252b] min-h-screen flex flex-col"
       data-node-id="538:3198"
       data-name="FAQ & POLICIES page"
     >
@@ -204,7 +204,7 @@ export default function FaqsPoliciesPage() {
 
       {/* 2. HERO / HEADER SECTION (Matching Figma node 538:3230) */}
       <section
-        className="gvk-container pt-[80px] sm:pt-[92px] md:pt-[104px] pb-0 mb-[48px] md:mb-[72px] text-center"
+        className="gvk-container pt-[80px] sm:pt-[92px] md:pt-[104px] pb-[48px] lg:pb-[64px] text-center"
         data-node-id="538:3230"
       >
         <p
@@ -304,7 +304,7 @@ export default function FaqsPoliciesPage() {
       </section>
 
       {/* 3. MAIN FAQS & POLICIES CONTENT (Matching Figma Typography & Layout) */}
-      <main id="faq-categories" className="gvk-container pt-0 pb-0 mb-[56px] md:mb-[79px]">
+      <main id="faq-categories" className="gvk-container pt-0 pb-[52px] sm:pb-[68px] lg:pb-[80px]">
         {filteredCategories.length === 0 ? (
           <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[48px] text-center my-[32px]">
             <p className="font-['Lora:SemiBold'] text-[20px] text-[#1e252b] mb-[8px]">
@@ -418,7 +418,7 @@ export default function FaqsPoliciesPage() {
 
       {/* 4. CTA BANNER SECTION (Matching Figma node 538:3034 / Pool Table Background) */}
       <section
-        className="gvk-container mb-[56px] md:mb-[80px]"
+        className="gvk-container pt-0 pb-[52px] sm:pb-[68px] lg:pb-[80px]"
         data-node-id="538:3290"
       >
         <div className="relative overflow-hidden min-h-[380px] sm:min-h-[480px] md:min-h-[616px] flex flex-col items-center justify-center text-center px-[24px] sm:px-[48px] md:px-[64px] py-[48px] shadow-lg">
@@ -465,7 +465,7 @@ export default function FaqsPoliciesPage() {
       </section>
 
       {/* 5. DARK FOOTER (Matching Standard GVK Footer Across Site) */}
-      <Footer className="relative mt-0" dataNodeId="538:3300" />
+      <Footer className="relative" dataNodeId="538:3300" />
     </div>
   );
 }

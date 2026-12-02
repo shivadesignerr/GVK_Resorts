@@ -63,7 +63,7 @@ export default function FloatingContact() {
           onMouseEnter={() => setHoveredButton("call")}
           onMouseLeave={() => setHoveredButton(null)}
           aria-label={`Call ${displayPhone}`}
-          className="w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] rounded-full bg-[#7C510A] hover:bg-[#634007] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(124,81,10,0.4)] transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#7C510A] focus:ring-offset-2"
+          className="w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] rounded-full bg-[#20242b] hover:bg-[#7C510A] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(32,36,43,0.35)] hover:shadow-[0_4px_16px_rgba(124,81,10,0.4)] transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#20242b] focus:ring-offset-2"
         >
           <svg
             className="w-[18px] h-[18px] sm:w-[22px] sm:h-[22px]"

@@ -265,7 +265,7 @@ export default function ContactPage() {
       </section>
 
       {/* SEND MESSAGE FORM SECTION */}
-      <section className="gvk-container pb-[48px] lg:pb-[64px]">
+      <section className="gvk-container gvk-section-py">
         <form
           id="send-message"
           onSubmit={handleSubmit}
@@ -494,7 +494,7 @@ export default function ContactPage() {
       )}
 
       {/* PRE-FOOTER CTA */}
-      <section className="gvk-container pb-[48px] sm:pb-[64px] lg:pb-[80px] pt-[16px]" data-node-id="538:3712">
+      <section className="gvk-container gvk-section-py" data-node-id="538:3712">
         <div className="relative flex flex-col gap-[24px] sm:gap-[32px] min-h-[380px] sm:min-h-[480px] lg:min-h-[616px] items-center justify-center px-[24px] sm:px-[48px] lg:px-[64px] py-[48px] w-full overflow-hidden">
           <div aria-hidden className="absolute inset-0 pointer-events-none">
             <img alt="" className="w-full h-full object-cover" src={imgFrame223} loading="lazy" />

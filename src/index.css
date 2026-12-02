@@ -76,7 +76,7 @@
   --container-content-max: 1480px;
   --container-max: 1720px;
   --container-px: clamp(16px, 4.5vw, 24px);
-  --space-section-y: clamp(56px, 6vw, 96px);
+  --space-section-y: clamp(52px, 5.5vw, 80px);
   --space-section-gap: clamp(32px, 4.2vw, 56px);
 }
 
@@ -157,6 +157,7 @@ a.gvk-button-52 *,
 #root > div {
   width: 100%;
   min-height: 100vh;
+  overflow: clip;
 }
 
 /* ==========================================================================
@@ -172,6 +173,10 @@ a.gvk-button-52 *,
 
   .gvk-section-py {
     padding-block: var(--space-section-y);
+  }
+
+  .gvk-section-py + .gvk-section-py {
+    padding-top: 0;
   }
 
   .gvk-type-hero {
@@ -578,6 +583,15 @@ a.gvk-button-52 *,
 .gvk-motion-pending.gvk-motion-visible {
   opacity: 1;
   filter: blur(0px);
+  transform: perspective(1100px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+}
+
+.gvk-footer.gvk-motion-pending {
+  transform-origin: center bottom;
+  transform: perspective(1100px) rotateX(12deg) translate3d(0, 0, -40px) scale(0.96);
+}
+
+.gvk-footer.gvk-motion-pending.gvk-motion-visible {
   transform: perspective(1100px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
 }
 

@@ -3,14 +3,14 @@ import Navbar from "./Navbar";
 import { Check, Users, Clock, Sparkles } from "lucide-react";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/82cb6.jpg`;
-const imgRectangle40 = `${assetPathPrefix}/experience-day-outing.jpg`;
-const imgRectangle41 = `${assetPathPrefix}/experience-friends-groups.jpg`;
-const imgRectangle42 = `${assetPathPrefix}/experience-couples.jpg`;
-const imgRectangle43 = `${assetPathPrefix}/experience-celebrations.jpg`;
-const imgRectangle44 = `${assetPathPrefix}/experience-team-outing.jpg`;
-const imgRectangle45 = `${assetPathPrefix}/experience-family-gatherings.jpg`;
-const imgFrame125 = `${assetPathPrefix}/a2e9e.jpg`;
+const imgFrame10 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/ee01a.jpg?updatedAt=1796280971980";
+const imgRectangle40 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-day-outing.jpg?updatedAt=1796280972142";
+const imgRectangle41 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-friends-groups.jpg?updatedAt=1796280972752";
+const imgRectangle42 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-couples.jpg?updatedAt=1796280972012";
+const imgRectangle43 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-celebrations.jpg?updatedAt=1796280972060";
+const imgRectangle44 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/e8d6d.jpg?updatedAt=1796280972077";
+const imgRectangle45 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-family-gatherings.jpg?updatedAt=1796280972254";
+const imgFrame125 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/a2e9e.jpg?updatedAt=1796280967223";
 
 interface ExperienceBlock {
   id: string;

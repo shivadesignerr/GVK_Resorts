@@ -3,10 +3,10 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 
 const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/gallery-dusk-villa.jpg`;
-const imgRectangle23 = `${assetPathPrefix}/efd23.jpg`;
+const imgFrame10 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/540bb.jpg?updatedAt=1796280967449";
+const imgRectangle23 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/efd23.jpg?updatedAt=1796280972069";
 const imgRectangle24 = `${assetPathPrefix}/60a10.jpg`;
-const imgRectangle40 = `${assetPathPrefix}/0f837.jpg`;
+const imgRectangle40 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/0f837.jpg?updatedAt=1796280966203";
 const resortOrbitVideoSrc = "https://ik.imagekit.io/shiva789/Resorts_website/assets/resorts-drone-orbit.mp4?updatedAt=1796280980408";
 const imgFrame = `${assetPathPrefix}/1fb09.svg`;
 const imgFrame1 = `${assetPathPrefix}/72066.svg`;

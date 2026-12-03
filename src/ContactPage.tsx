@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ChangeEvent } from "react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
-import { MapPin, Compass, User, Phone, Mail, MessageSquare, Send } from "lucide-react";
+import { MapPin, Compass, User, Phone, Mail, MessageSquare, MessageCircle, Send } from "lucide-react";
 
 const imgFrame254 = "/assets/3ae7c.jpg";
 const imgFrame223 = "/assets/ff322.jpg";
@@ -86,71 +86,111 @@ export default function ContactPage() {
     }
   }
 
+  const contactChannels = [
+    {
+      nodeId: "538:3650",
+      titleId: "538:3651",
+      valueId: "538:3652",
+      descId: "538:3653",
+      ctaId: "538:3654",
+      title: "CALL US",
+      value: "+91 63028 48001",
+      valueHref: "tel:+916302848001",
+      description: "Speak with our team for booking assistance and resort enquiries.",
+      ctaLabel: "CALL NOW →",
+      ctaHref: "tel:+916302848001",
+      external: false,
+      valueUpper: true,
+      icon: <Phone className="size-[20px] md:size-[22px]" strokeWidth={1.9} />,
+    },
+    {
+      nodeId: "538:3655",
+      titleId: "538:3656",
+      valueId: "538:3657",
+      descId: "538:3658",
+      ctaId: "538:3659",
+      title: "EMAIL US",
+      value: "hello@gvkresorts.com",
+      valueHref: "mailto:hello@gvkresorts.com",
+      description: "Send us your questions and we'll help you with the details.",
+      ctaLabel: "SEND EMAIL →",
+      ctaHref: "mailto:hello@gvkresorts.com",
+      external: false,
+      valueUpper: false,
+      icon: <Mail className="size-[20px] md:size-[22px]" strokeWidth={1.9} />,
+    },
+    {
+      nodeId: "538:3660",
+      titleId: "538:3661",
+      valueId: "538:3662",
+      descId: "538:3663",
+      ctaId: "538:3664",
+      title: "WHATSAPP",
+      value: "+91 63028 48001",
+      valueHref:
+        "https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking",
+      description: "Message us directly for quick questions, booking assistance, and enquiries.",
+      ctaLabel: "CHAT ON WHATSAPP →",
+      ctaHref:
+        "https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking",
+      external: true,
+      valueUpper: true,
+      icon: <MessageCircle className="size-[20px] md:size-[22px]" strokeWidth={1.9} />,
+    },
+  ];
+
   const contactCardsGrid = (
     <div className="w-full max-w-[1480px] mx-auto" data-node-id="538:3649">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px] lg:gap-[36px] xl:gap-[48px] items-stretch text-center">
-        <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3650">
-          <div className="flex flex-col gap-[10px] items-center w-full">
-            <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3651">
-              CALL US
-            </p>
-            <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] hover:underline uppercase no-underline" data-node-id="538:3652">
-              +91 63028 48001
-            </a>
-            <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3653">
-              Speak with our team for booking assistance and resort enquiries.
-            </p>
-          </div>
-          <a href="tel:+916302848001" className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]" data-node-id="538:3654">
-            CALL NOW →
-          </a>
-        </div>
-
-        <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3655">
-          <div className="flex flex-col gap-[10px] items-center w-full">
-            <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3656">
-              EMAIL US
-            </p>
-            <p className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] m-0 break-all" data-node-id="538:3657">
-              hello@gvkresorts.com
-            </p>
-            <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3658">
-              Send us your questions and we&apos;ll help you with the details.
-            </p>
-          </div>
-          <a href="mailto:hello@gvkresorts.com" className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]" data-node-id="538:3659">
-            SEND EMAIL →
-          </a>
-        </div>
-
-        <div className="bg-white border-2 border-[#7c510a] border-solid flex flex-col gap-[12px] items-center justify-between px-[24px] lg:px-[32px] py-[28px] rounded-[3px]" data-node-id="538:3660">
-          <div className="flex flex-col gap-[10px] items-center w-full">
-            <p className="font-['Lora:SemiBold'] font-semibold text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0" data-node-id="538:3661">
-              WHATSAPP
-            </p>
-            <a
-              href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a] hover:underline uppercase no-underline"
-              data-node-id="538:3662"
-            >
-              +91 63028 48001
-            </a>
-            <p className="font-['Lora:Regular'] font-normal leading-[23px] text-[14px] text-[#4f5661] m-0" data-node-id="538:3663">
-              Message us directly for quick questions, booking assistance, and enquiries.
-            </p>
-          </div>
-          <a
-            href="https://wa.me/916302848001?text=Hello%20GVK%20Resorts%2C%20I%20would%20like%20to%20enquire%20about%20booking"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-['Lora:Medium'] font-medium text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px]"
-            data-node-id="538:3664"
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] md:gap-[20px] lg:gap-[36px] xl:gap-[48px] items-stretch">
+        {contactChannels.map((item) => (
+          <div
+            key={item.nodeId}
+            className="bg-white border border-[#dfd5c3] md:border-2 md:border-[#7c510a] border-solid rounded-[8px] md:rounded-[3px] shadow-[0_2px_10px_rgba(32,36,43,0.04)] md:shadow-none flex flex-row md:flex-col items-start md:items-center justify-between gap-[14px] md:gap-[12px] p-[16px] md:px-[24px] lg:px-[32px] md:py-[24px] text-left md:text-center transition-colors hover:border-[#7c510a]"
+            data-node-id={item.nodeId}
           >
-            CHAT ON WHATSAPP →
-          </a>
-        </div>
+            <div
+              aria-hidden="true"
+              className="w-[42px] h-[42px] md:w-[46px] md:h-[46px] rounded-full bg-[#faf5eb] border border-[#7c510a]/25 flex items-center justify-center text-[#7c510a] shrink-0 mt-[2px] md:mt-0"
+            >
+              {item.icon}
+            </div>
+
+            <div className="flex flex-1 min-w-0 flex-col gap-[4px] md:gap-[8px] items-start md:items-center w-full">
+              <p
+                className="font-['Lora:SemiBold'] font-semibold text-[16px] md:text-[24px] lg:text-[28px] text-[#20242b] uppercase m-0 leading-tight"
+                data-node-id={item.titleId}
+              >
+                {item.title}
+              </p>
+              <a
+                href={item.valueHref}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noopener noreferrer" : undefined}
+                className={`font-['Lora:Medium'] font-medium text-[13.5px] md:text-[14px] text-[#7c510a] hover:underline no-underline break-all ${
+                  item.valueUpper ? "uppercase" : ""
+                }`}
+                data-node-id={item.valueId}
+              >
+                {item.value}
+              </a>
+              <p
+                className="font-['Lora:Regular'] font-normal leading-[1.45] md:leading-[22px] text-[13px] md:text-[14px] text-[#4f5661] m-0"
+                data-node-id={item.descId}
+              >
+                {item.description}
+              </p>
+              <a
+                href={item.ctaHref}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noopener noreferrer" : undefined}
+                className="font-['Lora:Medium'] font-medium text-[12.5px] md:text-[14px] text-[#20242b] hover:text-[#7c510a] transition-colors uppercase no-underline pt-[4px] md:pt-[6px] md:mt-auto"
+                data-node-id={item.ctaId}
+              >
+                {item.ctaLabel}
+              </a>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

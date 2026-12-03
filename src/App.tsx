@@ -431,7 +431,7 @@ export default function HomePage() {
         >
           <div className="flex flex-col items-center justify-center text-center text-white w-full gap-[8px]" data-node-id="538:805">
             <p className="gvk-type-eyebrow text-white/95 gvk-hero-anim-subtitle m-0" data-node-id="538:806">
-              PRIVATE RESORT EXPERIENCE
+              EXPERIENCE THE ART OF UNWINDING
             </p>
             <h1 className="gvk-type-hero text-white gvk-hero-anim-title m-0" data-node-id="538:807">
               <span className="block">A PRIVATE ESCAPE,</span>
@@ -441,8 +441,8 @@ export default function HomePage() {
             </h1>
           </div>
 
-          <p className="gvk-type-body-lg text-white/95 max-w-[640px] gvk-hero-anim-desc m-0" data-node-id="538:808">
-            A private resort destination for families, friends, couples and unforgettable group moments.
+          <p className="gvk-type-body-lg text-white/95 max-w-[680px] gvk-hero-anim-desc m-0" data-node-id="538:808">
+            A refreshing resort destination for families, friends, and couples to relax, reconnect, and create unforgettable moments together.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-[14px] sm:gap-[25px] gvk-hero-anim-btn" data-node-id="538:809">
@@ -469,7 +469,7 @@ export default function HomePage() {
           </div>
 
           <p className="font-['Lora:Regular'] font-normal text-[12px] sm:text-[14px] tracking-[0.06em] text-white/90 gvk-hero-anim-pills m-0" data-node-id="538:814">
-            PRIVATE PROPERTY • PRIVATE POOL • GROUP-FRIENDLY
+            ENTIRE RESORT BOOKING • SWIMMING POOL • GROUP-FRIENDLY
           </p>
         </div>
       </header>

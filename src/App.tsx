@@ -5,7 +5,7 @@ import { Check, Star, Home, Waves, Users, PartyPopper } from "lucide-react";
 
 const assetPathPrefix = "/assets";
 const imgRectangle23 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/3ae7c.jpg?updatedAt=1796280966711";
-const imgRectangle24 = `${assetPathPrefix}/82587.jpg`;
+const imgRectangle24 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/82587.jpg?updatedAt=1796280967011";
 const imgExpDayOuting = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-pool-loungers.jpg?updatedAt=1796280973668";
 const imgRectangle25 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/f261f.jpg?updatedAt=1796280972651";
 const imgRectangle26 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-hero-bg.jpg?updatedAt=1796280973817";
@@ -18,10 +18,10 @@ const imgRectangle32 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/a
 const imgRectangle33 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-indoor-games.jpg?updatedAt=1796280973318";
 const imgRectangle34 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/ee01a.jpg?updatedAt=1796280971980";
 const imgRectangle35 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/71c3e.jpg?updatedAt=1796280967062";
-const imgRectangle36 = `${assetPathPrefix}/a74da.jpg`;
-const imgRectangle37 = `${assetPathPrefix}/c88e0.jpg`;
-const imgRectangle38 = `${assetPathPrefix}/6d775.jpg`;
-const imgRectangle39 = `${assetPathPrefix}/82cb6.jpg`;
+const imgRectangle36 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/a74da.jpg?updatedAt=1796280967071";
+const imgRectangle37 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/c88e0.jpg?updatedAt=1796280968749";
+const imgRectangle38 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/6d775.jpg?updatedAt=1796280967388";
+const imgRectangle39 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/6d775.jpg?updatedAt=1796280967388";
 const heroVideoSrc = "https://ik.imagekit.io/shiva789/Resorts_website/assets/home-hero-video.mp4?updatedAt=1796280980274";
 const heroMobileVideoSrc = "https://ik.imagekit.io/shiva789/Resorts_website/assets/home-hero-video-mobile.mp4?updatedAt=1796280980879";
 const heroVideoPosterSrc = `${assetPathPrefix}/home-hero-poster-desktop.jpg`;

@@ -22,7 +22,7 @@ const imgRectangle37 = `${assetPathPrefix}/c88e0.jpg`;
 const imgRectangle38 = `${assetPathPrefix}/6d775.jpg`;
 const imgRectangle39 = `${assetPathPrefix}/82cb6.jpg`;
 const heroVideoSrc = "https://ik.imagekit.io/shiva789/Resorts_website/assets/home-hero-video.mp4?updatedAt=1796280980274";
-const heroMobileVideoSrc = `${assetPathPrefix}/home-hero-video-mobile.mp4`;
+const heroMobileVideoSrc = "https://ik.imagekit.io/shiva789/Resorts_website/assets/home-hero-video-mobile.mp4?updatedAt=1796280980879";
 const heroVideoPosterSrc = `${assetPathPrefix}/home-hero-poster-desktop.jpg`;
 const heroMobilePosterSrc = `${assetPathPrefix}/home-hero-poster-mobile.jpg`;
 

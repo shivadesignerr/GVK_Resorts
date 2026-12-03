@@ -78,7 +78,7 @@ export default function Footer({ className = "", dataNodeId, id }: FooterProps) 
             <img
               src="/assets/gvk-resorts-logo-white.png"
               alt="GVK Resorts"
-              className="h-[42px] md:h-[46px] w-auto object-contain pointer-events-none select-none"
+              className="h-[46px] md:h-[54px] w-auto object-contain pointer-events-none select-none"
             />
           </div>
 

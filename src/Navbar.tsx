@@ -134,18 +134,18 @@ export default function Navbar({ className = "", activePath }: NavbarProps) {
       >
         {/* Brand Logo - Official GVK Resorts Logo (Non-clickable, no border/line) */}
         <div
-          className="gvk-navbar-logo flex items-center min-w-0 shrink cursor-default select-none pointer-events-none no-underline py-[1px]"
+          className="gvk-navbar-logo flex items-center shrink-0 cursor-default select-none pointer-events-none no-underline py-[1px]"
           aria-label="GVK Resorts Logo"
         >
           <img
             src={useDarkContrast ? "/assets/gvk-resorts-logo-white.png" : "/assets/gvk-resorts-logo-color.png"}
             alt="GVK Resorts"
-            className="h-[28px] sm:h-[32px] md:h-[36px] max-w-[150px] sm:max-w-none w-auto object-contain pointer-events-none select-none transition-opacity duration-200"
+            className="h-[44px] sm:h-[46px] lg:h-[44px] xl:h-[50px] max-w-[215px] sm:max-w-none w-auto object-contain pointer-events-none select-none transition-opacity duration-200"
           />
         </div>
 
         {/* Center Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-[16px] xl:gap-[26px] font-['Lora:Medium'] text-[12px] xl:text-[13.5px] tracking-[0.5px] uppercase">
+        <div className="hidden lg:flex items-center gap-[12px] xl:gap-[26px] font-['Lora:Medium'] text-[11.5px] xl:text-[13.5px] tracking-[0.5px] uppercase">
           {navLinks.map((link) => {
             const active = isCurrent(link.href);
             const linkClass = useDarkContrast
@@ -171,7 +171,7 @@ export default function Navbar({ className = "", activePath }: NavbarProps) {
         <div className="flex items-center gap-[10px] sm:gap-[12px] shrink-0">
           <a
             href="/booking"
-            className={`hidden sm:inline-flex items-center px-[26px] sm:px-[32px] rounded-[4px] gvk-button-52 border border-solid no-underline cursor-pointer shadow-md hover:shadow-lg transition-colors duration-200 group ${
+            className={`hidden sm:inline-flex items-center px-[20px] xl:px-[32px] rounded-[4px] gvk-button-52 border border-solid no-underline cursor-pointer shadow-md hover:shadow-lg transition-colors duration-200 group ${
               useDarkContrast
                 ? "bg-white border-white"
                 : "bg-[#20242b] hover:bg-[#7c510a] border-[#20242b] hover:border-[#7c510a]"

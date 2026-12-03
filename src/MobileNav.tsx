@@ -42,7 +42,7 @@ export default function MobileNav() {
           <img
             src="/assets/gvk-resorts-logo-white.png"
             alt="GVK Resorts"
-            className="h-[32px] w-auto object-contain pointer-events-none select-none"
+            className="h-[44px] w-auto object-contain pointer-events-none select-none"
           />
         </div>
 
@@ -113,7 +113,7 @@ export default function MobileNav() {
               <img
                 src="/assets/gvk-resorts-logo-white.png"
                 alt="GVK Resorts"
-                className="h-[36px] w-auto object-contain mb-[4px]"
+                className="h-[44px] w-auto object-contain mb-[4px]"
               />
               <p className="gvk-drawer-tagline">PRIVATE LUXURY SANCTUARY</p>
             </div>

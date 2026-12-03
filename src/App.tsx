@@ -4,19 +4,20 @@ import Navbar from "./Navbar";
 import { Check, Star, Home, Waves, Users, PartyPopper } from "lucide-react";
 
 const assetPathPrefix = "/assets";
-const imgRectangle23 = `${assetPathPrefix}/3ae7c.jpg`;
+const imgRectangle23 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/3ae7c.jpg?updatedAt=1796280966711";
 const imgRectangle24 = `${assetPathPrefix}/82587.jpg`;
-const imgRectangle25 = `${assetPathPrefix}/f261f.jpg`;
-const imgRectangle26 = `${assetPathPrefix}/8def1.jpg`;
-const imgRectangle27 = `${assetPathPrefix}/7c167.jpg`;
-const imgRectangle28 = `${assetPathPrefix}/e8d6d.jpg`;
-const imgRectangle29 = `${assetPathPrefix}/ff322.jpg`;
-const imgRectangle30 = `${assetPathPrefix}/3cc88.jpg`;
-const imgRectangle31 = `${assetPathPrefix}/19611.jpg`;
-const imgRectangle32 = `${assetPathPrefix}/a2e9e.jpg`;
-const imgRectangle33 = `${assetPathPrefix}/22a1a.jpg`;
-const imgRectangle34 = `${assetPathPrefix}/ee01a.jpg`;
-const imgRectangle35 = `${assetPathPrefix}/71c3e.jpg`;
+const imgExpDayOuting = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-pool-loungers.jpg?updatedAt=1796280973668";
+const imgRectangle25 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/f261f.jpg?updatedAt=1796280972651";
+const imgRectangle26 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-hero-bg.jpg?updatedAt=1796280973817";
+const imgRectangle27 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/7c167.jpg?updatedAt=1796280966639";
+const imgRectangle28 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/e8d6d.jpg?updatedAt=1796280972077";
+const imgRectangle29 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/ff322.jpg?updatedAt=1796280973480";
+const imgRectangle30 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/3cc88.jpg?updatedAt=1796280966425";
+const imgRectangle31 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-water-slide.jpg?updatedAt=1796280973510";
+const imgRectangle32 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/a2e9e.jpg?updatedAt=1796280967223";
+const imgRectangle33 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-indoor-games.jpg?updatedAt=1796280973318";
+const imgRectangle34 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/ee01a.jpg?updatedAt=1796280971980";
+const imgRectangle35 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/71c3e.jpg?updatedAt=1796280967062";
 const imgRectangle36 = `${assetPathPrefix}/a74da.jpg`;
 const imgRectangle37 = `${assetPathPrefix}/c88e0.jpg`;
 const imgRectangle38 = `${assetPathPrefix}/6d775.jpg`;
@@ -87,7 +88,7 @@ const experiences = [
   {
     cardId: "538:278",
     imgId: "538:279",
-    img: imgRectangle24,
+    img: imgExpDayOuting,
     imgPos: "object-cover",
     title: "01. DAY OUTING",
     desc: "Make the most of your time together with a relaxed day at the resort, with spaces for swimming, recreation, dining, and quality family time.",

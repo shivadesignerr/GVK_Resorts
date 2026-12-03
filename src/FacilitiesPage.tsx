@@ -3,17 +3,16 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import { Waves, Sparkles, BedDouble, Gamepad2, Music } from "lucide-react";
 
-const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/3ae7c.jpg`;
-const imgRectangle40 = `${assetPathPrefix}/facility-swimming-pool.jpg`;
-const imgRectangle41 = `${assetPathPrefix}/facility-water-slide.jpg`;
-const imgRectangle42 = `${assetPathPrefix}/facility-guest-rooms.jpg`;
-const imgRectangle43 = `${assetPathPrefix}/facility-indoor-games.jpg`;
-const imgRectangle44 = `${assetPathPrefix}/facility-kids-recreation.jpg`;
-const imgRectangle45 = `${assetPathPrefix}/facility-event-lawn.jpg`;
-const imgRectangle46 = `${assetPathPrefix}/facility-bbq-kitchen.jpg`;
-const imgRectangle47 = `${assetPathPrefix}/facility-music-setup.jpg`;
-const imgFrame125 = `${assetPathPrefix}/3cc88.jpg`;
+const imgFrame10 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-day-outing.jpg?updatedAt=1796280972142";
+const imgRectangle40 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-swimming-pool.jpg?updatedAt=1796280973407";
+const imgRectangle41 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-water-slide.jpg?updatedAt=1796280973510";
+const imgRectangle42 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-guest-rooms.jpg?updatedAt=1796280973146";
+const imgRectangle43 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-indoor-games.jpg?updatedAt=1796280973318";
+const imgRectangle44 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-kids-recreation.jpg?updatedAt=1796280973451";
+const imgRectangle45 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-event-lawn.jpg?updatedAt=1796280973257";
+const imgRectangle46 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-bbq-kitchen.jpg?updatedAt=1796280973128";
+const imgRectangle47 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-music-setup.jpg?updatedAt=1796280973429";
+const imgFrame125 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/6d775.jpg?updatedAt=1796280967388";
 
 interface FacilityItem {
   nodeId: string;

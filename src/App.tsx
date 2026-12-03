@@ -341,12 +341,12 @@ const guestReviews = [
 export default function HomePage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isMobileHero, setIsMobileHero] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false,
+    typeof window !== "undefined" ? window.matchMedia("(orientation: portrait)").matches : false,
   );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const mql = window.matchMedia("(max-width: 767px)");
+    const mql = window.matchMedia("(orientation: portrait)");
     const handleChange = (event: MediaQueryListEvent) => setIsMobileHero(event.matches);
     setIsMobileHero(mql.matches);
     mql.addEventListener("change", handleChange);
@@ -374,7 +374,7 @@ export default function HomePage() {
 
       {/* HERO SECTION */}
       <header
-        className="relative isolate w-full min-h-[560px] sm:min-h-[640px] lg:min-h-[820px] flex flex-col items-center justify-center overflow-hidden bg-black pt-[84px] sm:pt-[110px] lg:pt-[96px] pb-[52px] sm:pb-[48px] px-[var(--container-px)]"
+        className="relative isolate w-full min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-black pt-[88px] pb-[48px] sm:pt-[104px] sm:pb-[56px] px-[var(--container-px)]"
         data-node-id="538:676"
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate z-0">
@@ -386,7 +386,7 @@ export default function HomePage() {
               fetchPriority="high"
               loading="eager"
               decoding="sync"
-              className="absolute inset-0 z-0 w-full h-full object-cover lg:object-fill object-center"
+              className="absolute inset-0 z-0 w-full h-full object-cover object-center"
               style={{
                 filter: "brightness(0.55) contrast(1.04)",
                 transform: "translateZ(0)",
@@ -395,7 +395,7 @@ export default function HomePage() {
             <video
               key={isMobileHero ? "mobile-hero-video" : "desktop-hero-video"}
               ref={videoRef}
-              className="absolute inset-0 z-[1] w-full h-full object-cover lg:object-fill object-center"
+              className="absolute inset-0 z-[1] w-full h-full object-cover object-center"
               style={{
                 filter: "brightness(0.55) contrast(1.04)",
                 transform: "translateZ(0)",

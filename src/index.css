@@ -60,11 +60,11 @@
   --cream-bg: #f7f5ef;
 
   /* Desktop Type Scale & Responsive Typography Tokens (Playfair Display & Lora) */
-  --text-hero: clamp(2.25rem, 1.55rem + 2.1vw, 4rem);          /* Display/XL: 36px -> 64px */
-  --text-h1: clamp(2rem, 1.45rem + 1.65vw, 3.25rem);             /* H1: 32px -> 52px */
-  --text-h2: clamp(1.625rem, 1.25rem + 1.25vw, 2.75rem);         /* H2: 26px -> 44px */
-  --text-h3: clamp(1.375rem, 1.15rem + 0.7vw, 2rem);             /* H3: 22px -> 32px */
-  --text-h4: clamp(1.1875rem, 1.08rem + 0.35vw, 1.5rem);         /* H4: 19px -> 24px */
+  --text-hero: clamp(2.625rem, 1.95rem + 2.2vw, 4rem);         /* Display/XL: 42px mobile -> 64px desktop */
+  --text-h1: clamp(2.375rem, 1.75rem + 1.8vw, 3.25rem);          /* H1: 38px mobile -> 52px desktop */
+  --text-h2: clamp(2rem, 1.5rem + 1.45vw, 2.75rem);              /* H2: 32px mobile -> 44px desktop */
+  --text-h3: clamp(1.625rem, 1.35rem + 0.8vw, 2rem);             /* H3: 26px mobile -> 32px desktop */
+  --text-h4: clamp(1.375rem, 1.25rem + 0.35vw, 1.5rem);          /* H4: 22px mobile -> 24px desktop */
   --text-h5: clamp(1.0625rem, 1.02rem + 0.15vw, 1.125rem);       /* 17px -> 18px */
   --text-body-lg: clamp(1rem, 0.94rem + 0.18vw, 1.125rem);       /* Body/Large: 16px -> 18px */
   --text-body: clamp(0.9375rem, 0.91rem + 0.09vw, 1rem);         /* Body/Regular: 15px -> 16px */

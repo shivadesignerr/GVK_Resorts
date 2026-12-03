@@ -59,28 +59,24 @@ function BackgroundBorder({ className = "" }: { className?: string }) {
 const highlights = [
   {
     nodeId: "538:247",
-    num: "01",
     title: "PRIVATE RESORT",
     desc: "Enjoy the entire property with your family, friends, or group.",
     icon: <Home className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
   {
     nodeId: "538:251",
-    num: "02",
     title: "PRIVATE POOL",
     desc: "Relax, swim, and enjoy private pool time during your stay.",
     icon: <Waves className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
   {
     nodeId: "538:255",
-    num: "03",
     title: "MADE FOR GROUPS",
     desc: "Bring your people together for memorable days, celebrations.",
     icon: <Users className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
   {
     nodeId: "538:259",
-    num: "04",
     title: "STAY & CELEBRATE",
     desc: "Stay overnight, relax together, and enjoy your private getaway.",
     icon: <PartyPopper className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
@@ -508,14 +504,9 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex flex-1 min-w-0 flex-col gap-[4px] sm:gap-[12px] items-start sm:items-center">
-                  <div className="flex items-center gap-[8px] sm:flex-col sm:gap-[10px]">
-                    <span className="font-['Lora:SemiBold'] font-semibold text-[#7c510a] text-[13px] sm:text-[14px] m-0">
-                      {item.num}
-                    </span>
-                    <p className="font-['Lora:Medium'] font-medium leading-[1.3] sm:leading-[25px] text-[#20242b] text-[15.5px] sm:text-[18px] m-0">
-                      {item.title}
-                    </p>
-                  </div>
+                  <p className="font-['Lora:Medium'] font-medium leading-[1.3] sm:leading-[25px] text-[#20242b] text-[15.5px] sm:text-[18px] m-0">
+                    {item.title}
+                  </p>
                   <p className="font-['Lora:Regular'] font-normal leading-[1.45] sm:leading-[22px] text-[#4f5661] text-[13.5px] sm:text-[14px] m-0">
                     {item.desc}
                   </p>

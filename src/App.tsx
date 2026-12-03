@@ -23,6 +23,8 @@ const imgRectangle38 = `${assetPathPrefix}/6d775.jpg`;
 const imgRectangle39 = `${assetPathPrefix}/82cb6.jpg`;
 const heroVideoSrc = `${assetPathPrefix}/home-hero-video.mp4`;
 const heroMobileVideoSrc = `${assetPathPrefix}/home-hero-video-mobile.mp4`;
+const heroVideoPosterSrc = `${assetPathPrefix}/home-hero-poster-desktop.jpg`;
+const heroMobilePosterSrc = `${assetPathPrefix}/home-hero-poster-mobile.jpg`;
 
 function BackgroundBorder({ className = "" }: { className?: string }) {
   const items = [
@@ -377,15 +379,29 @@ export default function HomePage() {
       >
         <div aria-hidden className="absolute inset-0 pointer-events-none isolate z-0">
           <div className="absolute inset-0 z-0 overflow-hidden bg-black">
+            <img
+              aria-hidden="true"
+              alt=""
+              src={isMobileHero ? heroMobilePosterSrc : heroVideoPosterSrc}
+              fetchPriority="high"
+              loading="eager"
+              decoding="sync"
+              className="absolute inset-0 z-0 w-full h-full object-cover lg:object-fill object-center"
+              style={{
+                filter: "brightness(0.55) contrast(1.04)",
+                transform: "translateZ(0)",
+              }}
+            />
             <video
               key={isMobileHero ? "mobile-hero-video" : "desktop-hero-video"}
               ref={videoRef}
-              className="absolute inset-0 w-full h-full object-cover lg:object-fill object-center"
+              className="absolute inset-0 z-[1] w-full h-full object-cover lg:object-fill object-center"
               style={{
                 filter: "brightness(0.55) contrast(1.04)",
                 transform: "translateZ(0)",
               }}
               src={isMobileHero ? heroMobileVideoSrc : heroVideoSrc}
+              poster={isMobileHero ? heroMobilePosterSrc : heroVideoPosterSrc}
               preload="auto"
               autoPlay
               loop

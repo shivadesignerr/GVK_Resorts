@@ -40,7 +40,7 @@ export default function MobileNav() {
       <header className="gvk-mobile-header">
         <div className="gvk-mobile-brand select-none pointer-events-none cursor-default" aria-label="GVK Resorts">
           <img
-            src="/assets/gvk-resorts-logo-white.png"
+            src="https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-white.png?updatedAt=1796280973635"
             alt="GVK Resorts"
             className="h-[44px] w-auto object-contain pointer-events-none select-none"
           />
@@ -111,7 +111,7 @@ export default function MobileNav() {
           <div className="gvk-mobile-drawer-header">
             <div>
               <img
-                src="/assets/gvk-resorts-logo-white.png"
+                src="https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-white.png?updatedAt=1796280973635"
                 alt="GVK Resorts"
                 className="h-[44px] w-auto object-contain mb-[4px]"
               />

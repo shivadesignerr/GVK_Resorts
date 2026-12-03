@@ -138,7 +138,11 @@ export default function Navbar({ className = "", activePath }: NavbarProps) {
           aria-label="GVK Resorts Logo"
         >
           <img
-            src={useDarkContrast ? "/assets/gvk-resorts-logo-white.png" : "/assets/gvk-resorts-logo-color.png"}
+            src={
+              useDarkContrast
+                ? "https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-white.png?updatedAt=1796280973635"
+                : "https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-color.png?updatedAt=1796280973663"
+            }
             alt="GVK Resorts"
             className="h-[44px] sm:h-[46px] lg:h-[44px] xl:h-[50px] max-w-[215px] sm:max-w-none w-auto object-contain pointer-events-none select-none transition-opacity duration-200"
           />

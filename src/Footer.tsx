@@ -76,7 +76,7 @@ export default function Footer({ className = "", dataNodeId, id }: FooterProps) 
             aria-label="GVK Resorts Logo"
           >
             <img
-              src="/assets/gvk-resorts-logo-white.png"
+              src="https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-white.png?updatedAt=1796280973635"
               alt="GVK Resorts"
               className="h-[46px] md:h-[54px] w-auto object-contain pointer-events-none select-none"
             />

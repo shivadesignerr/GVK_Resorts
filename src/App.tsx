@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
-import { Check, Star } from "lucide-react";
+import { Check, Star, Home, Waves, Users, PartyPopper } from "lucide-react";
 
 const assetPathPrefix = "/assets";
 const imgRectangle23 = `${assetPathPrefix}/3ae7c.jpg`;
@@ -62,24 +62,28 @@ const highlights = [
     num: "01",
     title: "PRIVATE RESORT",
     desc: "Enjoy the entire property with your family, friends, or group.",
+    icon: <Home className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
   {
     nodeId: "538:251",
     num: "02",
     title: "PRIVATE POOL",
     desc: "Relax, swim, and enjoy private pool time during your stay.",
+    icon: <Waves className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
   {
     nodeId: "538:255",
     num: "03",
     title: "MADE FOR GROUPS",
     desc: "Bring your people together for memorable days, celebrations.",
+    icon: <Users className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
   {
     nodeId: "538:259",
     num: "04",
     title: "STAY & CELEBRATE",
     desc: "Stay overnight, relax together, and enjoy your private getaway.",
+    icon: <PartyPopper className="size-[20px] sm:size-[22px]" strokeWidth={1.85} />,
   },
 ];
 
@@ -489,22 +493,33 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[20px] xl:gap-[28px] w-full text-center" data-node-id="538:246">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[12px] sm:gap-[20px] xl:gap-[28px] w-full" data-node-id="538:246">
             {highlights.map((item) => (
               <div
                 key={item.nodeId}
-                className="gvk-hover-lift bg-white border border-[#d9dde3] border-solid flex flex-col gap-[22px] lg:gap-[26px] items-center px-[24px] py-[32px] rounded-[4px]"
+                className="gvk-hover-lift bg-white border border-[#e3dcd0] sm:border-[#d9dde3] border-solid flex flex-row sm:flex-col items-start sm:items-center gap-[14px] sm:gap-[16px] lg:gap-[18px] p-[16px] sm:px-[24px] sm:py-[28px] rounded-[8px] sm:rounded-[4px] shadow-[0_2px_8px_rgba(32,36,43,0.03)] sm:shadow-none text-left sm:text-center"
                 data-node-id={item.nodeId}
               >
-                <p className="font-['Lora:SemiBold'] font-semibold text-[#7c510a] text-[14px] m-0">
-                  {item.num}
-                </p>
-                <p className="font-['Lora:Medium'] font-medium leading-[25px] text-[#20242b] text-[17px] sm:text-[18px] m-0">
-                  {item.title}
-                </p>
-                <p className="font-['Lora:Regular'] font-normal leading-[22px] text-[#4f5661] text-[14px] m-0">
-                  {item.desc}
-                </p>
+                <div
+                  aria-hidden="true"
+                  className="w-[42px] h-[42px] sm:w-[46px] sm:h-[46px] rounded-full bg-[#faf5eb] border border-[#7c510a]/25 flex items-center justify-center text-[#7c510a] shrink-0 mt-[2px] sm:mt-0"
+                >
+                  {item.icon}
+                </div>
+
+                <div className="flex flex-1 min-w-0 flex-col gap-[4px] sm:gap-[12px] items-start sm:items-center">
+                  <div className="flex items-center gap-[8px] sm:flex-col sm:gap-[10px]">
+                    <span className="font-['Lora:SemiBold'] font-semibold text-[#7c510a] text-[13px] sm:text-[14px] m-0">
+                      {item.num}
+                    </span>
+                    <p className="font-['Lora:Medium'] font-medium leading-[1.3] sm:leading-[25px] text-[#20242b] text-[15.5px] sm:text-[18px] m-0">
+                      {item.title}
+                    </p>
+                  </div>
+                  <p className="font-['Lora:Regular'] font-normal leading-[1.45] sm:leading-[22px] text-[#4f5661] text-[13.5px] sm:text-[14px] m-0">
+                    {item.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>

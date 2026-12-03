@@ -2,9 +2,8 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import { CheckCircle2, Tag, Clock, Users, CalendarCheck, Key, CreditCard } from "lucide-react";
 
-const assetPathPrefix = "/assets";
-const imgFrame10 = `${assetPathPrefix}/f261f.jpg`;
-const imgFrame125 = `${assetPathPrefix}/3ae7c.jpg`;
+const imgFrame10 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/6d775.jpg?updatedAt=1796280967388";
+const imgFrame125 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/71c3e.jpg?updatedAt=1796280967062";
 
 const beforeYouBookItems = [
   {

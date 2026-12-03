@@ -4,8 +4,8 @@ import Footer from "./Footer";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
 import { MapPin, Compass, User, Phone, Mail, MessageSquare, MessageCircle, Send } from "lucide-react";
 
-const imgFrame254 = "/assets/3ae7c.jpg";
-const imgFrame223 = "/assets/ff322.jpg";
+const imgFrame254 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-sunny-lawn.jpg?updatedAt=1796280973734";
+const imgFrame223 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-bbq-kitchen.jpg?updatedAt=1796280973128";
 
 export default function ContactPage() {
   const [formStatus, setFormStatus] = useState("");

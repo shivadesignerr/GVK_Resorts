@@ -6,18 +6,18 @@ import { createPortal } from 'react-dom';
 const assetPathPrefix = "/assets";
 
 // High-Resolution Images matching Figma Gallery design (node 538:2171) & user specifications
-const imgHeroBg = `${assetPathPrefix}/gallery-hero-bg.jpg`; // High-res 1447x1087 sunset poolside view
-const imgOutside1 = `${assetPathPrefix}/c88e0.jpg`; // Row 1 Left: High-res 1568x1003 Cottage gravel pathway
-const imgOutside2 = `${assetPathPrefix}/gallery-dusk-villa.jpg`; // Row 1 Right: High-res 2059x764 Illuminated dusk villas & pool
-const imgPool1 = `${assetPathPrefix}/gallery-pool-loungers.jpg`; // Row 2 Left: High-res 1536x1024 Poolside with sun lounger beds
-const imgOutside3 = `${assetPathPrefix}/gallery-aframe-villa.jpg`; // Row 2 Right: High-res 1122x1402 Architectural triangular A-frame villa
-const imgCelebration1 = `${assetPathPrefix}/gallery-presentation-lawn.jpg`; // Row 3 Panorama: High-res 1920x1013 Evening lawn celebration with stage, presentation screen & guests
-const imgCelebration2 = `${assetPathPrefix}/82cb6.jpg`; // Row 4 Col 1: High-res 1983x793 Grand wedding celebration mandap setup on lawn with warm lighting
-const imgKids1 = `${assetPathPrefix}/facility-kids-recreation.jpg`; // Row 4 Col 2: High-res 1536x1024 Kids playground with yellow slide & rocking horse
-const imgPool2 = `${assetPathPrefix}/facility-water-slide.jpg`; // Row 4 Col 3: High-res 1572x1001 Pool & water slide recreation
-const imgStay1 = `${assetPathPrefix}/facility-guest-rooms.jpg`; // Row 5 Left: High-res 1536x1024 Luxury bedroom suite with garden view
-const imgOutside4 = `${assetPathPrefix}/gallery-sunny-lawn.jpg`; // Row 5 Right: High-res 1536x1024 Sunny garden lawn with outdoor seating & palm trees
-const imgCtaBg = `${assetPathPrefix}/gallery-dusk-villa.jpg`; // Pre-footer CTA: High-res 2059x764 luxury evening panorama
+const imgHeroBg = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-couples.jpg?updatedAt=1796280972012"; // High-res sunset poolside view
+const imgOutside1 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/c88e0.jpg?updatedAt=1796280968749"; // Row 1 Left: Cottage gravel pathway
+const imgOutside2 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/540bb.jpg?updatedAt=1796280967449"; // Row 1 Right: Illuminated dusk villas & pool
+const imgPool1 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/82587.jpg?updatedAt=1796280967011"; // Row 2 Left: Poolside with sun lounger beds
+const imgOutside3 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/0f837.jpg?updatedAt=1796280966203"; // Row 2 Right: Architectural triangular A-frame villa
+const imgCelebration1 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/experience-team-outing.jpg?updatedAt=1796280972675"; // Row 3 Panorama: Evening lawn celebration with stage, presentation screen & guests
+const imgCelebration2 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/ee01a.jpg?updatedAt=1796280971980"; // Row 4 Col 1: Grand wedding celebration mandap setup on lawn with warm lighting
+const imgKids1 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-kids-recreation.jpg?updatedAt=1796280973451"; // Row 4 Col 2: Kids playground with yellow slide & rocking horse
+const imgPool2 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-water-slide.jpg?updatedAt=1796280973510"; // Row 4 Col 3: Pool & water slide recreation
+const imgStay1 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/facility-guest-rooms.jpg?updatedAt=1796280973146"; // Row 5 Left: Luxury bedroom suite with garden view
+const imgOutside4 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-sunny-lawn.jpg?updatedAt=1796280973734"; // Row 5 Right: Sunny garden lawn with outdoor seating & palm trees
+const imgCtaBg = "https://ik.imagekit.io/shiva789/Resorts_website/assets/c88e0.jpg?updatedAt=1796280968749"; // Pre-footer CTA: Outdoor cottage & garden pathway view
 
 // Shared SVG Vector Assets from project
 const imgGroup25 = `${assetPathPrefix}/ae5bc.svg`;

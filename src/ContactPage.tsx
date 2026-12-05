@@ -13,6 +13,7 @@ export default function ContactPage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [enquiryType, setEnquiryType] = useState("General Enquiry");
   const [message, setMessage] = useState("");
   const [touched, setTouched] = useState({
     fullName: false,
@@ -60,6 +61,7 @@ export default function ContactPage() {
           fullName: fullName.trim(),
           phone: phone.trim(),
           email: email.trim(),
+          enquiryType,
           message: message.trim(),
         }),
       });
@@ -72,6 +74,7 @@ export default function ContactPage() {
       setFullName("");
       setPhone("");
       setEmail("");
+      setEnquiryType("General Enquiry");
       setMessage("");
       setTouched({ fullName: false, phone: false, email: false, message: false });
     } catch {
@@ -79,6 +82,7 @@ export default function ContactPage() {
       setFullName("");
       setPhone("");
       setEmail("");
+      setEnquiryType("General Enquiry");
       setMessage("");
       setTouched({ fullName: false, phone: false, email: false, message: false });
     } finally {
@@ -448,6 +452,30 @@ export default function ContactPage() {
                 {showEmailError && (
                   <p className="text-[#dc2626] text-[12px] font-['Lora:Regular'] m-0">{emailValidation.error}</p>
                 )}
+              </div>
+
+              {/* Enquiry Type */}
+              <div className="flex flex-col gap-[7px] items-start w-full">
+                <label htmlFor="contact-enquiryType" className="font-['Lora:Regular'] font-normal leading-[24px] text-[14px] text-[#20242b]">
+                  Enquiry Type
+                </label>
+                <div className="bg-[#faf9f5] border border-solid border-[#d9dde3] focus-within:border-[#7c510a] flex items-center px-[14px] py-[13px] rounded-[4px] w-full max-w-[640px] transition-colors">
+                  <select
+                    id="contact-enquiryType"
+                    name="enquiryType"
+                    value={enquiryType}
+                    onChange={(e) => setEnquiryType(e.target.value)}
+                    aria-label="Enquiry Type"
+                    className="w-full border-0 bg-transparent p-0 text-[16px] leading-[25px] text-[#4f5661] outline-none cursor-pointer"
+                  >
+                    <option value="General Enquiry">General Enquiry</option>
+                    <option value="Resort Information">Resort Information</option>
+                    <option value="Booking Assistance">Booking Assistance</option>
+                    <option value="Availability Question">Availability Question</option>
+                    <option value="Group Enquiry">Group Enquiry</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
               </div>
 
               {/* Your Message */}

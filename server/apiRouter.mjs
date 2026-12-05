@@ -1,13 +1,29 @@
 import url from 'url';
+import crypto from 'crypto';
 import {
   connectDB,
   getBookingsCollection,
   getEnquiriesCollection,
   getOrdersCollection,
   getPackagesCollection,
+  getPaymentsCollection,
 } from './db.mjs';
-import { sendEnquiryEmailAlert, sendBookingEmailAlert, getAdminEmail } from './emailService.mjs';
+import { sendEnquiryEmailAlert, sendBookingEmailAlert } from './emailService.mjs';
 import { validatePhoneNumber, validateEmail } from './validation.mjs';
+import { handleAdminApi } from './adminRouter.mjs';
+import { authenticateAdminRequest } from './adminAuth.mjs';
+import { expandDateRange, formatDateKeyReadable, isValidDateKey } from './dateUtils.mjs';
+import {
+  ENQUIRY_TYPES,
+  acquireAtomicDateLocks,
+  checkDateRangeAvailability,
+  getClientIp,
+  getMonthCalendarData,
+  releaseAtomicDateLocks,
+  sanitizeText,
+  upsertCustomer,
+  writeActivityLog,
+} from './domainService.mjs';
 
 // Helper to parse JSON body from incoming HTTP request
 function parseBody(req) {
@@ -38,9 +54,6 @@ function parseBody(req) {
 function sendJson(res, statusCode, data) {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.end(JSON.stringify(data));
 }
 
@@ -94,12 +107,11 @@ export async function handleApiRequest(req, res, next) {
     return;
   }
 
-  // Handle CORS preflight
+  // Handle CORS preflight cleanly for same-origin requests
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
     res.end();
     return;
   }
@@ -108,13 +120,42 @@ export async function handleApiRequest(req, res, next) {
     // Ensure MongoDB connection is initialized
     await connectDB();
 
+    // Admin API routes (cookie-auth + CSRF + rate limit protected)
+    if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) {
+      return await handleAdminApi(req, res, pathname, parsedUrl, parseBody);
+    }
+
     // 1. Health check: GET /api/health
     if (pathname === '/api/health' && req.method === 'GET') {
       return sendJson(res, 200, {
         ok: true,
         status: 'healthy',
         database: 'GVKResorts',
+        timezone: 'Asia/Kolkata',
         timestamp: new Date().toISOString(),
+      });
+    }
+
+    // 1b. Live Resort Availability Check: GET /api/availability
+    if (pathname === '/api/availability' && req.method === 'GET') {
+      const { date, daysCount, month } = parsedUrl.query || {};
+      if (month && /^\d{4}-\d{2}$/.test(String(month))) {
+        const calendar = await getMonthCalendarData(String(month), { includeDetails: false });
+        return sendJson(res, 200, {
+          ok: true,
+          ...calendar,
+        });
+      }
+      if (date) {
+        const result = await checkDateRangeAvailability(String(date), Number(daysCount) || 1);
+        return sendJson(res, 200, {
+          ok: true,
+          ...result,
+        });
+      }
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Provide either ?date=YYYY-MM-DD&daysCount=1 or ?month=YYYY-MM',
       });
     }
 
@@ -137,6 +178,21 @@ export async function handleApiRequest(req, res, next) {
       const currency = body.currency || 'INR';
       const paymentOption = body.paymentOption || 'full';
       const bookingDetails = body.bookingDetails || {};
+
+      if (bookingDetails.date) {
+        const availCheck = await checkDateRangeAvailability(
+          String(bookingDetails.date),
+          Number(bookingDetails.daysCount) || 1
+        );
+        if (!availCheck.available) {
+          return sendJson(res, 409, {
+            ok: false,
+            code: 'DATE_UNAVAILABLE',
+            error: 'The resort is not available on your selected date. Please choose another date.',
+            unavailableDates: availCheck.unavailableDates,
+          });
+        }
+      }
 
       const orderId = `order_gvk_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
       const orderDoc = {
@@ -161,74 +217,178 @@ export async function handleApiRequest(req, res, next) {
       });
     }
 
-    // 4. Verify Payment & Confirm Booking: POST /api/payment/verify
+    // 4. Verify Payment & Confirm Booking (Atomic Double-Booking Safe): POST /api/payment/verify
     if (pathname === '/api/payment/verify' && req.method === 'POST') {
       const body = await parseBody(req);
-      const orderId = body.orderId || '';
-      const paymentId = body.paymentId || `TXN-${Date.now()}`;
-      const signature = body.signature || '';
-      const paymentMethod = body.paymentMethod || 'standard';
-      const paymentOption = body.paymentOption || 'full';
+      const orderId = sanitizeText(body.orderId || '', 120);
+      const paymentId = sanitizeText(body.paymentId || `TXN-${Date.now()}`, 120);
+      const signature = sanitizeText(body.signature || '', 240);
+      const paymentMethod = sanitizeText(body.paymentMethod || 'standard', 40);
+      const paymentOption = body.paymentOption === 'advance' ? 'advance' : 'full';
       const bookingDetails = body.bookingDetails || {};
+
+      const selectedDate = sanitizeText(bookingDetails.date || '', 16);
+      const daysCount = Math.max(1, Math.min(30, Number(bookingDetails.daysCount) || 1));
+
+      if (!isValidDateKey(selectedDate)) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Valid booking date (YYYY-MM-DD) is required.',
+        });
+      }
 
       // Distinctive booking reference GVK-YYYY-XXXXX
       const bookingRef = `GVK-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+      const dateKeys = expandDateRange(selectedDate, daysCount);
+      const endDate = dateKeys[dateKeys.length - 1];
 
-      const bookingDoc = {
+      // Concurrency-safe atomic date lock via unique date index
+      const lock = await acquireAtomicDateLocks({
+        dateKeys,
+        status: 'booked',
+        reason: 'Already Booked',
+        note: `Website booking ${bookingRef}`,
         bookingRef,
-        orderId,
-        transactionId: paymentId,
-        signature,
-        paymentMethod,
-        paymentOption,
-        status: 'Confirmed',
-        amountPaid: bookingDetails.payableAmount || bookingDetails.totalAmount || 0,
-        totalAmount: bookingDetails.totalAmount || 0,
-        remainingAmount: bookingDetails.remainingAmount || 0,
-        guestName: bookingDetails.guestName || 'Guest',
-        email: bookingDetails.email || '',
-        phone: bookingDetails.phone || '',
-        experienceId: bookingDetails.experienceId || '',
-        experienceTitle: bookingDetails.experienceTitle || '',
-        guestCount: bookingDetails.guestCount || 1,
-        date: bookingDetails.date || '',
-        formattedDate: bookingDetails.formattedDate || '',
-        daysCount: bookingDetails.daysCount || 1,
-        duration: bookingDetails.duration || '',
-        bookingDetails,
-        createdAt: new Date().toISOString(),
-      };
+        updatedBy: 'website',
+      });
 
-      const bookingsCol = getBookingsCollection();
-      await bookingsCol.insertOne(bookingDoc);
-
-      // Send automated WhatsApp alert from backend to resort phone (+91 6302848001)
-      const bookingAlertMsg = `*🌴 GVK RESORTS - NEW CONFIRMED BOOKING 🌴*\n━━━━━━━━━━━━━━━━━━━━━━\n📋 *Reference:* ${bookingRef}\n🔢 *Txn ID:* ${paymentId}\n👤 *Guest:* ${bookingDoc.guestName} (${bookingDoc.phone})\n✉️ *Email:* ${bookingDoc.email || 'N/A'}\n🏡 *Experience:* ${bookingDoc.experienceTitle}\n📅 *Dates:* ${bookingDoc.formattedDate}\n👥 *Guests:* ${bookingDetails.guestCount || 1}\n💰 *Amount Paid:* ₹${Number(bookingDoc.amountPaid).toLocaleString('en-IN')} (${bookingDoc.paymentOption})\n━━━━━━━━━━━━━━━━━━━━━━`;
-      sendWhatsAppAlert(bookingAlertMsg).catch(() => {});
-
-      // Send automated email alert to resort admin
-      sendBookingEmailAlert(bookingDoc).catch(e => console.error('[Email Error]', e));
-
-      if (orderId) {
-        const ordersCol = getOrdersCollection();
-        await ordersCol.updateOne(
-          { orderId },
-          { $set: { status: 'paid', bookingRef, paymentId, updatedAt: new Date().toISOString() } }
-        ).catch(() => {});
+      if (!lock.ok) {
+        return sendJson(res, 409, {
+          ok: false,
+          code: 'DATE_UNAVAILABLE',
+          error: 'The resort is not available on your selected date. Please choose another date.',
+          conflictDate: lock.conflictDate || selectedDate,
+        });
       }
 
-      console.log(`[MongoDB] Booking confirmed & saved: ${bookingRef} - ${bookingDoc.guestName} (${bookingDoc.experienceTitle})`);
+      const nowIso = new Date().toISOString();
+      const guestName = sanitizeText(bookingDetails.guestName || 'Guest', 120);
+      const email = sanitizeText(bookingDetails.email || '', 120).toLowerCase();
+      const phone = sanitizeText(bookingDetails.phone || '', 30);
+      const totalAmount = Number(bookingDetails.totalAmount) || 0;
+      const amountPaid = Number(bookingDetails.payableAmount ?? bookingDetails.totalAmount) || 0;
+      const remainingAmount =
+        bookingDetails.remainingAmount !== undefined
+          ? Number(bookingDetails.remainingAmount)
+          : Math.max(0, totalAmount - amountPaid);
+      const paymentStatus =
+        amountPaid <= 0
+          ? 'Unpaid'
+          : totalAmount > 0 && amountPaid >= totalAmount
+          ? 'Fully Paid'
+          : 'Advance Paid';
 
-      return sendJson(res, 200, {
-        ok: true,
-        bookingRef,
-        transactionId: paymentId,
-        booking: bookingDoc,
-      });
+      let customerId = '';
+      try {
+        const customer = await upsertCustomer({ fullName: guestName, phone, email });
+        customerId = customer?.customerId || '';
+
+        const bookingDoc = {
+          bookingRef,
+          orderId,
+          transactionId: paymentId,
+          signature,
+          paymentMethod,
+          paymentOption,
+          status: 'Confirmed',
+          bookingStatus: 'Confirmed',
+          paymentStatus,
+          amountPaid,
+          totalAmount,
+          remainingAmount,
+          guestName,
+          email,
+          phone,
+          customerId,
+          experienceId: sanitizeText(bookingDetails.experienceId || '', 60),
+          experienceTitle: sanitizeText(bookingDetails.experienceTitle || '', 120),
+          guestCount: Math.max(1, Number(bookingDetails.guestCount) || 1),
+          date: selectedDate,
+          endDate,
+          formattedDate:
+            sanitizeText(bookingDetails.formattedDate || '', 120) ||
+            (daysCount > 1
+              ? `${formatDateKeyReadable(selectedDate)} – ${formatDateKeyReadable(endDate)}`
+              : formatDateKeyReadable(selectedDate)),
+          daysCount,
+          duration: sanitizeText(bookingDetails.duration || '', 80),
+          source: 'website',
+          bookingDetails,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+
+        const bookingsCol = getBookingsCollection();
+        await bookingsCol.insertOne(bookingDoc);
+
+        if (amountPaid > 0) {
+          const paymentsCol = getPaymentsCollection();
+          await paymentsCol.insertOne({
+            paymentId: `PAY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
+            transactionId: paymentId,
+            orderId,
+            bookingRef,
+            customerId,
+            amount: amountPaid,
+            type: 'payment',
+            method: paymentMethod,
+            paymentOption,
+            status: 'Completed',
+            note: 'Online booking payment',
+            recordedBy: 'website',
+            createdAt: nowIso,
+          });
+        }
+
+        await writeActivityLog({
+          action: 'Website Booking Confirmed',
+          category: 'booking',
+          affectedRecord: `${bookingRef} (${guestName} • ${selectedDate})`,
+          affectedId: bookingRef,
+          newValue: { date: selectedDate, daysCount, amountPaid, paymentStatus },
+          adminUsername: 'website',
+          ip: getClientIp(req),
+        });
+
+        // Send automated WhatsApp alert from backend to resort phone (+91 6302848001)
+        const bookingAlertMsg = `*🌴 GVK RESORTS - NEW CONFIRMED BOOKING 🌴*\n━━━━━━━━━━━━━━━━━━━━━━\n📋 *Reference:* ${bookingRef}\n🔢 *Txn ID:* ${paymentId}\n👤 *Guest:* ${bookingDoc.guestName} (${bookingDoc.phone})\n✉️ *Email:* ${bookingDoc.email || 'N/A'}\n🏡 *Experience:* ${bookingDoc.experienceTitle}\n📅 *Dates:* ${bookingDoc.formattedDate}\n👥 *Guests:* ${bookingDetails.guestCount || 1}\n💰 *Amount Paid:* ₹${Number(bookingDoc.amountPaid).toLocaleString('en-IN')} (${bookingDoc.paymentOption})\n━━━━━━━━━━━━━━━━━━━━━━`;
+        sendWhatsAppAlert(bookingAlertMsg).catch(() => {});
+
+        // Send automated email alert to resort admin
+        sendBookingEmailAlert(bookingDoc).catch((e) => console.error('[Email Error]', e));
+
+        if (orderId) {
+          const ordersCol = getOrdersCollection();
+          await ordersCol
+            .updateOne(
+              { orderId },
+              { $set: { status: 'paid', bookingRef, paymentId, updatedAt: nowIso } }
+            )
+            .catch(() => {});
+        }
+
+        console.log(
+          `[MongoDB] Booking confirmed & saved: ${bookingRef} - ${bookingDoc.guestName} (${bookingDoc.experienceTitle})`
+        );
+
+        return sendJson(res, 200, {
+          ok: true,
+          bookingRef,
+          transactionId: paymentId,
+          booking: bookingDoc,
+        });
+      } catch (saveErr) {
+        await releaseAtomicDateLocks(lock.lockToken);
+        throw saveErr;
+      }
     }
 
-    // 5. Get All Bookings: GET /api/bookings
+    // 5. Protected Bookings List: GET /api/bookings (Requires Admin Authentication!)
     if (pathname === '/api/bookings' && req.method === 'GET') {
+      const auth = await authenticateAdminRequest(req, res, { requireCsrf: false });
+      if (!auth.ok) {
+        return sendJson(res, 401, { ok: false, error: 'Administrator authentication required.' });
+      }
       const bookingsCol = getBookingsCollection();
       const bookings = await bookingsCol.find({}).sort({ createdAt: -1 }).limit(100).toArray();
       return sendJson(res, 200, {
@@ -241,10 +401,12 @@ export async function handleApiRequest(req, res, next) {
     // 6. Contact Form Enquiry: POST /api/contact
     if (pathname === '/api/contact' && req.method === 'POST') {
       const body = await parseBody(req);
-      const fullName = (body.fullName || '').trim();
-      const phone = (body.phone || '').trim();
-      const email = (body.email || '').trim();
-      const message = (body.message || '').trim();
+      const fullName = sanitizeText(body.fullName || '', 120);
+      const phone = sanitizeText(body.phone || '', 30);
+      const email = sanitizeText(body.email || '', 120).toLowerCase();
+      const message = sanitizeText(body.message || '', 1000);
+      const rawType = sanitizeText(body.enquiryType || 'General Enquiry', 60);
+      const enquiryType = ENQUIRY_TYPES.includes(rawType) ? rawType : 'General Enquiry';
 
       const phoneVal = validatePhoneNumber(phone);
       const emailVal = validateEmail(email);
@@ -277,27 +439,46 @@ export async function handleApiRequest(req, res, next) {
         });
       }
 
+      const nowIso = new Date().toISOString();
+      const customer = await upsertCustomer({ fullName, phone, email });
+      const enquiryRef = `ENQ-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+
       const enquiryDoc = {
+        enquiryRef,
         fullName,
         phone,
         mobileDigits: phoneVal.mobileDigits,
         email,
+        enquiryType,
         message,
         status: 'New',
-        createdAt: new Date().toISOString(),
+        followUpDate: '',
+        customerId: customer?.customerId || '',
+        createdAt: nowIso,
+        updatedAt: nowIso,
       };
 
       const enquiriesCol = getEnquiriesCollection();
       await enquiriesCol.insertOne(enquiryDoc);
 
+      await writeActivityLog({
+        action: 'Website Enquiry Submitted',
+        category: 'enquiry',
+        affectedRecord: `${enquiryRef} (${fullName})`,
+        affectedId: enquiryRef,
+        newValue: { enquiryType, status: 'New' },
+        adminUsername: 'website',
+        ip: getClientIp(req),
+      });
+
       // Send automated WhatsApp alert from backend to resort phone (+91 6302848001)
-      const alertMsg = `*NEW ENQUIRY - GVK RESORTS* 🌴\n━━━━━━━━━━━━━━━━━━━━\n👤 *Guest Name:* ${fullName}\n📞 *Phone Number:* ${phone}\n✉️ *Email Address:* ${email}\n━━━━━━━━━━━━━━━━━━━━\n💬 *Enquiry Message:*\n"${message}"\n━━━━━━━━━━━━━━━━━━━━\n📅 *Date:* ${new Date().toLocaleString('en-IN')}`;
+      const alertMsg = `*NEW ENQUIRY - GVK RESORTS* 🌴\n━━━━━━━━━━━━━━━━━━━━\n📋 *Enquiry ID:* ${enquiryRef}\n👤 *Guest Name:* ${fullName}\n📞 *Phone Number:* ${phone}\n✉️ *Email Address:* ${email}\n🏷️ *Type:* ${enquiryType}\n━━━━━━━━━━━━━━━━━━━━\n💬 *Enquiry Message:*\n"${message}"\n━━━━━━━━━━━━━━━━━━━━\n📅 *Date:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
       sendWhatsAppAlert(alertMsg).catch(() => {});
 
       // Send automated email alert to resort admin
-      sendEnquiryEmailAlert(enquiryDoc).catch(e => console.error('[Email Error]', e));
+      sendEnquiryEmailAlert(enquiryDoc).catch((e) => console.error('[Email Error]', e));
 
-      console.log(`[MongoDB] Enquiry saved: ${fullName} (${email}, ${phone})`);
+      console.log(`[MongoDB] Enquiry saved: ${enquiryRef} - ${fullName} (${email}, ${phone})`);
 
       return sendJson(res, 200, {
         ok: true,

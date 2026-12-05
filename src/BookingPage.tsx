@@ -216,6 +216,14 @@ export default function BookingPage() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const dateContainerRef = useRef<HTMLDivElement>(null);
 
+  // Live backend availability state (single source of truth from MongoDB + Asia/Kolkata IST)
+  const [monthAvailabilityMap, setMonthAvailabilityMap] = useState<
+    Record<string, { available: boolean; state: string; reason?: string }>
+  >({});
+  const [liveDateAvailable, setLiveDateAvailable] = useState<boolean | null>(null);
+  const [isCheckingAvailability, setIsCheckingAvailability] = useState<boolean>(false);
+  const [unavailableDatesList, setUnavailableDatesList] = useState<Array<{ date: string; reason: string }>>([]);
+
   // Calendar navigation state (year & month index 0-11)
   const [calendarView, setCalendarView] = useState(() => {
     const now = new Date();
@@ -357,12 +365,16 @@ export default function BookingPage() {
       const isStart = selectedDate === dateKey;
       const isEnd = endDateKey === dateKey;
       const inRange = Boolean(selectedDate && endDateKey && dateKey >= selectedDate && dateKey <= endDateKey);
+      const serverDay = monthAvailabilityMap[dateKey];
+      const isUnavailable = Boolean(serverDay && !serverDay.available && !isPast);
 
       days.push({
         dayNumber: d,
         isCurrentMonth: true,
         dateKey,
         isPast,
+        isUnavailable,
+        unavailableState: serverDay?.state || "",
         isToday: dateObj.getTime() === today.getTime(),
         isSelected: isStart || isEnd,
         isStart,
@@ -372,7 +384,7 @@ export default function BookingPage() {
     }
 
     return days;
-  }, [calendarView, selectedDate, endDateKey]);
+  }, [calendarView, selectedDate, endDateKey, monthAvailabilityMap]);
 
   const handlePrevMonth = () => {
     setCalendarView((prev) => {
@@ -557,7 +569,7 @@ export default function BookingPage() {
     }
   }, [bookingStep, cardStage, netBankingStage, otpResendSeconds]);
 
-  // Backend Order Creator
+  // Backend Order Creator (validates live availability on server before creating order)
   const createOrderBackend = async (optionOverride?: "full" | "advance"): Promise<string | null> => {
     const opt = optionOverride || paymentOption;
     const amount = opt === "full" ? finalTotal : advanceAmount;
@@ -588,6 +600,13 @@ export default function BookingPage() {
         })
       });
       const data = await res.json();
+      if (res.status === 409 || data.code === "DATE_UNAVAILABLE") {
+        setLiveDateAvailable(false);
+        setUnavailableDatesList(data.unavailableDates || [{ date: selectedDate, reason: "Unavailable" }]);
+        setFormError("The resort is not available on your selected date. Please choose another date.");
+        setBookingStep(1);
+        return null;
+      }
       if (data.ok && data.orderId) {
         setActiveOrderId(data.orderId);
         return data.orderId;
@@ -711,27 +730,28 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       });
 
       const data = await res.json();
-      let refToUse = `GVK-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-      let txnToUse = generatedPaymentId;
-      if (data.ok && data.bookingRef) {
-        refToUse = data.bookingRef;
-        txnToUse = data.transactionId || generatedPaymentId;
-        setConfirmedBookingRef(data.bookingRef);
-        setConfirmedTxnId(data.transactionId || generatedPaymentId);
-        setConfirmedBookingData(data.booking);
-      } else {
-        setConfirmedBookingRef(refToUse);
-        setConfirmedTxnId(txnToUse);
+      if (res.status === 409 || data.code === "DATE_UNAVAILABLE" || !res.ok) {
+        setLiveDateAvailable(false);
+        setUnavailableDatesList([{ date: data.conflictDate || selectedDate, reason: "Already Booked / Unavailable" }]);
+        setFormError(data.error || "The resort is not available on your selected date. Please choose another date.");
+        setBookingStep(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
       }
+
+      const refToUse = data.bookingRef;
+      const txnToUse = data.transactionId || generatedPaymentId;
+      setConfirmedBookingRef(refToUse);
+      setConfirmedTxnId(txnToUse);
+      setConfirmedBookingData(data.booking);
       const waUrl = getBookingWhatsAppUrl(refToUse, txnToUse);
       setBookingWhatsAppUrl(waUrl);
     } catch (err) {
       console.warn("Backend verification error:", err);
-      const fallbackRef = `GVK-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-      setConfirmedBookingRef(fallbackRef);
-      setConfirmedTxnId(generatedPaymentId);
-      const waUrl = getBookingWhatsAppUrl(fallbackRef, generatedPaymentId);
-      setBookingWhatsAppUrl(waUrl);
+      setFormError("Unable to verify booking with server right now. Please try again.");
+      setBookingStep(1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
 
     setBookingStep(5);
@@ -759,6 +779,10 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     let ordId = activeOrderId;
     if (!ordId) {
       ordId = (await createOrderBackend()) || "";
+      if (!ordId) {
+        setIsRazorpayLoading(false);
+        return;
+      }
     }
 
     const key = gatewayConfig?.keyId || "rzp_test_GVKResorts2026";
@@ -928,20 +952,67 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
   const currentExperience = experiencesData[selectedExpKey] || experiencesData["day-outing"];
 
-  // Check date availability across all selected days
-  // A date is considered available unless forceUnavailable is set, or if day is 25th of month (sample booked date)
+  // Fetch monthly calendar availability from backend whenever visible month changes
+  useEffect(() => {
+    const monthKey = `${calendarView.year}-${String(calendarView.month + 1).padStart(2, "0")}`;
+    let cancelled = false;
+    fetch(`/api/availability?month=${encodeURIComponent(monthKey)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data.ok && Array.isArray(data.days)) {
+          setMonthAvailabilityMap((prev) => {
+            const next = { ...prev };
+            for (const day of data.days) {
+              next[day.date] = {
+                available: Boolean(day.available),
+                state: day.state,
+                reason: day.reason,
+              };
+            }
+            return next;
+          });
+        }
+      })
+      .catch((err) => console.warn("Availability calendar sync notice:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [calendarView.year, calendarView.month, bookingStep]);
+
+  // Check exact date range availability from backend whenever selectedDate or daysCount changes
+  useEffect(() => {
+    if (!selectedDate) {
+      setLiveDateAvailable(null);
+      setUnavailableDatesList([]);
+      return;
+    }
+    let cancelled = false;
+    setIsCheckingAvailability(true);
+    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data.ok) {
+          setLiveDateAvailable(Boolean(data.available));
+          setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);
+        }
+      })
+      .catch((err) => {
+        console.warn("Availability check notice:", err);
+      })
+      .finally(() => {
+        if (!cancelled) setIsCheckingAvailability(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDate, daysCount]);
+
+  // Derived availability state backed strictly by backend database (no hardcoded dates)
   const isDateAvailable = useMemo(() => {
     if (!selectedDate) return null;
     if (forceUnavailable) return false;
-    const parts = selectedDate.split("-");
-    if (parts.length === 3) {
-      for (let i = 0; i < daysCount; i++) {
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + i);
-        if (d.getDate() === 25) return false;
-      }
-    }
-    return true;
-  }, [selectedDate, daysCount, forceUnavailable]);
+    return liveDateAvailable;
+  }, [selectedDate, forceUnavailable, liveDateAvailable]);
 
   const handleIncrementGuests = () => {
     setGuestCount(prev => Math.min(currentExperience.maxGuests, prev + 1));
@@ -1102,14 +1173,14 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
   const isFormValid = Boolean(isDateValid && isNameValid && isPhoneComplete && isEmailValid);
 
-  const handleReviewDetails = (e: React.FormEvent) => {
+  const handleReviewDetails = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedDate) {
       setFormError("Please select a date for your visit.");
       return;
     }
     if (isDateAvailable === false) {
-      setFormError("Resorts not available at that date, please reschedule.");
+      setFormError("The resort is not available on your selected date. Please choose another date.");
       return;
     }
     if (!isNameValid) {
@@ -1125,7 +1196,27 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       return;
     }
 
+    // Re-verify live availability against database right before advancing
+    try {
+      setIsCheckingAvailability(true);
+      const res = await fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`);
+      const data = await res.json();
+      if (!data.ok || !data.available) {
+        setLiveDateAvailable(false);
+        setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);
+        setFormError("The resort is not available on your selected date. Please choose another date.");
+        return;
+      }
+      setLiveDateAvailable(true);
+    } catch {
+      setFormError("Could not confirm live date availability. Please try again.");
+      return;
+    } finally {
+      setIsCheckingAvailability(false);
+    }
+
     setFormError("");
+    setActiveOrderId("");
     setBookingStep(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -1471,17 +1562,30 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                   type="button"
                                   disabled={d.isPast}
                                   onClick={() => handleSelectDay(d.dateKey)}
+                                  title={
+                                    d.isUnavailable
+                                      ? "Unavailable"
+                                      : d.isPast
+                                      ? "Past date"
+                                      : "Available"
+                                  }
                                   className={`h-[34px] w-full flex items-center justify-center text-[13px] font-['Lora:Regular'] transition-all ${
                                     d.isPast
                                       ? "text-[#d1d5db] cursor-not-allowed"
                                       : d.isStart && d.isEnd
-                                      ? "bg-[#1e252b] text-white font-semibold rounded-[3px] shadow-sm cursor-pointer"
+                                      ? d.isUnavailable
+                                        ? "bg-[#b91c1c] text-white font-semibold rounded-[3px] shadow-sm cursor-pointer"
+                                        : "bg-[#1e252b] text-white font-semibold rounded-[3px] shadow-sm cursor-pointer"
                                       : d.isStart
                                       ? "bg-[#1e252b] text-white font-semibold rounded-l-[3px] rounded-r-none shadow-sm cursor-pointer"
                                       : d.isEnd
                                       ? "bg-[#1e252b] text-white font-semibold rounded-r-[3px] rounded-l-none shadow-sm cursor-pointer"
                                       : d.inRange
-                                      ? "bg-[#faf5eb] text-[#7c510a] font-medium border-y border-[#e8dfcb] rounded-none cursor-pointer"
+                                      ? d.isUnavailable
+                                        ? "bg-[#fee2e2] text-[#b91c1c] font-medium border-y border-[#fecaca] rounded-none cursor-pointer"
+                                        : "bg-[#faf5eb] text-[#7c510a] font-medium border-y border-[#e8dfcb] rounded-none cursor-pointer"
+                                      : d.isUnavailable
+                                      ? "bg-[#fef2f2] text-[#b91c1c] line-through hover:bg-[#fee2e2] cursor-pointer rounded-[3px]"
                                       : d.isToday
                                       ? "border border-[#7c510a] text-[#7c510a] font-medium hover:bg-[#7c510a]/10 cursor-pointer rounded-[3px]"
                                       : "text-[#1e252b] hover:bg-[#7c510a]/10 hover:text-[#7c510a] cursor-pointer rounded-[3px]"
@@ -1562,8 +1666,12 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
                       {/* Availability status message */}
                       {selectedDate && (
-                        <div className="mt-[8px]">
-                          {isDateAvailable ? (
+                        <div className="mt-[10px]">
+                          {isCheckingAvailability ? (
+                            <p className="font-['Lora:Regular'] font-normal text-[13px] text-[#5c6470] flex items-center gap-[6px]">
+                              <span>Checking live resort availability...</span>
+                            </p>
+                          ) : isDateAvailable === true ? (
                             <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#1e252b] flex items-center gap-[6px]">
                               <span className="inline-block w-[14px] h-[14px] rounded-full bg-[#166534] text-white text-[10px] leading-[14px] text-center font-bold">
                                 ✓
@@ -1574,14 +1682,49 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                                   : `GVK Resorts is available for all ${daysCount} days of your stay.`}
                               </span>
                             </p>
-                          ) : (
-                            <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#b91c1c] flex items-center gap-[6px]">
-                              <span className="inline-block w-[14px] h-[14px] rounded-full bg-[#b91c1c] text-white text-[10px] leading-[14px] text-center font-bold">
-                                ✕
-                              </span>
-                              <span>Resorts not available for the selected dates, please reschedule.</span>
-                            </p>
-                          )}
+                          ) : isDateAvailable === false ? (
+                            <div
+                              role="alert"
+                              className="p-[14px] bg-[#fef2f2] border border-[#fecaca] rounded-[4px] flex flex-col gap-[10px]"
+                            >
+                              <div className="flex items-start gap-[8px]">
+                                <span className="inline-block w-[16px] h-[16px] rounded-full bg-[#b91c1c] text-white text-[10px] leading-[16px] text-center font-bold shrink-0 mt-[2px]">
+                                  ✕
+                                </span>
+                                <div>
+                                  <p className="font-['Lora:SemiBold'] font-semibold text-[13px] tracking-[0.04em] text-[#991b1b] uppercase m-0">
+                                    RESORT NOT AVAILABLE
+                                  </p>
+                                  <p className="font-['Lora:Regular'] text-[13px] text-[#7f1d1d] mt-[2px] m-0">
+                                    The resort is not available on your selected date. Please choose another date.
+                                  </p>
+                                  {unavailableDatesList.length > 0 && (
+                                    <p className="font-['Lora:Regular'] text-[12px] text-[#991b1b] mt-[4px] m-0">
+                                      Unavailable date(s):{" "}
+                                      {unavailableDatesList.map((u) => u.date).join(", ")}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setForceUnavailable(false);
+                                    setSelectedDate("");
+                                    setDaysCount(1);
+                                    setLiveDateAvailable(null);
+                                    setUnavailableDatesList([]);
+                                    setFormError("");
+                                    setCalendarOpen(true);
+                                  }}
+                                  className="px-[14px] py-[8px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] text-[12px] tracking-[0.04em] uppercase rounded-[3px] transition-colors cursor-pointer"
+                                >
+                                  CHOOSE ANOTHER DATE
+                                </button>
+                              </div>
+                            </div>
+                          ) : null}
                         </div>
                       )}
                     </div>
@@ -2180,7 +2323,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                     type="button"
                     disabled={isOrderCreating}
                     onClick={async () => {
-                      await createOrderBackend();
+                      const createdOrderId = await createOrderBackend();
+                      if (!createdOrderId) {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                      }
                       setBookingStep(4);
                       if (paymentMethod === "card") {
                         setCardStage("details");
@@ -4139,16 +4286,11 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
             </div>
 
             <div className="mt-[20px] pt-[16px] border-t border-[#e8e4db] flex flex-col sm:flex-row items-center justify-between gap-[12px]">
-              <button
-                type="button"
-                onClick={handleViewAllBookings}
-                className="w-full sm:w-auto px-[18px] py-[10px] bg-[#faf5eb] hover:bg-[#f3ead7] border border-[#7c510a] text-[#7c510a] font-['Lora:Medium'] font-medium text-[13px] rounded-[3px] transition-colors cursor-pointer flex items-center justify-center gap-[6px]"
-              >
-                <span>📋</span>
-                <span>VIEW CONFIRMED BOOKINGS DATABASE</span>
-              </button>
               <span className="text-[12px] font-['Lora:Regular'] text-[#5c6470]">
-                Stored in data/bookings.json on server
+                Reservation confirmed &amp; synced securely with GVK Resorts.
+              </span>
+              <span className="text-[12px] font-['Lora:Medium'] text-[#7c510a]">
+                Need assistance? Call +91 63028 48001
               </span>
             </div>
           </div>

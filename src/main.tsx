@@ -9,13 +9,16 @@ import ContactPage from "./ContactPage"
 import GalleryPage from "./GalleryPage"
 import FaqsPoliciesPage from "./FaqsPoliciesPage"
 import BookingPage from "./BookingPage"
+import AdminApp from "./admin/AdminApp"
 import FloatingContact from "./FloatingContact"
 import "./index.css"
 import { initSmoothScroll } from "./smoothScroll"
 
-initSmoothScroll()
-
 const pathname = window.location.pathname.replace(/\/+$/, "")
+const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/")
+if (!isAdminRoute) {
+  initSmoothScroll()
+}
 const isResortsRoute = pathname === "/resorts"
 const isExperiencesRoute = pathname === "/experiences"
 const isFacilitiesRoute = pathname === "/facilities"
@@ -34,6 +37,7 @@ const isBookingRoute =
   pathname === "/book-now" ||
   pathname === "/plan-your-visit"
 const isHomePage =
+  !isAdminRoute &&
   !isResortsRoute &&
   !isExperiencesRoute &&
   !isFacilitiesRoute &&
@@ -43,6 +47,7 @@ const isHomePage =
   !isFaqRoute &&
   !isBookingRoute
 
+document.body.classList.toggle("gvk-admin-route", isAdminRoute)
 document.body.classList.toggle("gvk-resorts-route", isResortsRoute)
 document.body.classList.toggle("gvk-experiences-route", isExperiencesRoute)
 document.body.classList.toggle("gvk-facilities-route", isFacilitiesRoute)
@@ -52,8 +57,10 @@ document.body.classList.toggle("gvk-contact-route", isContactRoute)
 document.body.classList.toggle("gvk-faqs-policies-route", isFaqRoute)
 document.body.classList.toggle("gvk-booking-route", isBookingRoute)
 
-const App = isBookingRoute
-  ? BookingPage
+const App = isAdminRoute
+  ? AdminApp
+  : isBookingRoute
+    ? BookingPage
   : isGalleryRoute
     ? GalleryPage
     : isResortsRoute
@@ -72,7 +79,7 @@ const App = isBookingRoute
 
 const appRoot = document.getElementById("root")!
 
-const pageSectionNodeIds = isBookingRoute
+const pageSectionNodeIds = isAdminRoute || isBookingRoute
   ? []
   : isGalleryRoute
     ? ["538:2210", "538:2240"]
@@ -153,7 +160,7 @@ window.addEventListener("resize", updateResponsiveState, { passive: true })
 window.addEventListener("orientationchange", updateResponsiveState, { passive: true })
 updateResponsiveState()
 
-if ("IntersectionObserver" in window) {
+if (!isAdminRoute && "IntersectionObserver" in window) {
   const isHeroElement = (element: HTMLElement): boolean => {
     const nodeId = element.dataset.nodeId || ""
     if (
@@ -334,7 +341,7 @@ if ("IntersectionObserver" in window) {
     if (!page) return
     syncNavbarState()
 
-    if (isBookingRoute) {
+    if (isAdminRoute || isBookingRoute) {
       return
     }
 
@@ -556,12 +563,14 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   </React.StrictMode>,
 )
 
-const floatingRootEl = document.createElement("div")
-floatingRootEl.id = "floating-contact-root"
-document.body.appendChild(floatingRootEl)
+if (!isAdminRoute) {
+  const floatingRootEl = document.createElement("div")
+  floatingRootEl.id = "floating-contact-root"
+  document.body.appendChild(floatingRootEl)
 
-ReactDOM.createRoot(floatingRootEl).render(
-  <React.StrictMode>
-    <FloatingContact />
-  </React.StrictMode>,
-)
+  ReactDOM.createRoot(floatingRootEl).render(
+    <React.StrictMode>
+      <FloatingContact />
+    </React.StrictMode>,
+  )
+}

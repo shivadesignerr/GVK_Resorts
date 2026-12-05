@@ -86,44 +86,43 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-      {/* Resort Configuration */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start text-[14px]">
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white border border-[#d9dde3] rounded-[6px] p-5 space-y-4 text-[13.5px]"
+        className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5 space-y-4"
       >
-        <div className="flex items-center gap-2 border-b border-[#f0ede6] pb-3">
-          <Settings className="size-4 text-[#7c510a]" />
-          <h2 className="font-['Playfair_Display',Georgia,serif] text-[18px] text-[#20242b] font-medium">
+        <div className="flex items-center gap-2 border-b border-[#E5E5E5] pb-3">
+          <Settings className="size-4 text-[#253775]" />
+          <h2 className="text-[18px] font-semibold text-[#20242B]">
             Resort & Reservation Settings
           </h2>
         </div>
 
         {settingsMsg && (
-          <div className="p-2.5 bg-[#f0fdf4] border border-[#bbf7d0] text-[#166534] rounded-[4px] text-[13px] flex items-center gap-2">
+          <div className="p-2.5 bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] rounded-[6px] text-[13px] flex items-center gap-2">
             <CheckCircle2 className="size-4" />
             <span>{settingsMsg}</span>
           </div>
         )}
         {settingsErr && (
-          <div className="p-2.5 bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] rounded-[4px] text-[13px] flex items-center gap-2">
+          <div className="p-2.5 bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] rounded-[6px] text-[13px] flex items-center gap-2">
             <AlertCircle className="size-4" />
             <span>{settingsErr}</span>
           </div>
         )}
 
         <div>
-          <label className="block font-medium text-[#20242b] mb-1">Property Name</label>
+          <label className="block text-[13px] font-medium text-[#20242B] mb-1">Property Name</label>
           <input
             type="text"
             value={resortName}
             onChange={(e) => setResortName(e.target.value)}
-            className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 bg-[#faf9f5]"
+            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 bg-[#F5F5F5] outline-none"
           />
         </div>
 
         <div>
-          <label className="block font-medium text-[#20242b] mb-1">
+          <label className="block text-[13px] font-medium text-[#20242B] mb-1">
             Pending Hold Auto-Expiry (Minutes)
           </label>
           <input
@@ -132,9 +131,9 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
             max={120}
             value={pendingHoldMinutes}
             onChange={(e) => setPendingHoldMinutes(Math.max(5, Number(e.target.value) || 15))}
-            className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 bg-[#faf9f5]"
+            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 bg-[#F5F5F5] outline-none"
           />
-          <p className="text-[11.5px] text-[#626a76] mt-1">
+          <p className="text-[12px] text-[#737373] mt-1">
             Timezone is enforced strictly as Asia/Kolkata (IST). Expired holds auto-release.
           </p>
         </div>
@@ -144,58 +143,57 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
             type="checkbox"
             checked={emailAlertsEnabled}
             onChange={(e) => setEmailAlertsEnabled(e.target.checked)}
-            className="w-4 h-4 accent-[#7c510a]"
+            className="w-4 h-4 accent-[#253775]"
           />
-          <span className="text-[#20242b]">Receive Email Alerts for Bookings & Enquiries</span>
+          <span className="text-[#20242B]">Receive Email Alerts for Bookings & Enquiries</span>
         </label>
 
         <button
           type="submit"
           disabled={savingSettings}
-          className="px-5 py-2.5 bg-[#182653] hover:bg-[#7c510a] text-white text-[13px] font-medium rounded-[4px] cursor-pointer"
+          className="px-5 py-2.5 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer"
         >
           {savingSettings ? 'Saving...' : 'Save Settings'}
         </button>
       </form>
 
-      {/* Change Administrator Password */}
       <form
         onSubmit={handleChangePassword}
-        className="bg-white border border-[#d9dde3] rounded-[6px] p-5 space-y-4 text-[13.5px]"
+        className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5 space-y-4"
       >
-        <div className="flex items-center gap-2 border-b border-[#f0ede6] pb-3">
-          <Lock className="size-4 text-[#7c510a]" />
-          <h2 className="font-['Playfair_Display',Georgia,serif] text-[18px] text-[#20242b] font-medium">
+        <div className="flex items-center gap-2 border-b border-[#E5E5E5] pb-3">
+          <Lock className="size-4 text-[#253775]" />
+          <h2 className="text-[18px] font-semibold text-[#20242B]">
             Administrator Security ({admin.username})
           </h2>
         </div>
 
         {pwMsg && (
-          <div className="p-2.5 bg-[#f0fdf4] border border-[#bbf7d0] text-[#166534] rounded-[4px] text-[13px] flex items-center gap-2">
+          <div className="p-2.5 bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] rounded-[6px] text-[13px] flex items-center gap-2">
             <CheckCircle2 className="size-4" />
             <span>{pwMsg}</span>
           </div>
         )}
         {pwErr && (
-          <div className="p-2.5 bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] rounded-[4px] text-[13px] flex items-center gap-2">
+          <div className="p-2.5 bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] rounded-[6px] text-[13px] flex items-center gap-2">
             <AlertCircle className="size-4" />
             <span>{pwErr}</span>
           </div>
         )}
 
         <div>
-          <label className="block font-medium text-[#20242b] mb-1">Current Password</label>
+          <label className="block text-[13px] font-medium text-[#20242B] mb-1">Current Password</label>
           <input
             type="password"
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 bg-[#faf9f5]"
+            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 bg-[#F5F5F5] outline-none"
           />
         </div>
 
         <div>
-          <label className="block font-medium text-[#20242b] mb-1">
+          <label className="block text-[13px] font-medium text-[#20242B] mb-1">
             New Password (min 8 characters)
           </label>
           <input
@@ -203,25 +201,25 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
             required
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 bg-[#faf9f5]"
+            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 bg-[#F5F5F5] outline-none"
           />
         </div>
 
         <div>
-          <label className="block font-medium text-[#20242b] mb-1">Confirm New Password</label>
+          <label className="block text-[13px] font-medium text-[#20242B] mb-1">Confirm New Password</label>
           <input
             type="password"
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 bg-[#faf9f5]"
+            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 bg-[#F5F5F5] outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={savingPw}
-          className="px-5 py-2.5 bg-[#20242b] hover:bg-[#7c510a] text-white text-[13px] font-medium rounded-[4px] cursor-pointer"
+          className="px-5 py-2.5 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer"
         >
           {savingPw ? 'Updating Password...' : 'Update Password'}
         </button>

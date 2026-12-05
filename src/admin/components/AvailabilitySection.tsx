@@ -37,7 +37,7 @@ export default function AvailabilitySection({
   const now = useMemo(() => new Date(), []);
   const [monthCursor, setMonthCursor] = useState({
     year: now.getFullYear(),
-    month: now.getMonth(), // 0-11
+    month: now.getMonth(),
   });
   const [viewMode, setViewMode] = useState<'monthly' | 'weekly'>('monthly');
   const [days, setDays] = useState<CalendarDayInfo[]>([]);
@@ -46,13 +46,11 @@ export default function AvailabilitySection({
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  // Selected date or multi-select dates for inspection / bulk actions
   const [selectedDateKey, setSelectedDateKey] = useState<string>('');
   const [multiMode, setMultiMode] = useState(false);
   const [selectedMultiDates, setSelectedMultiDates] = useState<string[]>([]);
   const [weekIndex, setWeekIndex] = useState(0);
 
-  // Range blocking form
   const [rangeStart, setRangeStart] = useState('');
   const [rangeEnd, setRangeEnd] = useState('');
   const [blockReason, setBlockReason] = useState('Maintenance');
@@ -156,57 +154,92 @@ export default function AvailabilitySection({
     );
   };
 
-  const getCellStyle = (day: CalendarDayInfo, isSelected: boolean, isMulti: boolean) => {
+  // Calendar Color Spec: Available=Green (#16A34A), Booked=Navy (#253775), Blocked=Red (#FF0008), Pending=Amber (#D97706), Past=Grey
+  const getCellMeta = (day: CalendarDayInfo, isSelected: boolean, isMulti: boolean) => {
     const ring = isMulti
-      ? 'ring-2 ring-[#182653]'
+      ? 'ring-2 ring-[#253775]'
       : isSelected
-      ? 'ring-2 ring-[#7c510a]'
+      ? 'ring-2 ring-[#20242B]'
       : '';
 
     if (day.isPast) {
-      return `bg-[#f3f4f6] text-[#6b7280] border-[#e5e7eb] ${ring}`;
+      return {
+        label: 'Past',
+        dotColor: 'bg-[#737373]',
+        textColor: 'text-[#737373]',
+        boxClass: `bg-[#F5F5F5] border-[#E5E5E5] ${ring}`,
+      };
     }
-    if (day.state === 'booked' || day.state === 'pending') {
-      return `bg-[#fee2e2] text-[#991b1b] border-[#fca5a5] ${ring}`;
+    if (day.state === 'booked') {
+      return {
+        label: 'Booked',
+        dotColor: 'bg-[#253775]',
+        textColor: 'text-[#253775]',
+        boxClass: `bg-[#FFFFFF] border-[#253775]/45 hover:bg-[#F5F5F5] ${ring}`,
+      };
+    }
+    if (day.state === 'pending') {
+      return {
+        label: 'Pending',
+        dotColor: 'bg-[#D97706]',
+        textColor: 'text-[#D97706]',
+        boxClass: `bg-[#FFFFFF] border-[#D97706]/45 hover:bg-[#F5F5F5] ${ring}`,
+      };
     }
     if (day.state === 'blocked') {
-      return `bg-[#ffedd5] text-[#9a3412] border-[#fdba74] ${ring}`;
+      return {
+        label: 'Blocked',
+        dotColor: 'bg-[#FF0008]',
+        textColor: 'text-[#FF0008]',
+        boxClass: `bg-[#FFFFFF] border-[#FF0008]/45 hover:bg-[#FFF5F5] ${ring}`,
+      };
     }
-    return `bg-[#dcfce7] text-[#166534] border-[#86efac] ${ring}`;
+    return {
+      label: 'Available',
+      dotColor: 'bg-[#16A34A]',
+      textColor: 'text-[#16A34A]',
+      boxClass: `bg-[#FFFFFF] border-[#16A34A]/45 hover:bg-[#F0FDF4] ${ring}`,
+    };
   };
 
   const visibleWeeks = viewMode === 'weekly' && monthWeeks[weekIndex] ? [monthWeeks[weekIndex]] : monthWeeks;
 
   return (
-    <div className="space-y-5">
-      {/* Top Bar: Legend, View Toggle & Multi-Select */}
-      <div className="bg-white border border-[#d9dde3] rounded-[6px] p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#20242b]">
-          <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3.5 h-3.5 rounded-[3px] bg-[#dcfce7] border border-[#166534]" />
-            AVAILABLE
+    <div className="space-y-5 text-[14px]">
+      {/* Legend, View Switcher & Multi-Select */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4 text-[13px] font-medium text-[#20242B]">
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-full bg-[#16A34A]" />
+            <span>Available</span>
           </span>
-          <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3.5 h-3.5 rounded-[3px] bg-[#fee2e2] border border-[#b91c1c]" />
-            BOOKED / UNAVAILABLE
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-full bg-[#253775]" />
+            <span>Booked</span>
           </span>
-          <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3.5 h-3.5 rounded-[3px] bg-[#ffedd5] border border-[#c2410c]" />
-            TEMPORARILY BLOCKED
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-full bg-[#FF0008]" />
+            <span>Blocked</span>
           </span>
-          <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3.5 h-3.5 rounded-[3px] bg-[#f3f4f6] border border-[#9ca3af]" />
-            PAST DATE
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-full bg-[#D97706]" />
+            <span>Pending</span>
+          </span>
+          <span className="flex items-center gap-1.5 text-[#737373]">
+            <span className="w-3 h-3 rounded-full bg-[#737373]" />
+            <span>Past Date</span>
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-[4px] border border-[#d9dde3] overflow-hidden">
+          <div className="inline-flex rounded-[6px] border border-[#E5E5E5] overflow-hidden">
             <button
               type="button"
               onClick={() => setViewMode('monthly')}
-              className={`px-3 py-1.5 text-[12px] font-medium cursor-pointer ${
-                viewMode === 'monthly' ? 'bg-[#182653] text-white' : 'bg-white text-[#4f5661]'
+              className={`px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
+                viewMode === 'monthly'
+                  ? 'bg-[#253775] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#737373] hover:bg-[#F5F5F5]'
               }`}
             >
               Monthly
@@ -217,8 +250,10 @@ export default function AvailabilitySection({
                 setViewMode('weekly');
                 setWeekIndex(0);
               }}
-              className={`px-3 py-1.5 text-[12px] font-medium cursor-pointer ${
-                viewMode === 'weekly' ? 'bg-[#182653] text-white' : 'bg-white text-[#4f5661]'
+              className={`px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
+                viewMode === 'weekly'
+                  ? 'bg-[#253775] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#737373] hover:bg-[#F5F5F5]'
               }`}
             >
               Weekly
@@ -231,10 +266,10 @@ export default function AvailabilitySection({
               setMultiMode((m) => !m);
               setSelectedMultiDates([]);
             }}
-            className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] border cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-[13px] font-medium rounded-[6px] border cursor-pointer flex items-center gap-1.5 ${
               multiMode
-                ? 'bg-[#7c510a] text-white border-[#7c510a]'
-                : 'bg-white text-[#20242b] border-[#d9dde3] hover:border-[#7c510a]'
+                ? 'bg-[#253775] text-[#FFFFFF] border-[#253775]'
+                : 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5] hover:border-[#253775]'
             }`}
           >
             <Layers className="size-3.5" />
@@ -244,63 +279,62 @@ export default function AvailabilitySection({
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-[4px] bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] text-[13px] flex items-start gap-2">
+        <div role="alert" className="p-3 rounded-[6px] bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px] font-medium flex items-start gap-2">
           <AlertCircle className="size-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
       {feedback && (
-        <div className="p-3 rounded-[4px] bg-[#f0fdf4] border border-[#bbf7d0] text-[#166534] text-[13px] flex items-center gap-2">
+        <div className="p-3 rounded-[6px] bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] text-[13px] font-medium flex items-center gap-2">
           <CheckCircle2 className="size-4 shrink-0" />
           <span>{feedback}</span>
         </div>
       )}
 
-      {/* Main Calendar + Date Details Panel */}
+      {/* Calendar + Details Column */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Calendar Grid */}
-        <div className="lg:col-span-7 bg-white border border-[#d9dde3] rounded-[6px] p-4 sm:p-5">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="p-1.5 rounded-[4px] border border-[#d9dde3] hover:border-[#7c510a] cursor-pointer"
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-[#253775] hover:bg-[#F5F5F5] cursor-pointer"
                 aria-label="Previous month"
               >
-                <ChevronLeft className="size-4 text-[#20242b]" />
+                <ChevronLeft className="size-4 text-[#20242B]" />
               </button>
-              <h2 className="font-['Playfair_Display',Georgia,serif] text-[20px] text-[#20242b] font-medium min-w-[170px] text-center">
+              <h2 className="text-[18px] font-semibold text-[#20242B] min-w-[170px] text-center">
                 {MONTH_NAMES[monthCursor.month]} {monthCursor.year}
               </h2>
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="p-1.5 rounded-[4px] border border-[#d9dde3] hover:border-[#7c510a] cursor-pointer"
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-[#253775] hover:bg-[#F5F5F5] cursor-pointer"
                 aria-label="Next month"
               >
-                <ChevronRight className="size-4 text-[#20242b]" />
+                <ChevronRight className="size-4 text-[#20242B]" />
               </button>
             </div>
 
             {viewMode === 'weekly' && monthWeeks.length > 0 && (
-              <div className="flex items-center gap-2 text-[12px]">
+              <div className="flex items-center gap-2 text-[13px]">
                 <button
                   type="button"
                   disabled={weekIndex <= 0}
                   onClick={() => setWeekIndex((w) => Math.max(0, w - 1))}
-                  className="px-2.5 py-1 border border-[#d9dde3] rounded-[3px] disabled:opacity-40 cursor-pointer"
+                  className="px-2.5 py-1 border border-[#E5E5E5] rounded-[4px] disabled:opacity-40 cursor-pointer"
                 >
                   Prev Week
                 </button>
-                <span className="text-[#4f5661]">
+                <span className="text-[#737373]">
                   Week {weekIndex + 1} / {monthWeeks.length}
                 </span>
                 <button
                   type="button"
                   disabled={weekIndex >= monthWeeks.length - 1}
                   onClick={() => setWeekIndex((w) => Math.min(monthWeeks.length - 1, w + 1))}
-                  className="px-2.5 py-1 border border-[#d9dde3] rounded-[3px] disabled:opacity-40 cursor-pointer"
+                  className="px-2.5 py-1 border border-[#E5E5E5] rounded-[4px] disabled:opacity-40 cursor-pointer"
                 >
                   Next Week
                 </button>
@@ -308,60 +342,49 @@ export default function AvailabilitySection({
             )}
           </div>
 
-          {/* Weekday Headers */}
           <div className="grid grid-cols-7 gap-1.5 text-center mb-2">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="text-[11px] uppercase tracking-wider font-semibold text-[#626a76] py-1">
+              <div key={d} className="text-[12px] font-medium text-[#737373] py-1">
                 {d}
               </div>
             ))}
           </div>
 
           {loading ? (
-            <div className="py-16 text-center text-[#626a76] text-[13px]">Loading calendar...</div>
+            <div className="py-16 text-center text-[#737373] text-[14px]">Loading calendar...</div>
           ) : (
             <div className="space-y-1.5">
               {visibleWeeks.map((week, wIdx) => (
                 <div key={wIdx} className="grid grid-cols-7 gap-1.5">
                   {week.map((day, dIdx) => {
                     if (!day) {
-                      return <div key={`empty-${wIdx}-${dIdx}`} className="h-[62px] sm:h-[68px]" />;
+                      return <div key={`empty-${wIdx}-${dIdx}`} className="h-[64px] sm:h-[70px]" />;
                     }
                     const isSelected = day.date === selectedDateKey;
                     const isMulti = selectedMultiDates.includes(day.date);
-                    const stateTag = day.isPast
-                      ? 'Past'
-                      : day.state === 'booked'
-                      ? 'Booked'
-                      : day.state === 'blocked'
-                      ? 'Blocked'
-                      : day.state === 'pending'
-                      ? 'Hold'
-                      : 'Open';
+                    const meta = getCellMeta(day, isSelected, isMulti);
 
                     return (
                       <button
                         key={day.date}
                         type="button"
                         onClick={() => handleDayClick(day)}
-                        className={`h-[62px] sm:h-[68px] p-1.5 rounded-[4px] border text-left flex flex-col justify-between transition-all cursor-pointer ${getCellStyle(
-                          day,
-                          isSelected,
-                          isMulti
-                        )}`}
+                        className={`h-[64px] sm:h-[70px] p-1.5 rounded-[6px] border text-left flex flex-col justify-between transition-colors cursor-pointer ${meta.boxClass}`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <span className="text-[13px] font-semibold">
+                          <span className={`text-[13px] font-semibold ${day.isPast ? 'text-[#737373]' : 'text-[#20242B]'}`}>
                             {Number(day.date.slice(8, 10))}
                           </span>
-                          {day.isToday && (
-                            <span className="text-[9px] px-1 rounded bg-[#20242b] text-white uppercase">
+                          {day.isToday ? (
+                            <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-[#253775] text-[#FFFFFF] font-medium">
                               Today
                             </span>
+                          ) : (
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dotColor}`} />
                           )}
                         </div>
-                        <div className="text-[10px] font-medium truncate w-full uppercase">
-                          {stateTag}
+                        <div className={`text-[10.5px] font-medium truncate w-full ${meta.textColor}`}>
+                          {meta.label}
                         </div>
                       </button>
                     );
@@ -372,32 +395,33 @@ export default function AvailabilitySection({
           )}
         </div>
 
-        {/* Right Side: Date Details & Action Controls */}
+        {/* Date Details & Block Controls */}
         <div className="lg:col-span-5 space-y-5">
-          {/* Selected Date Details Card */}
-          <div className="bg-white border border-[#d9dde3] rounded-[6px] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#f0ede6] pb-3">
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#7c510a] font-semibold">
-                  Date Details
-                </p>
-                <h3 className="font-['Playfair_Display',Georgia,serif] text-[20px] text-[#20242b] font-medium">
+                <p className="text-[12px] font-medium text-[#737373]">Date Details</p>
+                <h3 className="text-[18px] font-semibold text-[#20242B]">
                   {selectedDayInfo ? formatShortDate(selectedDayInfo.date) : 'Select a date'}
                 </h3>
               </div>
               {selectedDayInfo && (
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase ${
+                  className={`px-2.5 py-1 rounded-full text-[12px] font-medium border ${
                     selectedDayInfo.isPast
-                      ? 'bg-[#f3f4f6] text-[#4b5563]'
+                      ? 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]'
                       : selectedDayInfo.state === 'booked'
-                      ? 'bg-[#fee2e2] text-[#991b1b]'
+                      ? 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40'
+                      : selectedDayInfo.state === 'pending'
+                      ? 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40'
                       : selectedDayInfo.state === 'blocked'
-                      ? 'bg-[#ffedd5] text-[#9a3412]'
-                      : 'bg-[#dcfce7] text-[#166534]'
+                      ? 'bg-[#FFFFFF] text-[#FF0008] border-[#FF0008]/40'
+                      : 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40'
                   }`}
                 >
-                  {selectedDayInfo.isPast ? 'Past Date' : selectedDayInfo.state}
+                  {selectedDayInfo.isPast
+                    ? 'Past Date'
+                    : selectedDayInfo.state.charAt(0).toUpperCase() + selectedDayInfo.state.slice(1)}
                 </span>
               )}
             </div>
@@ -405,17 +429,17 @@ export default function AvailabilitySection({
             {selectedDayInfo && (
               <>
                 {selectedDayInfo.booking ? (
-                  <div className="p-3.5 rounded-[4px] bg-[#fef2f2] border border-[#fecaca] space-y-2 text-[13px]">
+                  <div className="p-3.5 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-2 text-[13.5px]">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#991b1b]">Occupied by Full-Resort Booking</span>
-                      <span className="font-mono text-[12px] font-bold text-[#7c510a]">
+                      <span className="font-semibold text-[#253775]">Occupied by Full-Resort Booking</span>
+                      <span className="font-mono text-[12.5px] font-semibold text-[#253775]">
                         {selectedDayInfo.booking.bookingRef}
                       </span>
                     </div>
-                    <p className="text-[#20242b] font-medium">
+                    <p className="text-[#20242B] font-medium">
                       {selectedDayInfo.booking.guestName} · {selectedDayInfo.booking.phone}
                     </p>
-                    <p className="text-[#4f5661] text-[12.5px]">
+                    <p className="text-[#737373] text-[13px]">
                       {selectedDayInfo.booking.experienceTitle} · {selectedDayInfo.booking.guestCount} Guests ·{' '}
                       {formatINR(selectedDayInfo.booking.amountPaid)} paid ({selectedDayInfo.booking.paymentStatus})
                     </p>
@@ -423,7 +447,7 @@ export default function AvailabilitySection({
                       <button
                         type="button"
                         onClick={() => onOpenBookingRef(selectedDayInfo.booking!.bookingRef)}
-                        className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#182653] hover:text-[#7c510a] underline cursor-pointer"
+                        className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#253775] hover:underline cursor-pointer"
                       >
                         <Eye className="size-3.5" />
                         <span>View Associated Booking</span>
@@ -431,40 +455,39 @@ export default function AvailabilitySection({
                     )}
                   </div>
                 ) : selectedDayInfo.state === 'blocked' ? (
-                  <div className="p-3.5 rounded-[4px] bg-[#fff7ed] border border-[#fed7aa] space-y-1.5 text-[13px]">
-                    <p className="font-semibold text-[#9a3412]">
+                  <div className="p-3.5 rounded-[6px] bg-[#FFF5F5] border border-[#FF0008]/30 space-y-1.5 text-[13.5px]">
+                    <p className="font-semibold text-[#FF0008]">
                       Reason: {selectedDayInfo.reason || 'Blocked'}
                     </p>
                     {selectedDayInfo.note && (
-                      <p className="text-[#4f5661]">Note: {selectedDayInfo.note}</p>
+                      <p className="text-[#20242B]">Note: {selectedDayInfo.note}</p>
                     )}
                     {selectedDayInfo.updatedBy && (
-                      <p className="text-[11.5px] text-[#626a76]">
+                      <p className="text-[12px] text-[#737373]">
                         Updated by {selectedDayInfo.updatedBy} · {formatDateTimeIST(selectedDayInfo.updatedAt || '')}
                       </p>
                     )}
                   </div>
                 ) : selectedDayInfo.isPast ? (
-                  <p className="text-[13px] text-[#626a76]">
+                  <p className="text-[14px] text-[#737373]">
                     This date is in the past (Asia/Kolkata) and cannot be modified.
                   </p>
                 ) : (
-                  <p className="text-[13px] text-[#166534]">
-                    Full resort is currently OPEN and available for public website booking on this date.
+                  <p className="text-[14px] text-[#16A34A] font-medium">
+                    Resort is OPEN and available for public booking on this date.
                   </p>
                 )}
 
-                {/* Action Form for Future Date or Multi-Select */}
                 {!selectedDayInfo.isPast && !selectedDayInfo.booking && (
-                  <div className="space-y-3 pt-2 border-t border-[#f0ede6]">
+                  <div className="space-y-3 pt-3 border-t border-[#E5E5E5]">
                     <div>
-                      <label className="block text-[12.5px] font-medium text-[#20242b] mb-1">
+                      <label className="block text-[13px] font-medium text-[#20242B] mb-1">
                         Unavailable / Block Reason
                       </label>
                       <select
                         value={blockReason}
                         onChange={(e) => setBlockReason(e.target.value)}
-                        className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 text-[13px] bg-[#faf9f5] outline-none"
+                        className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
                       >
                         {BLOCK_REASONS.map((r) => (
                           <option key={r} value={r}>
@@ -475,7 +498,7 @@ export default function AvailabilitySection({
                     </div>
 
                     <div>
-                      <label className="block text-[12.5px] font-medium text-[#20242b] mb-1">
+                      <label className="block text-[13px] font-medium text-[#20242B] mb-1">
                         Administrator Note (optional)
                       </label>
                       <input
@@ -483,7 +506,7 @@ export default function AvailabilitySection({
                         value={blockNote}
                         onChange={(e) => setBlockNote(e.target.value)}
                         placeholder="e.g. Pool maintenance or VIP hold"
-                        className="w-full border border-[#d9dde3] rounded-[4px] px-3 py-2 text-[13px] bg-[#faf9f5] outline-none"
+                        className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
                       />
                     </div>
 
@@ -504,9 +527,9 @@ export default function AvailabilitySection({
                                 `Marked ${selectedMultiDates.length} selected date(s) as unavailable.`
                               )
                             }
-                            className="flex-1 py-2 px-3 bg-[#b91c1c] hover:bg-[#991b1b] text-white text-[12.5px] font-medium rounded-[4px] cursor-pointer flex items-center justify-center gap-1.5"
+                            className="flex-1 py-2.5 px-3 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer flex items-center justify-center gap-1.5"
                           >
-                            <Ban className="size-3.5" />
+                            <Ban className="size-4" />
                             <span>Block {selectedMultiDates.length} Dates</span>
                           </button>
                           <button
@@ -518,9 +541,9 @@ export default function AvailabilitySection({
                                 `Restored ${selectedMultiDates.length} date(s) to available.`
                               )
                             }
-                            className="flex-1 py-2 px-3 bg-[#166534] hover:bg-[#14532d] text-white text-[12.5px] font-medium rounded-[4px] cursor-pointer flex items-center justify-center gap-1.5"
+                            className="flex-1 py-2.5 px-3 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer flex items-center justify-center gap-1.5"
                           >
-                            <CheckCircle2 className="size-3.5" />
+                            <CheckCircle2 className="size-4" />
                             <span>Mark Available</span>
                           </button>
                         </>
@@ -541,9 +564,9 @@ export default function AvailabilitySection({
                                   `${formatShortDate(selectedDayInfo.date)} marked UNAVAILABLE (${blockReason}).`
                                 )
                               }
-                              className="flex-1 py-2.5 px-3 bg-[#b91c1c] hover:bg-[#991b1b] text-white text-[12.5px] font-medium rounded-[4px] cursor-pointer flex items-center justify-center gap-1.5"
+                              className="flex-1 py-2.5 px-3 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer flex items-center justify-center gap-1.5"
                             >
-                              <Ban className="size-3.5" />
+                              <Ban className="size-4" />
                               <span>Mark Unavailable / Block</span>
                             </button>
                           )}
@@ -557,9 +580,9 @@ export default function AvailabilitySection({
                                   `${formatShortDate(selectedDayInfo.date)} restored to AVAILABLE.`
                                 )
                               }
-                              className="flex-1 py-2.5 px-3 bg-[#166534] hover:bg-[#14532d] text-white text-[12.5px] font-medium rounded-[4px] cursor-pointer flex items-center justify-center gap-1.5"
+                              className="flex-1 py-2.5 px-3 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer flex items-center justify-center gap-1.5"
                             >
-                              <CheckCircle2 className="size-3.5" />
+                              <CheckCircle2 className="size-4" />
                               <span>Restore to Available</span>
                             </button>
                           )}
@@ -572,31 +595,31 @@ export default function AvailabilitySection({
             )}
           </div>
 
-          {/* Block Date Range Form */}
-          <div className="bg-white border border-[#d9dde3] rounded-[6px] p-5 space-y-3">
+          {/* Date Range Blocker */}
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <CalendarIcon className="size-4 text-[#7c510a]" />
-              <h3 className="font-['Playfair_Display',Georgia,serif] text-[17px] text-[#20242b] font-medium">
+              <CalendarIcon className="size-4 text-[#253775]" />
+              <h3 className="text-[18px] font-semibold text-[#20242B]">
                 Block or Restore Date Range
               </h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] text-[#4f5661] mb-1">Start Date</label>
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1">Start Date</label>
                 <input
                   type="date"
                   value={rangeStart}
                   onChange={(e) => setRangeStart(e.target.value)}
-                  className="w-full border border-[#d9dde3] rounded-[4px] px-2.5 py-2 text-[13px] bg-[#faf9f5]"
+                  className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-2 text-[14px] bg-[#F5F5F5]"
                 />
               </div>
               <div>
-                <label className="block text-[12px] text-[#4f5661] mb-1">End Date</label>
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1">End Date</label>
                 <input
                   type="date"
                   value={rangeEnd}
                   onChange={(e) => setRangeEnd(e.target.value)}
-                  className="w-full border border-[#d9dde3] rounded-[4px] px-2.5 py-2 text-[13px] bg-[#faf9f5]"
+                  className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-2 text-[14px] bg-[#F5F5F5]"
                 />
               </div>
             </div>
@@ -616,7 +639,7 @@ export default function AvailabilitySection({
                     `Blocked range ${rangeStart} to ${rangeEnd}.`
                   )
                 }
-                className="flex-1 py-2 px-3 bg-[#182653] hover:bg-[#7c510a] disabled:opacity-50 text-white text-[12.5px] font-medium rounded-[4px] cursor-pointer"
+                className="flex-1 py-2 px-3 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer"
               >
                 Block Range
               </button>
@@ -629,42 +652,44 @@ export default function AvailabilitySection({
                     `Restored range ${rangeStart} to ${rangeEnd} to Available.`
                   )
                 }
-                className="flex-1 py-2 px-3 bg-white border border-[#166534] text-[#166534] hover:bg-[#dcfce7] disabled:opacity-50 text-[12.5px] font-medium rounded-[4px] cursor-pointer"
+                className="flex-1 py-2 px-3 bg-[#FFFFFF] border border-[#16A34A] text-[#16A34A] hover:bg-[#F0FDF4] disabled:opacity-50 text-[14px] font-medium rounded-[6px] cursor-pointer"
               >
                 Mark Range Available
               </button>
             </div>
           </div>
 
-          {/* Upcoming Booked & Blocked Dates List */}
-          <div className="bg-white border border-[#d9dde3] rounded-[6px] p-5">
-            <h3 className="font-['Playfair_Display',Georgia,serif] text-[17px] text-[#20242b] font-medium mb-3">
-              Upcoming Booked & Blocked Dates ({upcomingOccupied.length})
+          {/* Upcoming Booked & Blocked Dates */}
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
+            <h3 className="text-[18px] font-semibold text-[#20242B] mb-3">
+              Upcoming Booked & Blocked ({upcomingOccupied.length})
             </h3>
             {upcomingOccupied.length === 0 ? (
-              <p className="text-[12.5px] text-[#626a76]">No upcoming blocked or booked dates.</p>
+              <p className="text-[13px] text-[#737373]">No upcoming blocked or booked dates.</p>
             ) : (
               <div className="space-y-2 max-h-[210px] overflow-y-auto pr-1">
                 {upcomingOccupied.map((row) => (
                   <div
                     key={row.date}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-[4px] border border-[#e8e4db] bg-[#faf9f5] text-[12.5px]"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-[6px] border border-[#E5E5E5] bg-[#FFFFFF] text-[13px]"
                   >
                     <div>
-                      <span className="font-medium text-[#20242b]">{formatShortDate(row.date)}</span>
-                      <span className="text-[#626a76] ml-2">
+                      <span className="font-medium text-[#20242B]">{formatShortDate(row.date)}</span>
+                      <span className="text-[#737373] ml-2">
                         {row.reason || row.status}
                         {row.bookingRef ? ` (${row.bookingRef})` : ''}
                       </span>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold uppercase ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                         row.status === 'blocked'
-                          ? 'bg-[#ffedd5] text-[#9a3412]'
-                          : 'bg-[#fee2e2] text-[#991b1b]'
+                          ? 'border-[#FF0008]/40 text-[#FF0008] bg-[#FFFFFF]'
+                          : row.status === 'pending'
+                          ? 'border-[#D97706]/40 text-[#D97706] bg-[#FFFFFF]'
+                          : 'border-[#253775]/40 text-[#253775] bg-[#FFFFFF]'
                       }`}
                     >
-                      {row.status}
+                      {row.status === 'blocked' ? 'Blocked' : row.status === 'pending' ? 'Pending' : 'Booked'}
                     </span>
                   </div>
                 ))}

@@ -48,6 +48,9 @@ const isHomePage =
   !isBookingRoute
 
 document.body.classList.toggle("gvk-admin-route", isAdminRoute)
+if (isAdminRoute) {
+  document.documentElement.style.background = "#ffffff"
+}
 document.body.classList.toggle("gvk-resorts-route", isResortsRoute)
 document.body.classList.toggle("gvk-experiences-route", isExperiencesRoute)
 document.body.classList.toggle("gvk-facilities-route", isFacilitiesRoute)

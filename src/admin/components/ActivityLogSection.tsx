@@ -52,24 +52,24 @@ export default function ActivityLogSection() {
   }, [loadLogs]);
 
   return (
-    <div className="space-y-4">
-      <div className="bg-white border border-[#d9dde3] rounded-[6px] p-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4 text-[14px]">
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 min-w-[220px] max-w-[380px]">
-            <Search className="size-4 text-[#626a76] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="size-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search action, affected record, or admin..."
-              className="w-full pl-9 pr-3 py-2 border border-[#d9dde3] focus:border-[#7c510a] rounded-[4px] bg-[#faf9f5] text-[13px] outline-none"
+              className="w-full pl-9 pr-3 py-2 border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] text-[14px] outline-none"
             />
           </div>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter activity category"
-            className="border border-[#d9dde3] rounded-[4px] px-3 py-2 text-[13px] bg-[#faf9f5]"
+            className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[13px] bg-[#F5F5F5] outline-none"
           >
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -78,59 +78,59 @@ export default function ActivityLogSection() {
             ))}
           </select>
         </div>
-        <div className="flex items-center gap-1.5 text-[12px] text-[#626a76]">
-          <Shield className="size-3.5 text-[#7c510a]" />
+        <div className="flex items-center gap-1.5 text-[13px] text-[#737373]">
+          <Shield className="size-4 text-[#253775]" />
           <span>Immutable Read-Only Audit Trail</span>
         </div>
       </div>
 
-      <div className="bg-white border border-[#d9dde3] rounded-[6px] overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[12.5px]">
-            <thead className="bg-[#f7f5ef] border-b border-[#d9dde3] text-[11px] uppercase tracking-wider text-[#626a76]">
+          <table className="w-full text-left border-collapse text-[13px]">
+            <thead className="bg-[#F5F5F5] border-b border-[#E5E5E5] text-[12px] font-medium text-[#737373]">
               <tr>
-                <th className="py-3 px-3.5 font-semibold">Timestamp (IST)</th>
-                <th className="py-3 px-3.5 font-semibold">Admin</th>
-                <th className="py-3 px-3.5 font-semibold">Category</th>
-                <th className="py-3 px-3.5 font-semibold">Action</th>
-                <th className="py-3 px-3.5 font-semibold">Affected Record</th>
-                <th className="py-3 px-3.5 font-semibold">Previous Value</th>
-                <th className="py-3 px-3.5 font-semibold">New Value</th>
+                <th className="py-2.5 px-2.5 font-medium">Timestamp (IST)</th>
+                <th className="py-2.5 px-2.5 font-medium">Admin</th>
+                <th className="py-2.5 px-2.5 font-medium">Category</th>
+                <th className="py-2.5 px-2.5 font-medium">Action</th>
+                <th className="py-2.5 px-2.5 font-medium">Affected Record</th>
+                <th className="py-2.5 px-2.5 font-medium">Previous</th>
+                <th className="py-2.5 px-2.5 font-medium">New</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#626a76]">
+                  <td colSpan={7} className="py-10 text-center text-[#737373]">
                     Loading audit logs...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#626a76]">
+                  <td colSpan={7} className="py-10 text-center text-[#737373]">
                     No audit records found.
                   </td>
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.logId} className="border-b border-[#f0ede6] hover:bg-[#faf9f5]">
-                    <td className="py-2.5 px-3.5 whitespace-nowrap text-[#626a76]">
+                  <tr key={log.logId} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]">
+                    <td className="py-2.5 px-2.5 text-[#737373] text-[12px] max-w-[115px]">
                       {formatDateTimeIST(log.timestamp)}
                     </td>
-                    <td className="py-2.5 px-3.5 whitespace-nowrap font-medium text-[#20242b]">
+                    <td className="py-2.5 px-2.5 font-medium text-[#20242B]">
                       {log.adminUsername}
                     </td>
-                    <td className="py-2.5 px-3.5 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded bg-[#f7f5ef] border border-[#e8dfcb] text-[#7c510a] text-[10.5px] uppercase font-semibold">
+                    <td className="py-2.5 px-2.5 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-[4px] bg-[#F5F5F5] border border-[#E5E5E5] text-[#253775] text-[11px] uppercase font-medium">
                         {log.category}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3.5 font-medium text-[#20242b]">{log.action}</td>
-                    <td className="py-2.5 px-3.5 text-[#4f5661]">{log.affectedRecord || '—'}</td>
-                    <td className="py-2.5 px-3.5 max-w-[200px] truncate text-[#626a76]" title={summarizeValue(log.previousValue)}>
+                    <td className="py-2.5 px-2.5 font-medium text-[#20242B] max-w-[160px]">{log.action}</td>
+                    <td className="py-2.5 px-2.5 text-[#737373] max-w-[170px] truncate">{log.affectedRecord || '—'}</td>
+                    <td className="py-2.5 px-2.5 max-w-[130px] truncate text-[#737373]" title={summarizeValue(log.previousValue)}>
                       {summarizeValue(log.previousValue)}
                     </td>
-                    <td className="py-2.5 px-3.5 max-w-[220px] truncate text-[#20242b]" title={summarizeValue(log.newValue)}>
+                    <td className="py-2.5 px-2.5 max-w-[140px] truncate text-[#20242B]" title={summarizeValue(log.newValue)}>
                       {summarizeValue(log.newValue)}
                     </td>
                   </tr>

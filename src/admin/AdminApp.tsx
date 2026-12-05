@@ -35,8 +35,8 @@ type AdminTab =
   | 'activity'
   | 'settings';
 
-const GVK_LOGO_WHITE =
-  'https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-white.png?updatedAt=1796280973635';
+const GVK_LOGO_COLOR =
+  'https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-color.png?updatedAt=1796280973663';
 
 export default function AdminApp() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -51,7 +51,6 @@ export default function AdminApp() {
   const [enquiryRefreshTrigger, setEnquiryRefreshTrigger] = useState(0);
   const [targetBookingRef, setTargetBookingRef] = useState('');
 
-  // Auto-handle expired/revoked sessions on any 401
   useEffect(() => {
     setOnUnauthorizedHandler(() => {
       setAdmin(null);
@@ -60,7 +59,6 @@ export default function AdminApp() {
     });
   }, []);
 
-  // Verify existing HttpOnly cookie session on initial load
   useEffect(() => {
     let active = true;
     adminFetch<{
@@ -95,7 +93,7 @@ export default function AdminApp() {
       setOverviewData(res);
       setNewEnquiryCount(res.stats?.newEnquiries || 0);
     } catch {
-      // Handled by global 401/error handler if session ended
+      // Handled by global 401 handler
     } finally {
       setOverviewLoading(false);
     }
@@ -107,7 +105,7 @@ export default function AdminApp() {
     }
   }, [admin, fetchOverview]);
 
-  // Background polling (15s) to refresh live enquiry badge & dashboard without full page reload
+  // 15s polling for live unread enquiry badge and dashboard metrics
   useEffect(() => {
     if (!admin) return;
     const timer = setInterval(() => {
@@ -134,7 +132,7 @@ export default function AdminApp() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-[#f7f5ef] flex items-center justify-center font-['Lora',Georgia,serif] text-[#4f5661] text-[14px]">
+      <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center font-['Inter',sans-serif] text-[#737373] text-[14px]">
         Verifying administrator session...
       </div>
     );
@@ -173,24 +171,26 @@ export default function AdminApp() {
   const activeNavItem = navItems.find((n) => n.id === activeTab) || navItems[0];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#182653] text-white">
-      <div className="px-5 py-5 border-b border-white/15 flex items-center justify-between">
+    <div className="flex flex-col h-full bg-[#FFFFFF] border-r border-[#E5E5E5] text-[#20242B]">
+      {/* Brand Header */}
+      <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
         <div>
-          <img src={GVK_LOGO_WHITE} alt="GVK Resorts" className="h-9 w-auto object-contain" />
-          <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#e8dac7] mt-1.5">
-            Admin Console
+          <img src={GVK_LOGO_COLOR} alt="GVK Resorts" className="h-9 w-auto object-contain" />
+          <p className="text-[11px] uppercase tracking-[0.12em] text-[#253775] font-semibold mt-1.5">
+            Admin Panel
           </p>
         </div>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-1 text-white/80 hover:text-white cursor-pointer"
+          className="lg:hidden p-1.5 text-[#737373] hover:text-[#20242B] rounded-[4px] cursor-pointer"
           aria-label="Close navigation drawer"
         >
           <X className="size-5" />
         </button>
       </div>
 
+      {/* Navigation Links */}
       <nav aria-label="Admin Navigation" className="flex-1 p-3 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -203,21 +203,35 @@ export default function AdminApp() {
                 setActiveTab(item.id);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[4px] text-[13px] transition-colors cursor-pointer text-left ${
+              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[6px] text-[14px] transition-colors cursor-pointer text-left ${
                 isActive
-                  ? 'bg-[#7c510a] text-white font-medium'
-                  : 'text-white/85 hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#253775] text-[#FFFFFF] font-medium'
+                  : 'text-[#20242B] hover:bg-[#F5F5F5] font-normal'
               }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
-                <span className="text-[10.5px] font-mono opacity-65 shrink-0">{item.num}</span>
-                <Icon className="size-4 shrink-0" />
+                <span
+                  className={`text-[11px] font-mono shrink-0 ${
+                    isActive ? 'text-white/75' : 'text-[#737373]'
+                  }`}
+                >
+                  {item.num}
+                </span>
+                <Icon
+                  className={`size-4 shrink-0 ${
+                    isActive ? 'text-[#FFFFFF]' : 'text-[#737373]'
+                  }`}
+                />
                 <span className="truncate">{item.label}</span>
               </span>
               {typeof item.badge === 'number' && item.badge > 0 && (
                 <span
                   aria-label={`${item.badge} unread enquiries`}
-                  className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-[#fef3c7] text-[#92400e] shrink-0"
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded-full shrink-0 ${
+                    isActive
+                      ? 'bg-[#FFFFFF] text-[#253775]'
+                      : 'bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]'
+                  }`}
                 >
                   {item.badge}
                 </span>
@@ -227,13 +241,14 @@ export default function AdminApp() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-white/15">
+      {/* Logout Item */}
+      <div className="p-3 border-t border-[#E5E5E5]">
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-[13px] text-white/90 hover:bg-[#b91c1c] hover:text-white transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[6px] text-[14px] font-medium text-[#20242B] hover:bg-[#FFF5F5] hover:text-[#FF0008] transition-colors cursor-pointer"
         >
-          <span className="text-[10.5px] font-mono opacity-65">09</span>
+          <span className="text-[11px] font-mono text-[#737373]">09</span>
           <LogOut className="size-4 shrink-0" />
           <span>Logout</span>
         </button>
@@ -242,40 +257,40 @@ export default function AdminApp() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f7f5ef] text-[#20242b] font-['Lora',Georgia,serif] flex overflow-x-clip">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#20242B] font-['Inter',sans-serif] flex overflow-x-clip">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[260px] shrink-0 sticky top-0 h-screen">
+      <aside className="hidden lg:block w-[256px] shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer Sidebar */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-[270px] h-full shadow-2xl">{sidebarContent}</div>
+          <div className="w-[268px] h-full shadow-lg">{sidebarContent}</div>
           <div
-            className="flex-1 bg-black/50"
+            className="flex-1 bg-black/40"
             onClick={() => setMobileMenuOpen(false)}
           />
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white border-b border-[#d9dde3] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      {/* Main Workspace */}
+      <div className="flex-1 min-w-0 flex flex-col bg-[#FFFFFF]">
+        <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#E5E5E5] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-[4px] border border-[#d9dde3] text-[#20242b] cursor-pointer"
+              className="lg:hidden p-2 rounded-[6px] border border-[#E5E5E5] text-[#20242B] hover:bg-[#F5F5F5] cursor-pointer"
               aria-label="Open navigation menu"
             >
               <Menu className="size-4" />
             </button>
             <div className="min-w-0">
-              <p className="text-[10.5px] uppercase tracking-[0.15em] text-[#7c510a] font-semibold">
-                GVK Resorts · Admin Panel
+              <p className="text-[12px] font-medium text-[#253775] leading-none mb-1">
+                GVK Resorts Administration
               </p>
-              <h1 className="font-['Playfair_Display',Georgia,serif] text-[20px] sm:text-[22px] text-[#20242b] font-medium leading-tight truncate">
+              <h1 className="text-[24px] leading-[1.25] font-semibold text-[#20242B] truncate">
                 {activeNavItem.label}
               </h1>
             </div>
@@ -286,10 +301,10 @@ export default function AdminApp() {
               <button
                 type="button"
                 onClick={() => setActiveTab('enquiries')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fef3c7] border border-[#fde68a] text-[#92400e] text-[12px] font-medium cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] text-[13px] font-medium cursor-pointer"
               >
                 <MessageSquare className="size-3.5" />
-                <span>{newEnquiryCount} New Enquiry</span>
+                <span>{newEnquiryCount} New Enquiries</span>
               </button>
             )}
             <button
@@ -298,20 +313,20 @@ export default function AdminApp() {
                 fetchOverview();
                 if (activeTab === 'enquiries') setEnquiryRefreshTrigger((n) => n + 1);
               }}
-              className="p-2 border border-[#d9dde3] hover:border-[#7c510a] rounded-[4px] text-[#4f5661] cursor-pointer"
+              className="p-2 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] rounded-[6px] text-[#20242B] cursor-pointer"
               title="Refresh data"
               aria-label="Refresh dashboard data"
             >
               <RefreshCw className={`size-4 ${overviewLoading ? 'animate-spin' : ''}`} />
             </button>
-            <div className="hidden md:block text-right text-[12px] leading-tight">
-              <div className="font-semibold text-[#20242b]">{admin.username}</div>
-              <div className="text-[#626a76]">Asia/Kolkata (IST)</div>
+            <div className="hidden md:block text-right text-[13px] leading-tight pl-1 border-l border-[#E5E5E5]">
+              <div className="font-semibold text-[#20242B] pl-2">{admin.username}</div>
+              <div className="text-[12px] text-[#737373] pl-2">Asia/Kolkata (IST)</div>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto bg-[#FFFFFF]">
           {activeTab === 'overview' && (
             <OverviewSection
               data={overviewData}

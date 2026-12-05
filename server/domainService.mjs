@@ -323,13 +323,14 @@ export async function acquireAtomicDateLocks({
 
   try {
     for (const d of dateKeys) {
-      // Allow claiming an existing 'available' row OR an existing expired 'pending' hold OR matching holdOrderId
+      // Allow claiming an existing 'available' row, expired 'pending' hold, or a lock already owned by this bookingRef/holdOrderId
       const updateResult = await availCol.findOneAndUpdate(
         {
           date: d,
           $or: [
             { status: 'available' },
             { status: 'pending', holdExpiresAt: { $ne: '', $lte: nowIso } },
+            ...(bookingRef ? [{ bookingRef }] : []),
             ...(holdOrderId ? [{ status: 'pending', holdOrderId }] : []),
           ],
         },

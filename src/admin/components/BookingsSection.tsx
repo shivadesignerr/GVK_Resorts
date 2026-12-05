@@ -54,6 +54,8 @@ export default function BookingsSection({
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [rowFeedback, setRowFeedback] = useState('');
+  const [updatingRowRef, setUpdatingRowRef] = useState('');
 
   const [searchQ, setSearchQ] = useState('');
   const [dateFilter, setDateFilter] = useState('');
@@ -182,6 +184,32 @@ export default function BookingsSection({
       setDetailError(err?.message || 'Failed to update booking.');
     } finally {
       setSavingDetail(false);
+    }
+  };
+
+  const handleQuickRowStatus = async (booking: BookingRecord, targetStatus: BookingStatus) => {
+    if (targetStatus === booking.bookingStatus) return;
+    if (targetStatus === 'Cancelled') {
+      await openBookingDetail(booking.bookingRef);
+      setNextStatus('Cancelled');
+      return;
+    }
+
+    setUpdatingRowRef(booking.bookingRef);
+    setError('');
+    setRowFeedback('');
+    try {
+      await adminFetch(`/api/admin/bookings/${encodeURIComponent(booking.bookingRef)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ bookingStatus: targetStatus }),
+      });
+      setRowFeedback(`Booking ${booking.bookingRef} status updated to ${targetStatus}.`);
+      await loadBookings();
+      if (onDataChanged) onDataChanged();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to update booking status.');
+    } finally {
+      setUpdatingRowRef('');
     }
   };
 
@@ -330,6 +358,12 @@ export default function BookingsSection({
           {error}
         </div>
       )}
+      {rowFeedback && (
+        <div className="p-3 bg-[#F0FDF4] border border-[#16A34A]/30 rounded-[6px] text-[#16A34A] text-[13px] font-medium flex items-center gap-2">
+          <CheckCircle2 className="size-4 shrink-0" />
+          <span>{rowFeedback}</span>
+        </div>
+      )}
 
       {/* Bookings Table */}
       <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] overflow-hidden">
@@ -404,13 +438,21 @@ export default function BookingsSection({
                       </span>
                     </td>
                     <td className="py-2.5 px-2.5">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${
-                          statusBadge[b.bookingStatus] || ''
+                      <select
+                        aria-label={`Change status for ${b.bookingRef}`}
+                        value={b.bookingStatus}
+                        disabled={updatingRowRef === b.bookingRef}
+                        onChange={(e) => handleQuickRowStatus(b, e.target.value as BookingStatus)}
+                        className={`px-2 py-1 rounded-full text-[11.5px] font-medium border cursor-pointer outline-none ${
+                          statusBadge[b.bookingStatus] || 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5]'
                         }`}
                       >
-                        {b.bookingStatus}
-                      </span>
+                        {BOOKING_STATUS_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                     <td className="py-2.5 px-2.5 whitespace-nowrap text-right">
                       <button

@@ -671,21 +671,43 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
                 paymentStatus: patch.paymentStatus || existing.paymentStatus,
               },
             });
-          } else if (nextStatus === 'Confirmed' && existing.bookingStatus === 'Pending') {
+          } else if (nextStatus === 'Confirmed') {
             const dateKeys = expandDateRange(existing.date, existing.daysCount);
-            const lock = await acquireAtomicDateLocks({
-              dateKeys,
-              status: 'booked',
-              reason: 'Already Booked',
-              bookingRef: existing.bookingRef,
-              holdOrderId: existing.orderId || '',
-              updatedBy: adminName,
-            });
-            if (!lock.ok) {
-              return sendJson(res, 409, { ok: false, error: lock.error });
+            if (existing.bookingStatus === 'Cancelled') {
+              const lock = await acquireAtomicDateLocks({
+                dateKeys,
+                status: 'booked',
+                reason: 'Already Booked',
+                bookingRef: existing.bookingRef,
+                holdOrderId: existing.orderId || '',
+                updatedBy: adminName,
+              });
+              if (!lock.ok) {
+                return sendJson(res, 409, {
+                  ok: false,
+                  error: lock.error || 'Date is no longer available to re-confirm this cancelled booking.',
+                });
+              }
+            } else {
+              const lock = await acquireAtomicDateLocks({
+                dateKeys,
+                status: 'booked',
+                reason: 'Already Booked',
+                note: `Booking ${existing.bookingRef} confirmed`,
+                bookingRef: existing.bookingRef,
+                holdOrderId: existing.orderId || '',
+                holdExpiresAt: '',
+                updatedBy: adminName,
+              });
+              if (!lock.ok) {
+                return sendJson(res, 409, { ok: false, error: lock.error });
+              }
             }
             patch.bookingStatus = 'Confirmed';
             patch.status = 'Confirmed';
+            patch.cancellationReason = '';
+            patch.cancelledAt = '';
+            patch.cancelledBy = '';
             logsToWrite.push({
               action: 'Booking Status Updated',
               category: 'booking',
@@ -694,12 +716,48 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
               previousValue: existing.bookingStatus,
               newValue: 'Confirmed',
             });
-          } else if (nextStatus === 'Confirmed' && existing.bookingStatus === 'Cancelled') {
-            return sendJson(res, 400, {
-              ok: false,
-              error: 'Cancelled bookings cannot be directly reverted. Create a new booking if the date is available.',
+          } else if (nextStatus === 'Pending') {
+            const dateKeys = expandDateRange(existing.date, existing.daysCount);
+            const lock = await acquireAtomicDateLocks({
+              dateKeys,
+              status: 'pending',
+              reason: 'Pending Reservation',
+              note: `Booking ${existing.bookingRef} marked Pending`,
+              bookingRef: existing.bookingRef,
+              holdOrderId: existing.orderId || '',
+              holdExpiresAt: '',
+              updatedBy: adminName,
+            });
+            if (!lock.ok) {
+              return sendJson(res, 409, { ok: false, error: lock.error });
+            }
+            patch.bookingStatus = 'Pending';
+            patch.status = 'Pending';
+            logsToWrite.push({
+              action: 'Booking Status Updated',
+              category: 'booking',
+              affectedRecord: existing.bookingRef,
+              affectedId: existing.bookingRef,
+              previousValue: existing.bookingStatus,
+              newValue: 'Pending',
             });
           } else {
+            // Completed (or other valid transition)
+            if (nextStatus === 'Completed') {
+              const dateKeys = expandDateRange(existing.date, existing.daysCount);
+              await getAvailabilityCollection().updateMany(
+                { date: { $in: dateKeys }, bookingRef: existing.bookingRef },
+                {
+                  $set: {
+                    status: 'booked',
+                    reason: 'Completed Booking',
+                    holdExpiresAt: '',
+                    updatedBy: adminName,
+                    updatedAt: nowIso,
+                  },
+                }
+              );
+            }
             patch.bookingStatus = nextStatus;
             patch.status = nextStatus;
             logsToWrite.push({

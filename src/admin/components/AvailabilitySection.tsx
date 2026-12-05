@@ -56,6 +56,8 @@ export default function AvailabilitySection({
   const [blockReason, setBlockReason] = useState('Maintenance');
   const [blockNote, setBlockNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showBookingCancelBox, setShowBookingCancelBox] = useState(false);
+  const [bookingCancelReason, setBookingCancelReason] = useState('');
 
   const monthKey = `${monthCursor.year}-${String(monthCursor.month + 1).padStart(2, '0')}`;
 
@@ -111,11 +113,38 @@ export default function AvailabilitySection({
     setError('');
     setFeedback('');
     setSelectedDateKey(day.date);
+    setShowBookingCancelBox(false);
+    setBookingCancelReason('');
 
     if (multiMode && !day.isPast) {
       setSelectedMultiDates((prev) =>
         prev.includes(day.date) ? prev.filter((x) => x !== day.date) : [...prev, day.date].sort()
       );
+    }
+  };
+
+  const applyBookingStatusChange = async (
+    bookingRef: string,
+    bookingStatus: string,
+    extraPayload: Record<string, any> = {}
+  ) => {
+    setSubmitting(true);
+    setError('');
+    setFeedback('');
+    try {
+      await adminFetch(`/api/admin/bookings/${encodeURIComponent(bookingRef)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ bookingStatus, ...extraPayload }),
+      });
+      setShowBookingCancelBox(false);
+      setBookingCancelReason('');
+      setFeedback(`Booking ${bookingRef} updated to ${bookingStatus}.`);
+      await loadAvailability();
+      if (onDataChanged) onDataChanged();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to update booking status.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -429,30 +458,103 @@ export default function AvailabilitySection({
             {selectedDayInfo && (
               <>
                 {selectedDayInfo.booking ? (
-                  <div className="p-3.5 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-2 text-[13.5px]">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#253775]">Occupied by Full-Resort Booking</span>
-                      <span className="font-mono text-[12.5px] font-semibold text-[#253775]">
-                        {selectedDayInfo.booking.bookingRef}
-                      </span>
+                  <div className="space-y-3">
+                    <div className="p-3.5 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-2 text-[13.5px]">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-[#253775]">Occupied by Full-Resort Booking</span>
+                        <span className="font-mono text-[12.5px] font-semibold text-[#253775]">
+                          {selectedDayInfo.booking.bookingRef}
+                        </span>
+                      </div>
+                      <p className="text-[#20242B] font-medium">
+                        {selectedDayInfo.booking.guestName} · {selectedDayInfo.booking.phone}
+                      </p>
+                      <p className="text-[#737373] text-[13px]">
+                        {selectedDayInfo.booking.experienceTitle} · {selectedDayInfo.booking.guestCount} Guests ·{' '}
+                        {formatINR(selectedDayInfo.booking.amountPaid)} paid ({selectedDayInfo.booking.paymentStatus})
+                      </p>
+                      <p className="text-[12.5px] text-[#20242B]">
+                        Current Booking Status:{' '}
+                        <span className="font-semibold">{selectedDayInfo.booking.bookingStatus}</span>
+                      </p>
+                      {onOpenBookingRef && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenBookingRef(selectedDayInfo.booking!.bookingRef)}
+                          className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#253775] hover:underline cursor-pointer"
+                        >
+                          <Eye className="size-3.5" />
+                          <span>Open Full Booking Record</span>
+                        </button>
+                      )}
                     </div>
-                    <p className="text-[#20242B] font-medium">
-                      {selectedDayInfo.booking.guestName} · {selectedDayInfo.booking.phone}
-                    </p>
-                    <p className="text-[#737373] text-[13px]">
-                      {selectedDayInfo.booking.experienceTitle} · {selectedDayInfo.booking.guestCount} Guests ·{' '}
-                      {formatINR(selectedDayInfo.booking.amountPaid)} paid ({selectedDayInfo.booking.paymentStatus})
-                    </p>
-                    {onOpenBookingRef && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenBookingRef(selectedDayInfo.booking!.bookingRef)}
-                        className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#253775] hover:underline cursor-pointer"
-                      >
-                        <Eye className="size-3.5" />
-                        <span>View Associated Booking</span>
-                      </button>
-                    )}
+
+                    {/* Quick Booking Status Switcher directly inside Date Details */}
+                    <div className="p-3.5 rounded-[6px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-2.5">
+                      <p className="text-[13px] font-medium text-[#20242B]">
+                        Quick Change Booking Status
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {(['Confirmed', 'Pending', 'Completed'] as const).map((st) => {
+                          const isCurrent = selectedDayInfo.booking?.bookingStatus === st;
+                          return (
+                            <button
+                              key={st}
+                              type="button"
+                              disabled={submitting || isCurrent}
+                              onClick={() =>
+                                applyBookingStatusChange(selectedDayInfo.booking!.bookingRef, st)
+                              }
+                              className={`py-1.5 px-2.5 rounded-[6px] text-[12.5px] font-medium border cursor-pointer transition-colors ${
+                                isCurrent
+                                  ? st === 'Pending'
+                                    ? 'bg-[#D97706] text-[#FFFFFF] border-[#D97706]'
+                                    : st === 'Confirmed'
+                                    ? 'bg-[#16A34A] text-[#FFFFFF] border-[#16A34A]'
+                                    : 'bg-[#253775] text-[#FFFFFF] border-[#253775]'
+                                  : 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5] hover:border-[#253775]'
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => setShowBookingCancelBox((v) => !v)}
+                          className="py-1.5 px-2.5 rounded-[6px] text-[12.5px] font-medium border border-[#FF0008]/40 text-[#FF0008] hover:bg-[#FFF5F5] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+
+                      {showBookingCancelBox && (
+                        <div className="pt-2 border-t border-[#E5E5E5] space-y-2">
+                          <input
+                            type="text"
+                            value={bookingCancelReason}
+                            onChange={(e) => setBookingCancelReason(e.target.value)}
+                            placeholder="Cancellation reason (min 3 chars)"
+                            className="w-full border border-[#E5E5E5] focus:border-[#FF0008] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5] outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={submitting || bookingCancelReason.trim().length < 3}
+                            onClick={() =>
+                              applyBookingStatusChange(
+                                selectedDayInfo.booking!.bookingRef,
+                                'Cancelled',
+                                { cancellationReason: bookingCancelReason.trim() }
+                              )
+                            }
+                            className="w-full py-1.5 px-3 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[13px] font-medium rounded-[6px] cursor-pointer"
+                          >
+                            Confirm Cancel &amp; Release Date
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ) : selectedDayInfo.state === 'blocked' ? (
                   <div className="p-3.5 rounded-[6px] bg-[#FFF5F5] border border-[#FF0008]/30 space-y-1.5 text-[13.5px]">

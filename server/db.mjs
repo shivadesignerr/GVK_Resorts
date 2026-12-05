@@ -461,18 +461,30 @@ async function migrateExistingData(database) {
       }
     }
 
-    // Sync Confirmed bookings into booking_availability if not already present
-    if (normStatus === 'Confirmed' && dateKey) {
+    // Sync Confirmed / Pending bookings into booking_availability cleanly
+    if ((normStatus === 'Confirmed' || normStatus === 'Pending') && dateKey) {
       const dateKeys = expandDateRange(dateKey, daysCount);
+      const expectedAvailStatus = normStatus === 'Pending' ? 'pending' : 'booked';
+      const expectedReason = normStatus === 'Pending' ? 'Pending Reservation' : 'Already Booked';
       for (const dk of dateKeys) {
+        await availabilityCol.updateOne(
+          { date: dk, bookingRef: bkg.bookingRef },
+          {
+            $set: {
+              status: expectedAvailStatus,
+              reason: expectedReason,
+              updatedAt: bkg.updatedAt || bkg.createdAt || new Date().toISOString(),
+            },
+          }
+        );
         await availabilityCol.updateOne(
           { date: dk },
           {
             $setOnInsert: {
               date: dk,
-              status: 'booked',
-              reason: 'Already Booked',
-              note: `Confirmed booking ${bkg.bookingRef || ''}`.trim(),
+              status: expectedAvailStatus,
+              reason: expectedReason,
+              note: `${normStatus} booking ${bkg.bookingRef || ''}`.trim(),
               bookingRef: bkg.bookingRef || '',
               updatedBy: 'system:migration',
               updatedAt: bkg.createdAt || new Date().toISOString(),

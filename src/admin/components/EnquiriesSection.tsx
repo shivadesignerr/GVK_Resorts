@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, Eye, Trash2, PhoneCall, X, CheckCircle2, MessageSquare } from 'lucide-react';
+import {
+  Search,
+  Eye,
+  Trash2,
+  PhoneCall,
+  X,
+  CheckCircle2,
+  MessageSquare,
+  SlidersHorizontal,
+  Mail,
+} from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatShortDate } from '../api';
 import type { EnquiryRecord, EnquiryStatus, EnquiryType } from '../types';
 
@@ -26,12 +36,12 @@ const ENQUIRY_STATUSES: EnquiryStatus[] = [
   'Closed',
 ];
 
-const statusPill: Record<string, string> = {
-  New: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40',
-  Contacted: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40',
-  'In Progress': 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40',
-  Resolved: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40',
-  Closed: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]',
+const statusMeta: Record<string, { badge: string; dot: string }> = {
+  New: { badge: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40', dot: 'bg-[#D97706]' },
+  Contacted: { badge: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40', dot: 'bg-[#253775]' },
+  'In Progress': { badge: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40', dot: 'bg-[#253775]' },
+  Resolved: { badge: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40', dot: 'bg-[#16A34A]' },
+  Closed: { badge: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]', dot: 'bg-[#737373]' },
 };
 
 export default function EnquiriesSection({
@@ -137,158 +147,190 @@ export default function EnquiriesSection({
     }
   };
 
+  const hasFilters = Boolean(searchQ.trim() || typeFilter !== 'ALL' || statusFilter !== 'ALL');
+
   return (
     <div className="space-y-4 text-[14px]">
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-        <div className="md:col-span-6 relative">
-          <Search className="size-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQ}
-            onChange={(e) => setSearchQ(e.target.value)}
-            placeholder="Search by customer name, phone, or enquiry ID..."
-            className="w-full pl-9 pr-3 py-2 border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] text-[14px] outline-none"
-          />
+      {/* Filter Toolbar */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#737373]">
+            <SlidersHorizontal className="size-3.5 text-[#253775]" />
+            <span>Filter Enquiries</span>
+          </div>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQ('');
+                setTypeFilter('ALL');
+                setStatusFilter('ALL');
+              }}
+              className="text-[12.5px] font-medium text-[#253775] hover:underline cursor-pointer"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
-        <div className="md:col-span-3">
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by enquiry type"
-            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[13px] bg-[#F5F5F5] outline-none"
-          >
-            <option value="ALL">All Enquiry Types</option>
-            {ENQUIRY_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="md:col-span-3">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filter by enquiry status"
-            className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[13px] bg-[#F5F5F5] outline-none"
-          >
-            <option value="ALL">All Statuses</option>
-            {ENQUIRY_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div className="md:col-span-6 relative">
+            <Search className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQ}
+              onChange={(e) => setSearchQ(e.target.value)}
+              placeholder="Search by customer name, phone, or enquiry ID..."
+              className="w-full h-10 pl-10 pr-3 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+            />
+          </div>
+          <div className="md:col-span-3">
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              aria-label="Filter by enquiry type"
+              className="w-full h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition cursor-pointer"
+            >
+              <option value="ALL">All Enquiry Types</option>
+              {ENQUIRY_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter by enquiry status"
+              className="w-full h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition cursor-pointer"
+            >
+              <option value="ALL">All Statuses</option>
+              {ENQUIRY_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-[6px] text-[#FF0008] text-[13px] font-medium">
+        <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-xl text-[#FF0008] text-[13px] font-medium">
           {error}
         </div>
       )}
 
-      {/* Compact Responsive Table (fits neatly inside 1440px) */}
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] overflow-hidden">
+      {/* Enquiries Data Table */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13px]">
-            <thead className="bg-[#F5F5F5] border-b border-[#E5E5E5] text-[12px] font-medium text-[#737373]">
+            <thead className="bg-[#F5F5F5]/80 border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] font-semibold text-[#737373]">
               <tr>
-                <th className="py-2.5 px-2.5 font-medium">Enquiry ID</th>
-                <th className="py-2.5 px-2.5 font-medium">Customer</th>
-                <th className="py-2.5 px-2.5 font-medium">Type</th>
-                <th className="py-2.5 px-2.5 font-medium">Message</th>
-                <th className="py-2.5 px-2.5 font-medium">Submitted</th>
-                <th className="py-2.5 px-2.5 font-medium">Status</th>
-                <th className="py-2.5 px-2.5 font-medium text-right">Actions</th>
+                <th className="py-3 px-2.5">Enquiry ID</th>
+                <th className="py-3 px-2.5">Customer</th>
+                <th className="py-3 px-2.5">Type</th>
+                <th className="py-3 px-2.5">Message</th>
+                <th className="py-3 px-2.5">Submitted</th>
+                <th className="py-3 px-2.5">Status</th>
+                <th className="py-3 px-2.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#737373]">
+                  <td colSpan={7} className="py-12 text-center text-[#737373]">
                     Loading enquiries...
                   </td>
                 </tr>
               ) : enquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#737373]">
+                  <td colSpan={7} className="py-12 text-center text-[#737373]">
                     No enquiries match the selected filters.
                   </td>
                 </tr>
               ) : (
-                enquiries.map((enq) => (
-                  <tr key={enq.enquiryRef} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]">
-                    <td className="py-2.5 px-2.5 font-mono text-[12px] font-semibold text-[#253775]">
-                      {enq.enquiryRef}
-                      {enq.followUpDate && (
-                        <div className="text-[11px] font-sans font-normal text-[#737373]">
-                          Follow-up: {formatShortDate(enq.followUpDate)}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-2.5 max-w-[180px]">
-                      <div className="font-medium text-[#20242B] truncate">{enq.fullName}</div>
-                      <div className="text-[12px] text-[#737373]">{enq.phone}</div>
-                      <div className="text-[11.5px] text-[#737373] truncate">{enq.email}</div>
-                    </td>
-                    <td className="py-2.5 px-2.5 max-w-[120px] text-[#737373] text-[12.5px]">
-                      {enq.enquiryType || 'General Enquiry'}
-                    </td>
-                    <td className="py-2.5 px-2.5 max-w-[165px]">
-                      <p className="line-clamp-2 text-[#20242B] m-0">{enq.message}</p>
-                    </td>
-                    <td className="py-2.5 px-2.5 text-[#737373] text-[12px] max-w-[115px]">
-                      {formatDateTimeIST(enq.createdAt)}
-                    </td>
-                    <td className="py-2.5 px-2.5 whitespace-nowrap">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[11.5px] font-medium border ${
-                          statusPill[enq.status] || ''
-                        }`}
-                      >
-                        {enq.status}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-2.5 whitespace-nowrap text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        {enq.status === 'New' && (
+                enquiries.map((enq) => {
+                  const pill = statusMeta[enq.status] || statusMeta.Closed;
+                  return (
+                    <tr
+                      key={enq.enquiryRef}
+                      className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/65 transition-colors"
+                    >
+                      <td className="py-3 px-2.5 font-mono text-[12px] font-semibold text-[#253775]">
+                        {enq.enquiryRef}
+                        {enq.followUpDate && (
+                          <div className="text-[11px] font-sans font-normal text-[#737373] mt-0.5">
+                            Follow-up: {formatShortDate(enq.followUpDate)}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-2.5 max-w-[170px]">
+                        <div className="font-semibold text-[#20242B] truncate">{enq.fullName}</div>
+                        <div className="text-[12px] text-[#737373] tabular-nums">{enq.phone}</div>
+                        <div className="text-[11.5px] text-[#737373] truncate">{enq.email}</div>
+                      </td>
+                      <td className="py-3 px-2.5 max-w-[115px] text-[#737373] text-[12.5px]">
+                        {enq.enquiryType || 'General Enquiry'}
+                      </td>
+                      <td className="py-3 px-2.5 max-w-[160px]">
+                        <p className="line-clamp-2 text-[#20242B] m-0 text-[12.5px] leading-relaxed">
+                          {enq.message}
+                        </p>
+                      </td>
+                      <td className="py-3 px-2.5 text-[#737373] text-[12px] max-w-[110px]">
+                        {formatDateTimeIST(enq.createdAt)}
+                      </td>
+                      <td className="py-3 px-2.5 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11.5px] font-medium border ${pill.badge}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${pill.dot}`} />
+                          <span>{enq.status}</span>
+                        </span>
+                      </td>
+                      <td className="py-3 px-2.5 whitespace-nowrap text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          {enq.status === 'New' && (
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() =>
+                                handlePatchEnquiry(
+                                  enq.enquiryRef,
+                                  { status: 'Contacted' },
+                                  'Enquiry marked as Contacted.'
+                                )
+                              }
+                              className="px-2.5 py-1.5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] rounded-lg text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                            >
+                              <PhoneCall className="size-3" />
+                              <span>Mark Contacted</span>
+                            </button>
+                          )}
                           <button
                             type="button"
-                            disabled={saving}
-                            onClick={() =>
-                              handlePatchEnquiry(
-                                enq.enquiryRef,
-                                { status: 'Contacted' },
-                                'Enquiry marked as Contacted.'
-                              )
-                            }
-                            className="px-2.5 py-1 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                            onClick={() => openModal(enq)}
+                            className="px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] text-[#20242B] rounded-lg text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors"
                           >
-                            <PhoneCall className="size-3" />
-                            <span>Mark Contacted</span>
+                            <Eye className="size-3.5 text-[#253775]" />
+                            <span>Open</span>
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openModal(enq)}
-                          className="px-2.5 py-1 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] text-[#20242B] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Eye className="size-3.5 text-[#253775]" />
-                          <span>Open</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteRef(enq.enquiryRef)}
-                          className="p-1.5 border border-[#FF0008]/35 text-[#FF0008] hover:bg-[#FFF5F5] rounded-[6px] cursor-pointer"
-                          aria-label={`Delete enquiry ${enq.enquiryRef}`}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteRef(enq.enquiryRef)}
+                            className="p-1.5 border border-[#FF0008]/30 text-[#FF0008] hover:bg-[#FFF5F5] rounded-lg cursor-pointer transition-colors"
+                            aria-label={`Delete enquiry ${enq.enquiryRef}`}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -297,11 +339,13 @@ export default function EnquiriesSection({
 
       {/* Enquiry Detail Modal */}
       {selectedEnq && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] max-w-[640px] w-full max-h-[90vh] flex flex-col shadow-xl">
-            <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl max-w-[640px] w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between bg-[#FFFFFF]">
               <div>
-                <p className="text-[12px] font-medium text-[#253775]">{selectedEnq.enquiryRef}</p>
+                <p className="text-[12px] font-mono font-semibold text-[#253775]">
+                  {selectedEnq.enquiryRef}
+                </p>
                 <h3 className="text-[18px] font-semibold text-[#20242B]">
                   {selectedEnq.fullName}
                 </h3>
@@ -309,33 +353,36 @@ export default function EnquiriesSection({
               <button
                 type="button"
                 onClick={() => setSelectedEnq(null)}
-                className="p-1 text-[#737373] hover:text-[#20242B] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#737373] hover:text-[#20242B] hover:bg-[#F5F5F5] cursor-pointer transition-colors"
+                aria-label="Close enquiry modal"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <div className="p-5 overflow-y-auto space-y-4 text-[14px]">
+            <div className="p-6 overflow-y-auto space-y-5 text-[14px]">
               {feedback && (
-                <div className="p-2.5 rounded-[6px] bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] flex items-center gap-2 text-[13px]">
+                <div className="p-3 rounded-lg bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] flex items-center gap-2 text-[13px] font-medium">
                   <CheckCircle2 className="size-4 shrink-0" />
                   <span>{feedback}</span>
                 </div>
               )}
 
-              <div className="p-4 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-1.5">
-                <div className="flex flex-wrap justify-between gap-2 text-[13.5px]">
-                  <span>
+              <div className="p-4 rounded-xl bg-[#F5F5F5] border border-[#E5E5E5] space-y-2.5">
+                <div className="flex flex-wrap justify-between gap-2 text-[13px] text-[#20242B]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <PhoneCall className="size-3.5 text-[#253775]" />
                     <strong>Phone:</strong> {selectedEnq.phone}
                   </span>
-                  <span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Mail className="size-3.5 text-[#253775]" />
                     <strong>Email:</strong> {selectedEnq.email}
                   </span>
                 </div>
                 <div className="text-[12px] text-[#737373]">
                   Submitted {formatDateTimeIST(selectedEnq.createdAt)}
                 </div>
-                <div className="pt-2 border-t border-[#E5E5E5] text-[#20242B]">
+                <div className="pt-2.5 border-t border-[#E5E5E5] text-[#20242B] leading-relaxed">
                   <MessageSquare className="size-3.5 inline mr-1.5 text-[#253775]" />
                   {selectedEnq.message}
                 </div>
@@ -343,11 +390,13 @@ export default function EnquiriesSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[13px] font-medium mb-1">Enquiry Status</label>
+                  <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                    Enquiry Status
+                  </label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as EnquiryStatus)}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-2.5 py-2 bg-[#F5F5F5] text-[14px]"
+                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-2.5 bg-[#FFFFFF] text-[13.5px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                   >
                     {ENQUIRY_STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -357,11 +406,13 @@ export default function EnquiriesSection({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium mb-1">Enquiry Type</label>
+                  <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                    Enquiry Type
+                  </label>
                   <select
                     value={editType}
                     onChange={(e) => setEditType(e.target.value as EnquiryType)}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-2.5 py-2 bg-[#F5F5F5] text-[14px]"
+                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-2.5 bg-[#FFFFFF] text-[13.5px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                   >
                     {ENQUIRY_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -371,24 +422,28 @@ export default function EnquiriesSection({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium mb-1">Follow-Up Date</label>
+                  <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                    Follow-Up Date
+                  </label>
                   <input
                     type="date"
                     value={followUpDate}
                     onChange={(e) => setFollowUpDate(e.target.value)}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-2.5 py-2 bg-[#F5F5F5] text-[14px]"
+                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-2.5 bg-[#FFFFFF] text-[13.5px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium mb-1">Add Internal Note</label>
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                  Add Internal Note
+                </label>
                 <textarea
                   rows={2}
                   value={internalNote}
                   onChange={(e) => setInternalNote(e.target.value)}
                   placeholder="Call outcome, requested package details, follow-up plan..."
-                  className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5] text-[14px]"
+                  className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#FFFFFF] text-[14px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                 />
               </div>
 
@@ -408,24 +463,27 @@ export default function EnquiriesSection({
                       'Enquiry updated cleanly.'
                     )
                   }
-                  className="px-5 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2.5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer disabled:opacity-60 transition-colors shadow-xs"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-[#E5E5E5]">
-                <h4 className="font-semibold text-[#20242B] text-[14px] mb-2">
+              <div className="pt-4 border-t border-[#E5E5E5]">
+                <h4 className="font-semibold text-[#20242B] text-[14px] mb-2.5">
                   Internal Notes ({selectedEnq.notes?.length || 0})
                 </h4>
                 {!selectedEnq.notes?.length ? (
                   <p className="text-[13px] text-[#737373]">No notes recorded yet.</p>
                 ) : (
-                  <div className="space-y-2 max-h-[150px] overflow-y-auto">
+                  <div className="space-y-2 max-h-[160px] overflow-y-auto">
                     {selectedEnq.notes.map((n) => (
-                      <div key={n.noteId} className="p-2.5 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] text-[13px]">
+                      <div
+                        key={n.noteId}
+                        className="p-3 rounded-lg bg-[#F5F5F5] border border-[#E5E5E5] text-[13px]"
+                      >
                         <p className="text-[#20242B]">{n.content}</p>
-                        <p className="text-[11.5px] text-[#737373] mt-0.5">
+                        <p className="text-[11.5px] text-[#737373] mt-1">
                           {n.authorUsername} · {formatDateTimeIST(n.createdAt)}
                         </p>
                       </div>
@@ -440,20 +498,21 @@ export default function EnquiriesSection({
 
       {/* Delete Confirmation Modal */}
       {confirmDeleteRef && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] max-w-[420px] w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl max-w-[420px] w-full p-6 space-y-4 shadow-2xl">
             <h3 className="text-[18px] font-semibold text-[#20242B]">
               Confirm Enquiry Deletion
             </h3>
-            <p className="text-[14px] text-[#737373]">
+            <p className="text-[14px] text-[#737373] leading-relaxed">
               Are you sure you want to permanently delete enquiry{' '}
-              <strong className="font-mono text-[#20242B]">{confirmDeleteRef}</strong>? This deletion will be recorded in the Activity Log.
+              <strong className="font-mono text-[#20242B]">{confirmDeleteRef}</strong>? This deletion
+              will be recorded in the Activity Log.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setConfirmDeleteRef(null)}
-                className="px-4 py-2 border border-[#E5E5E5] rounded-[6px] text-[14px] font-medium cursor-pointer"
+                className="px-4 py-2 border border-[#E5E5E5] hover:bg-[#F5F5F5] rounded-lg text-[14px] font-medium text-[#20242B] cursor-pointer transition-colors"
               >
                 Cancel
               </button>
@@ -461,7 +520,7 @@ export default function EnquiriesSection({
                 type="button"
                 disabled={saving}
                 onClick={() => handleDeleteEnquiry(confirmDeleteRef)}
-                className="px-4 py-2 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] rounded-[6px] text-[14px] font-medium cursor-pointer"
+                className="px-4 py-2 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] rounded-lg text-[14px] font-medium cursor-pointer transition-colors shadow-xs"
               >
                 Delete Enquiry
               </button>

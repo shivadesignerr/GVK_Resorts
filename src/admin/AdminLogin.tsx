@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Lock, User, Eye, EyeOff, ShieldCheck, AlertCircle, KeyRound, ArrowLeft } from 'lucide-react';
+import {
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  AlertCircle,
+  KeyRound,
+  ArrowLeft,
+  CalendarCheck,
+  CalendarDays,
+  MessageSquare,
+} from 'lucide-react';
 import { adminFetch, setAdminCsrfToken } from './api';
 import type { AdminUser } from './types';
 
@@ -10,6 +22,8 @@ interface AdminLoginProps {
 
 const GVK_LOGO_COLOR =
   'https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-color.png?updatedAt=1796280973663';
+const GVK_LOGO_WHITE =
+  'https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-white.png?updatedAt=1796280973635';
 
 export default function AdminLogin({ onLoginSuccess, sessionNotice }: AdminLoginProps) {
   const [username, setUsername] = useState('');
@@ -18,7 +32,6 @@ export default function AdminLogin({ onLoginSuccess, sessionNotice }: AdminLogin
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Password Reset State
   const [mode, setMode] = useState<'login' | 'forgot' | 'reset'>('login');
   const [resetUsername, setResetUsername] = useState('');
   const [resetCode, setResetCode] = useState('');
@@ -116,131 +129,143 @@ export default function AdminLogin({ onLoginSuccess, sessionNotice }: AdminLogin
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] flex flex-col justify-center items-center px-4 py-10 font-['Inter',sans-serif] text-[#20242B]">
-      <div className="w-full max-w-[420px]">
-        {/* Brand Header */}
-        <div className="flex flex-col items-center text-center mb-6">
-          <img
-            src={GVK_LOGO_COLOR}
-            alt="GVK Resorts"
-            className="h-11 w-auto object-contain mb-3"
-          />
-          <span className="text-[11px] tracking-[0.14em] uppercase text-[#253775] font-semibold">
-            Admin Console
-          </span>
-          <h1 className="text-[24px] leading-[1.3] font-semibold text-[#20242B] mt-1">
-            GVK Resorts Administration
-          </h1>
+    <div className="min-h-screen bg-[#FFFFFF] font-['Inter',sans-serif] text-[#20242B] grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Brand Architecture Panel (Desktop / Laptop) */}
+      <div className="hidden lg:flex lg:col-span-5 bg-[#253775] text-[#FFFFFF] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+        <div className="space-y-8 relative z-10">
+          <div className="flex items-center justify-between">
+            <img src={GVK_LOGO_WHITE} alt="GVK Resorts" className="h-10 w-auto object-contain" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[12px] font-medium text-white/90">
+              <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+              IST Sync Active
+            </span>
+          </div>
+
+          <div className="pt-6 space-y-3">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/75">
+              Hospitality Control Suite
+            </p>
+            <h2 className="text-[28px] leading-[1.25] font-semibold tracking-[-0.02em] text-[#FFFFFF]">
+              Manage full-resort bookings, live availability, and guest enquiries in one place.
+            </h2>
+            <p className="text-[14px] leading-[1.6] text-white/75 max-w-[40ch]">
+              Every reservation, blocked date, payment transaction, and enquiry updates in real time with the public booking website.
+            </p>
+          </div>
         </div>
 
-        {/* Minimal White Card */}
-        <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] shadow-xs overflow-hidden">
-          <div className="h-[3px] bg-[#253775] w-full" />
-
-          <div className="p-6 sm:p-7">
-            {sessionNotice && mode === 'login' && (
-              <div className="mb-4 p-3 rounded-[6px] bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] text-[13px] font-medium flex items-start gap-2">
-                <AlertCircle className="size-4 shrink-0 mt-0.5" />
-                <span>{sessionNotice}</span>
-              </div>
-            )}
-
-            {resetStatus && mode === 'login' && (
-              <div className="mb-4 p-3 rounded-[6px] bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] text-[13px] font-medium">
-                {resetStatus}
-              </div>
-            )}
-
-            {mode === 'login' && (
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="mb-1">
-                  <h2 className="text-[18px] font-semibold text-[#20242B]">
-                    Administrator Sign In
-                  </h2>
-                  <p className="text-[14px] text-[#737373] mt-0.5">
-                    Sign in to manage bookings, availability, and enquiries.
-                  </p>
+        <div className="space-y-3 relative z-10">
+          {[
+            {
+              icon: CalendarDays,
+              title: 'Full-Resort Availability Calendar',
+              desc: 'Instant blocking and conflict-proof atomic locks in Asia/Kolkata.',
+            },
+            {
+              icon: CalendarCheck,
+              title: 'Booking & Payment Tracking',
+              desc: 'Track confirmed stays, balances, refunds, and manual entries.',
+            },
+            {
+              icon: MessageSquare,
+              title: 'Enquiry & Customer Pipeline',
+              desc: 'Follow up with guests and inspect full reservation history.',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/8 border border-white/12"
+              >
+                <div className="w-9 h-9 rounded-lg bg-white/12 flex items-center justify-center shrink-0">
+                  <Icon className="size-4 text-[#FFFFFF]" />
                 </div>
-
                 <div>
-                  <label
-                    htmlFor="admin-username"
-                    className="block text-[13px] font-medium text-[#20242B] mb-1.5"
-                  >
-                    Username
-                  </label>
-                  <div className="flex items-center border border-[#E5E5E5] focus-within:border-[#253775] rounded-[6px] bg-[#F5F5F5] px-3 py-2.5 transition-colors">
-                    <User className="size-4 text-[#737373] mr-2.5 shrink-0" />
-                    <input
-                      id="admin-username"
-                      type="text"
-                      autoComplete="username"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="Enter administrator username"
-                      className="w-full bg-transparent text-[14px] text-[#20242B] outline-none placeholder:text-[#737373]"
-                      required
-                    />
-                  </div>
+                  <p className="text-[13.5px] font-semibold text-[#FFFFFF]">{item.title}</p>
+                  <p className="text-[12.5px] text-white/70 mt-0.5">{item.desc}</p>
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
-                <div>
+      {/* Right Sign-In Form Surface */}
+      <div className="lg:col-span-7 flex flex-col justify-center items-center px-5 py-10 sm:px-10 bg-[#FFFFFF]">
+        <div className="w-full max-w-[400px] space-y-6">
+          {/* Mobile / Compact Logo Header */}
+          <div className="flex flex-col items-start gap-2">
+            <img
+              src={GVK_LOGO_COLOR}
+              alt="GVK Resorts"
+              className="h-10 w-auto object-contain lg:hidden mb-1"
+            />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F5F5] border border-[#E5E5E5] text-[12px] font-medium text-[#253775]">
+              <ShieldCheck className="size-3.5" />
+              GVK Resorts Admin Console
+            </span>
+            <h1 className="text-[24px] leading-[1.25] font-semibold tracking-[-0.02em] text-[#20242B]">
+              {mode === 'login'
+                ? 'Administrator Sign In'
+                : mode === 'forgot'
+                ? 'Reset Admin Password'
+                : 'Verify Reset Code'}
+            </h1>
+            <p className="text-[14px] text-[#737373]">
+              {mode === 'login'
+                ? 'Enter your administrator credentials to access the workspace.'
+                : mode === 'forgot'
+                ? 'We will send a 6-digit verification code to your configured resort email.'
+                : 'Enter the code from your email and choose a new strong password.'}
+            </p>
+          </div>
+
+          {sessionNotice && mode === 'login' && (
+            <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] text-[13px] font-medium flex items-start gap-2.5">
+              <AlertCircle className="size-4 shrink-0 mt-0.5" />
+              <span>{sessionNotice}</span>
+            </div>
+          )}
+
+          {resetStatus && mode === 'login' && (
+            <div className="p-3.5 rounded-lg bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] text-[13px] font-medium">
+              {resetStatus}
+            </div>
+          )}
+
+          {mode === 'login' && (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-username"
+                  className="block text-[13px] font-medium text-[#20242B] mb-1.5"
+                >
+                  Username
+                </label>
+                <div className="flex items-center h-11 border border-[#E5E5E5] focus-within:border-[#253775] focus-within:ring-4 focus-within:ring-[#253775]/10 rounded-lg bg-[#F5F5F5]/60 px-3.5 transition-all">
+                  <User className="size-4 text-[#737373] mr-2.5 shrink-0" />
+                  <input
+                    id="admin-username"
+                    type="text"
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="GVK_Resorts"
+                    className="w-full bg-transparent text-[14px] text-[#20242B] outline-none placeholder:text-[#737373]"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="admin-password"
-                    className="block text-[13px] font-medium text-[#20242B] mb-1.5"
+                    className="block text-[13px] font-medium text-[#20242B]"
                   >
                     Password
                   </label>
-                  <div className="flex items-center border border-[#E5E5E5] focus-within:border-[#253775] rounded-[6px] bg-[#F5F5F5] px-3 py-2.5 transition-colors">
-                    <Lock className="size-4 text-[#737373] mr-2.5 shrink-0" />
-                    <input
-                      id="admin-password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter password"
-                      className="w-full bg-transparent text-[14px] text-[#20242B] outline-none placeholder:text-[#737373]"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((p) => !p)}
-                      className="text-[#737373] hover:text-[#20242B] ml-2 cursor-pointer"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {error && (
-                  <div
-                    role="alert"
-                    className="p-3 rounded-[6px] bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px] font-medium flex items-start gap-2"
-                  >
-                    <AlertCircle className="size-4 shrink-0 mt-0.5" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-2.5 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-60 text-[#FFFFFF] text-[14px] font-medium rounded-[6px] transition-colors cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <ShieldCheck className="size-4" />
-                  <span>{isSubmitting ? 'Verifying...' : 'Sign In'}</span>
-                </button>
-
-                <div className="pt-2 flex items-center justify-between text-[13px] border-t border-[#E5E5E5]">
-                  <a
-                    href="/"
-                    className="text-[#737373] hover:text-[#20242B] no-underline flex items-center gap-1"
-                  >
-                    <ArrowLeft className="size-3.5" />
-                    <span>Public Website</span>
-                  </a>
                   <button
                     type="button"
                     onClick={() => {
@@ -249,123 +274,164 @@ export default function AdminLogin({ onLoginSuccess, sessionNotice }: AdminLogin
                       setResetError('');
                       setResetStatus('');
                     }}
-                    className="text-[#253775] hover:underline font-medium cursor-pointer"
+                    className="text-[12.5px] font-medium text-[#253775] hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
                 </div>
-              </form>
-            )}
-
-            {mode === 'forgot' && (
-              <form onSubmit={handleRequestReset} className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <KeyRound className="size-5 text-[#253775]" />
-                  <h2 className="text-[18px] font-semibold text-[#20242B]">
-                    Reset Admin Password
-                  </h2>
+                <div className="flex items-center h-11 border border-[#E5E5E5] focus-within:border-[#253775] focus-within:ring-4 focus-within:ring-[#253775]/10 rounded-lg bg-[#F5F5F5]/60 px-3.5 transition-all">
+                  <Lock className="size-4 text-[#737373] mr-2.5 shrink-0" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full bg-transparent text-[14px] text-[#20242B] outline-none placeholder:text-[#737373]"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    className="text-[#737373] hover:text-[#20242B] ml-2 cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
                 </div>
-                <p className="text-[14px] text-[#737373]">
-                  Enter your username to send a 6-digit verification code to your configured resort admin email.
-                </p>
+              </div>
 
-                <div>
-                  <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
-                    Administrator Username
-                  </label>
+              {error && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px] font-medium flex items-start gap-2.5"
+                >
+                  <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-11 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-60 text-[#FFFFFF] text-[14px] font-semibold rounded-lg shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <ShieldCheck className="size-4" />
+                <span>{isSubmitting ? 'Signing In...' : 'Sign In to Dashboard'}</span>
+              </button>
+
+              <div className="pt-4 border-t border-[#E5E5E5] flex items-center justify-between text-[13px]">
+                <a
+                  href="/"
+                  className="text-[#737373] hover:text-[#20242B] no-underline inline-flex items-center gap-1.5 font-medium"
+                >
+                  <ArrowLeft className="size-3.5" />
+                  <span>Return to Public Website</span>
+                </a>
+                <span className="text-[12px] text-[#737373]">Protected Session</span>
+              </div>
+            </form>
+          )}
+
+          {mode === 'forgot' && (
+            <form onSubmit={handleRequestReset} className="space-y-4">
+              <div>
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                  Administrator Username
+                </label>
+                <div className="flex items-center h-11 border border-[#E5E5E5] focus-within:border-[#253775] focus-within:ring-4 focus-within:ring-[#253775]/10 rounded-lg bg-[#F5F5F5]/60 px-3.5">
+                  <KeyRound className="size-4 text-[#737373] mr-2.5 shrink-0" />
                   <input
                     type="text"
                     value={resetUsername}
                     onChange={(e) => setResetUsername(e.target.value)}
                     placeholder="GVK_Resorts"
-                    className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] px-3 py-2.5 text-[14px] outline-none"
+                    className="w-full bg-transparent text-[14px] text-[#20242B] outline-none"
                     required
                   />
                 </div>
+              </div>
 
-                {resetError && (
-                  <p className="text-[13px] text-[#FF0008] bg-[#FFF5F5] border border-[#FF0008]/30 p-2.5 rounded-[6px]">
-                    {resetError}
-                  </p>
-                )}
+              {resetError && (
+                <p className="text-[13px] text-[#FF0008] bg-[#FFF5F5] border border-[#FF0008]/30 p-3 rounded-lg">
+                  {resetError}
+                </p>
+              )}
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-2.5 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] transition-colors cursor-pointer"
-                >
-                  {isSubmitting ? 'Sending Code...' : 'Send Verification Code'}
-                </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-11 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
+              >
+                {isSubmitting ? 'Sending Code...' : 'Send Verification Code'}
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="w-full py-1.5 text-[13px] text-[#737373] hover:text-[#20242B] cursor-pointer"
-                >
-                  ← Back to Sign In
-                </button>
-              </form>
-            )}
+              <button
+                type="button"
+                onClick={() => setMode('login')}
+                className="w-full py-2 text-[13px] font-medium text-[#737373] hover:text-[#20242B] cursor-pointer"
+              >
+                ← Back to Sign In
+              </button>
+            </form>
+          )}
 
-            {mode === 'reset' && (
-              <form onSubmit={handleConfirmReset} className="space-y-4">
-                <h2 className="text-[18px] font-semibold text-[#20242B]">
-                  Enter Verification Code
-                </h2>
-                {resetStatus && (
-                  <p className="text-[13px] text-[#16A34A] bg-[#F0FDF4] border border-[#BBF7D0] p-2.5 rounded-[6px]">
-                    {resetStatus}
-                  </p>
-                )}
-                <div>
-                  <label className="block text-[13px] font-medium text-[#20242B] mb-1">
-                    6-Digit Verification Code
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={8}
-                    value={resetCode}
-                    onChange={(e) => setResetCode(e.target.value)}
-                    placeholder="Enter 6-digit code"
-                    className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] px-3 py-2.5 text-[14px] outline-none font-mono"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium text-[#20242B] mb-1">
-                    New Password (min 8 characters)
-                  </label>
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Enter strong password"
-                    className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] px-3 py-2.5 text-[14px] outline-none"
-                    required
-                  />
-                </div>
-                {resetError && (
-                  <p className="text-[13px] text-[#FF0008] bg-[#FFF5F5] border border-[#FF0008]/30 p-2.5 rounded-[6px]">
-                    {resetError}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-2.5 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer"
-                >
-                  {isSubmitting ? 'Updating...' : 'Reset Password'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="w-full py-1.5 text-[13px] text-[#737373] hover:text-[#20242B] cursor-pointer"
-                >
-                  ← Back to Sign In
-                </button>
-              </form>
-            )}
-          </div>
+          {mode === 'reset' && (
+            <form onSubmit={handleConfirmReset} className="space-y-4">
+              {resetStatus && (
+                <p className="text-[13px] text-[#16A34A] bg-[#F0FDF4] border border-[#16A34A]/30 p-3 rounded-lg">
+                  {resetStatus}
+                </p>
+              )}
+              <div>
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                  6-Digit Verification Code
+                </label>
+                <input
+                  type="text"
+                  maxLength={8}
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value)}
+                  placeholder="Enter 6-digit code"
+                  className="w-full h-11 border border-[#E5E5E5] focus:border-[#253775] rounded-lg bg-[#F5F5F5]/60 px-3.5 text-[14px] outline-none font-mono"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                  New Password (min 8 characters)
+                </label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter strong password"
+                  className="w-full h-11 border border-[#E5E5E5] focus:border-[#253775] rounded-lg bg-[#F5F5F5]/60 px-3.5 text-[14px] outline-none"
+                  required
+                />
+              </div>
+              {resetError && (
+                <p className="text-[13px] text-[#FF0008] bg-[#FFF5F5] border border-[#FF0008]/30 p-3 rounded-lg">
+                  {resetError}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-11 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-semibold rounded-lg cursor-pointer"
+              >
+                {isSubmitting ? 'Updating...' : 'Reset Password'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('login')}
+                className="w-full py-2 text-[13px] font-medium text-[#737373] hover:text-[#20242B] cursor-pointer"
+              >
+                ← Back to Sign In
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>

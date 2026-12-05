@@ -254,24 +254,24 @@ export default function BookingsSection({
 
   return (
     <div className="space-y-4 text-[14px]">
-      {/* Toolbar */}
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4 space-y-3">
+      {/* Filter & Actions Card */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[230px]">
-            <Search className="size-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search by customer name, booking ID, or phone..."
-              className="w-full pl-9 pr-3 py-2 border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] text-[14px] outline-none"
+              className="w-full pl-10 pr-3 py-2 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg bg-[#F5F5F5]/70 text-[14px] outline-none transition-all"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={`/api/admin/bookings/export?${buildQueryString()}`}
-              className="px-3.5 py-2 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[14px] font-medium rounded-[6px] no-underline flex items-center gap-1.5 bg-[#FFFFFF]"
+              className="px-3.5 py-2 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[14px] font-medium rounded-lg no-underline flex items-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
             >
               <Download className="size-4 text-[#253775]" />
               <span>Export CSV</span>
@@ -282,7 +282,7 @@ export default function BookingsSection({
                 setManualError('');
                 setShowManualModal(true);
               }}
-              className="px-3.5 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer flex items-center gap-1.5 shadow-xs transition-colors"
             >
               <Plus className="size-4" />
               <span>Add Manual Booking</span>
@@ -296,18 +296,18 @@ export default function BookingsSection({
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
             aria-label="Filter by booking date"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5] outline-none"
+            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
           />
 
           <select
             value={expFilter}
             onChange={(e) => setExpFilter(e.target.value)}
             aria-label="Filter by experience type"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5] outline-none"
+            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
           >
             <option value="ALL">All Experiences</option>
             <option value="day-outing">Day Outing</option>
-            <option value="celebrations">Birthdays & Celebrations</option>
+            <option value="celebrations">Birthdays &amp; Celebrations</option>
             <option value="overnight-stay">Overnight Stay</option>
           </select>
 
@@ -315,7 +315,7 @@ export default function BookingsSection({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by booking status"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5] outline-none"
+            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
           >
             <option value="ALL">All Booking Statuses</option>
             {BOOKING_STATUS_OPTIONS.map((s) => (
@@ -329,7 +329,7 @@ export default function BookingsSection({
             value={payFilter}
             onChange={(e) => setPayFilter(e.target.value)}
             aria-label="Filter by payment status"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5] outline-none"
+            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
           >
             <option value="ALL">All Payment Statuses</option>
             {PAYMENT_STATUS_OPTIONS.map((p) => (
@@ -343,7 +343,7 @@ export default function BookingsSection({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort bookings"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5] outline-none"
+            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
           >
             <option value="created_desc">Newest Created First</option>
             <option value="date_asc">Stay Date: Earliest First</option>
@@ -354,33 +354,33 @@ export default function BookingsSection({
       </div>
 
       {error && (
-        <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-[6px] text-[#FF0008] text-[13px] font-medium">
+        <div className="p-3.5 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-lg text-[#FF0008] text-[13px] font-medium">
           {error}
         </div>
       )}
       {rowFeedback && (
-        <div className="p-3 bg-[#F0FDF4] border border-[#16A34A]/30 rounded-[6px] text-[#16A34A] text-[13px] font-medium flex items-center gap-2">
+        <div className="p-3.5 bg-[#F0FDF4] border border-[#16A34A]/30 rounded-lg text-[#16A34A] text-[13px] font-medium flex items-center gap-2">
           <CheckCircle2 className="size-4 shrink-0" />
           <span>{rowFeedback}</span>
         </div>
       )}
 
-      {/* Bookings Table */}
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] overflow-hidden">
+      {/* Modern Data Table */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13px]">
-            <thead className="bg-[#F5F5F5] border-b border-[#E5E5E5] text-[12px] font-medium text-[#737373]">
+            <thead className="bg-[#F5F5F5]/80 border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] font-semibold text-[#737373]">
               <tr>
-                <th className="py-2.5 px-2.5 font-medium">Booking ID</th>
-                <th className="py-2.5 px-2.5 font-medium">Customer</th>
-                <th className="py-2.5 px-2.5 font-medium">Experience</th>
-                <th className="py-2.5 px-2.5 font-medium">Date</th>
-                <th className="py-2.5 px-2.5 font-medium">Guests</th>
-                <th className="py-2.5 px-2.5 font-medium">Total</th>
-                <th className="py-2.5 px-2.5 font-medium">Paid / Bal</th>
-                <th className="py-2.5 px-2.5 font-medium">Payment</th>
-                <th className="py-2.5 px-2.5 font-medium">Status</th>
-                <th className="py-2.5 px-2.5 font-medium text-right">Action</th>
+                <th className="py-3 px-2.5">Booking ID</th>
+                <th className="py-3 px-2.5">Customer</th>
+                <th className="py-3 px-2.5">Experience</th>
+                <th className="py-3 px-2.5">Date</th>
+                <th className="py-3 px-2.5">Guests</th>
+                <th className="py-3 px-2.5">Total</th>
+                <th className="py-3 px-2.5">Paid / Bal</th>
+                <th className="py-3 px-2.5">Payment</th>
+                <th className="py-3 px-2.5">Status</th>
+                <th className="py-3 px-2.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -398,37 +398,37 @@ export default function BookingsSection({
                 </tr>
               ) : (
                 bookings.map((b) => (
-                  <tr key={b.bookingRef || b._id} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]">
-                    <td className="py-2.5 px-2.5 font-mono text-[12px] font-semibold text-[#253775]">
+                  <tr key={b.bookingRef || b._id} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/70 transition-colors">
+                    <td className="py-3 px-2.5 font-mono text-[12px] font-semibold text-[#253775]">
                       {b.bookingRef}
                       <div className="text-[11px] font-sans font-normal text-[#737373]">
                         {formatShortDate(b.createdAt)}
                       </div>
                     </td>
-                    <td className="py-2.5 px-2.5 max-w-[165px]">
+                    <td className="py-3 px-2.5 max-w-[165px]">
                       <div className="font-medium text-[#20242B] truncate">{b.guestName}</div>
                       <div className="text-[11.5px] text-[#737373]">{b.phone}</div>
                       <div className="text-[11px] text-[#737373] truncate">{b.email}</div>
                     </td>
-                    <td className="py-2.5 px-2.5 max-w-[130px] text-[#20242B]">
-                      <div className="truncate">{b.experienceTitle}</div>
+                    <td className="py-3 px-2.5 max-w-[130px] text-[#20242B]">
+                      <div className="truncate font-medium">{b.experienceTitle}</div>
                       <div className="text-[11.5px] text-[#737373] truncate">{b.duration}</div>
                     </td>
-                    <td className="py-2.5 px-2.5 text-[#20242B] text-[12.5px]">
+                    <td className="py-3 px-2.5 text-[#20242B] text-[12.5px]">
                       <div>{formatShortDate(b.date)}</div>
                       {b.daysCount > 1 && (
                         <div className="text-[11px] text-[#737373]">to {formatShortDate(b.endDate)}</div>
                       )}
                     </td>
-                    <td className="py-2.5 px-2.5 text-[#20242B]">{b.guestCount}</td>
-                    <td className="py-2.5 px-2.5 whitespace-nowrap font-medium text-[#20242B]">
+                    <td className="py-3 px-2.5 tabular-nums text-[#20242B]">{b.guestCount}</td>
+                    <td className="py-3 px-2.5 whitespace-nowrap font-semibold tabular-nums text-[#20242B]">
                       {formatINR(b.totalAmount)}
                     </td>
-                    <td className="py-2.5 px-2.5 whitespace-nowrap">
-                      <div className="font-medium text-[#16A34A]">{formatINR(b.amountPaid)}</div>
+                    <td className="py-3 px-2.5 whitespace-nowrap tabular-nums">
+                      <div className="font-semibold text-[#16A34A]">{formatINR(b.amountPaid)}</div>
                       <div className="text-[11px] text-[#737373]">Bal: {formatINR(b.remainingAmount)}</div>
                     </td>
-                    <td className="py-2.5 px-2.5">
+                    <td className="py-3 px-2.5">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${
                           statusBadge[b.paymentStatus] || ''
@@ -437,7 +437,7 @@ export default function BookingsSection({
                         {b.paymentStatus}
                       </span>
                     </td>
-                    <td className="py-2.5 px-2.5">
+                    <td className="py-3 px-2.5">
                       <select
                         aria-label={`Change status for ${b.bookingRef}`}
                         value={b.bookingStatus}
@@ -454,11 +454,11 @@ export default function BookingsSection({
                         ))}
                       </select>
                     </td>
-                    <td className="py-2.5 px-2.5 whitespace-nowrap text-right">
+                    <td className="py-3 px-2.5 whitespace-nowrap text-right">
                       <button
                         type="button"
                         onClick={() => openBookingDetail(b.bookingRef)}
-                        className="px-2.5 py-1 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer bg-[#FFFFFF]"
+                        className="px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] rounded-lg text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
                       >
                         <Eye className="size-3.5 text-[#253775]" />
                         <span>Manage</span>
@@ -472,11 +472,11 @@ export default function BookingsSection({
         </div>
       </div>
 
-      {/* Booking Details Modal */}
+      {/* Booking Detail Modal */}
       {(detailBooking || detailLoading) && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] max-w-[780px] w-full max-h-[90vh] flex flex-col shadow-xl">
-            <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl max-w-[780px] w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
               <div>
                 <p className="text-[12px] font-medium text-[#253775]">Booking Record</p>
                 <h3 className="text-[18px] font-semibold text-[#20242B]">
@@ -486,7 +486,7 @@ export default function BookingsSection({
               <button
                 type="button"
                 onClick={() => setDetailBooking(null)}
-                className="p-1.5 text-[#737373] hover:text-[#20242B] cursor-pointer"
+                className="p-1.5 text-[#737373] hover:text-[#20242B] rounded-lg hover:bg-[#F5F5F5] cursor-pointer"
                 aria-label="Close booking details"
               >
                 <X className="size-5" />
@@ -496,21 +496,21 @@ export default function BookingsSection({
             {detailLoading || !detailBooking ? (
               <div className="p-8 text-center text-[#737373] text-[14px]">Loading booking details...</div>
             ) : (
-              <div className="p-5 overflow-y-auto space-y-5 text-[14px]">
+              <div className="p-6 overflow-y-auto space-y-5 text-[14px]">
                 {detailError && (
-                  <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-[6px] text-[#FF0008] flex items-start gap-2 text-[13px]">
+                  <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-lg text-[#FF0008] flex items-start gap-2 text-[13px]">
                     <AlertCircle className="size-4 shrink-0 mt-0.5" />
                     <span>{detailError}</span>
                   </div>
                 )}
                 {detailFeedback && (
-                  <div className="p-3 bg-[#F0FDF4] border border-[#16A34A]/30 rounded-[6px] text-[#16A34A] flex items-center gap-2 text-[13px]">
+                  <div className="p-3 bg-[#F0FDF4] border border-[#16A34A]/30 rounded-lg text-[#16A34A] flex items-center gap-2 text-[13px]">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>{detailFeedback}</span>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-[#F5F5F5] border border-[#E5E5E5]">
                   <div>
                     <div className="text-[12px] font-medium text-[#737373]">Customer</div>
                     <div className="font-semibold text-[#20242B] mt-0.5">{detailBooking.guestName}</div>
@@ -543,14 +543,13 @@ export default function BookingsSection({
                 </div>
 
                 {detailBooking.cancellationReason && (
-                  <div className="p-3 rounded-[6px] bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px]">
+                  <div className="p-3.5 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px]">
                     <strong>Cancellation Reason:</strong> {detailBooking.cancellationReason}{' '}
                     {detailBooking.cancelledBy ? `(by ${detailBooking.cancelledBy})` : ''}
                   </div>
                 )}
 
-                {/* Status Transition Controls */}
-                <div className="border border-[#E5E5E5] rounded-[6px] p-4 space-y-3">
+                <div className="border border-[#E5E5E5] rounded-xl p-4 space-y-3">
                   <h4 className="text-[15px] font-semibold text-[#20242B]">
                     Update Booking Status
                   </h4>
@@ -558,7 +557,7 @@ export default function BookingsSection({
                     <select
                       value={nextStatus}
                       onChange={(e) => setNextStatus(e.target.value as BookingStatus)}
-                      className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+                      className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
                     >
                       {BOOKING_STATUS_OPTIONS.map((s) => (
                         <option key={s} value={s}>
@@ -577,7 +576,7 @@ export default function BookingsSection({
                             `Booking status updated to ${nextStatus}.`
                           )
                         }
-                        className="px-4 py-2 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer"
+                        className="px-4 py-2 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer"
                       >
                         Save Status
                       </button>
@@ -588,7 +587,7 @@ export default function BookingsSection({
                           value={cancelReason}
                           onChange={(e) => setCancelReason(e.target.value)}
                           placeholder="Required cancellation reason (e.g. Customer requested reschedule)"
-                          className="w-full border border-[#E5E5E5] focus:border-[#FF0008] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+                          className="w-full border border-[#E5E5E5] focus:border-[#FF0008] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
                         />
                         {detailBooking.amountPaid > 0 && (
                           <div className="flex flex-wrap items-center gap-3 text-[13px]">
@@ -596,7 +595,7 @@ export default function BookingsSection({
                             <select
                               value={refundAction}
                               onChange={(e) => setRefundAction(e.target.value as any)}
-                              className="border border-[#E5E5E5] rounded-[6px] px-2.5 py-1.5 bg-[#FFFFFF]"
+                              className="border border-[#E5E5E5] rounded-lg px-2.5 py-1.5 bg-[#FFFFFF]"
                             >
                               <option value="retain">Retain Paid Amount (Non-refundable)</option>
                               <option value="full_refund">
@@ -612,7 +611,7 @@ export default function BookingsSection({
                                 value={partialRefundAmt}
                                 onChange={(e) => setPartialRefundAmt(e.target.value)}
                                 placeholder="Refund ₹"
-                                className="w-28 border border-[#E5E5E5] rounded-[6px] px-2.5 py-1.5"
+                                className="w-28 border border-[#E5E5E5] rounded-lg px-2.5 py-1.5"
                               />
                             )}
                           </div>
@@ -632,7 +631,7 @@ export default function BookingsSection({
                               'Booking cancelled cleanly and future dates released.'
                             )
                           }
-                          className="px-4 py-2 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer inline-flex items-center gap-1.5"
+                          className="px-4 py-2 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center gap-1.5"
                         >
                           <Ban className="size-4" />
                           <span>Confirm Cancellation</span>
@@ -642,9 +641,8 @@ export default function BookingsSection({
                   </div>
                 </div>
 
-                {/* Record Balance Payment */}
                 {detailBooking.remainingAmount > 0 && detailBooking.bookingStatus !== 'Cancelled' && (
-                  <div className="border border-[#E5E5E5] rounded-[6px] p-4 space-y-3">
+                  <div className="border border-[#E5E5E5] rounded-xl p-4 space-y-3">
                     <h4 className="text-[15px] font-semibold text-[#20242B] flex items-center gap-2">
                       <CreditCard className="size-4 text-[#253775]" />
                       <span>Record Balance Payment</span>
@@ -657,12 +655,12 @@ export default function BookingsSection({
                         value={addPaymentAmt}
                         onChange={(e) => setAddPaymentAmt(e.target.value)}
                         placeholder={`Max ₹${detailBooking.remainingAmount}`}
-                        className="border border-[#E5E5E5] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                        className="border border-[#E5E5E5] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
                       />
                       <select
                         value={addPaymentMethod}
                         onChange={(e) => setAddPaymentMethod(e.target.value)}
-                        className="border border-[#E5E5E5] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                        className="border border-[#E5E5E5] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
                       >
                         <option value="upi">UPI</option>
                         <option value="cash">Cash at Resort</option>
@@ -674,7 +672,7 @@ export default function BookingsSection({
                         value={addPaymentNote}
                         onChange={(e) => setAddPaymentNote(e.target.value)}
                         placeholder="Receipt / note"
-                        className="border border-[#E5E5E5] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                        className="border border-[#E5E5E5] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
                       />
                       <button
                         type="button"
@@ -691,7 +689,7 @@ export default function BookingsSection({
                             `Recorded payment of ${formatINR(Number(addPaymentAmt))}.`
                           )
                         }
-                        className="px-3 py-2 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer"
+                        className="px-3 py-2 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer"
                       >
                         Record Payment
                       </button>
@@ -700,7 +698,7 @@ export default function BookingsSection({
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="border border-[#E5E5E5] rounded-[6px] p-4">
+                  <div className="border border-[#E5E5E5] rounded-xl p-4">
                     <h4 className="font-semibold text-[#20242B] text-[14px] mb-2">
                       Payment Transactions ({detailPayments.length})
                     </h4>
@@ -709,7 +707,7 @@ export default function BookingsSection({
                     ) : (
                       <div className="space-y-2 max-h-[160px] overflow-y-auto">
                         {detailPayments.map((p) => (
-                          <div key={p.paymentId} className="p-2.5 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] text-[13px]">
+                          <div key={p.paymentId} className="p-2.5 rounded-lg bg-[#F5F5F5] border border-[#E5E5E5] text-[13px]">
                             <div className="flex justify-between font-medium">
                               <span className={p.type === 'refund' ? 'text-[#FF0008]' : 'text-[#16A34A]'}>
                                 {p.type === 'refund' ? '-' : '+'}
@@ -726,7 +724,7 @@ export default function BookingsSection({
                     )}
                   </div>
 
-                  <div className="border border-[#E5E5E5] rounded-[6px] p-4 space-y-2">
+                  <div className="border border-[#E5E5E5] rounded-xl p-4 space-y-2">
                     <h4 className="font-semibold text-[#20242B] text-[14px]">Internal Notes</h4>
                     <div className="flex gap-2">
                       <input
@@ -734,7 +732,7 @@ export default function BookingsSection({
                         value={newInternalNote}
                         onChange={(e) => setNewInternalNote(e.target.value)}
                         placeholder="Add staff note..."
-                        className="flex-1 border border-[#E5E5E5] rounded-[6px] px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]"
+                        className="flex-1 border border-[#E5E5E5] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]"
                       />
                       <button
                         type="button"
@@ -742,14 +740,14 @@ export default function BookingsSection({
                         onClick={() =>
                           handleUpdateBooking({ internalNote: newInternalNote.trim() }, 'Internal note saved.')
                         }
-                        className="px-3 py-1.5 bg-[#253775] text-[#FFFFFF] text-[13px] font-medium rounded-[6px] cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 bg-[#253775] text-[#FFFFFF] text-[13px] font-medium rounded-lg cursor-pointer disabled:opacity-50"
                       >
                         Add
                       </button>
                     </div>
                     <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
                       {detailNotes.map((n) => (
-                        <div key={n.noteId} className="p-2 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] text-[13px]">
+                        <div key={n.noteId} className="p-2 rounded-lg bg-[#F5F5F5] border border-[#E5E5E5] text-[13px]">
                           <p className="text-[#20242B]">{n.content}</p>
                           <p className="text-[11.5px] text-[#737373]">
                             {n.authorUsername} · {formatDateTimeIST(n.createdAt)}
@@ -767,23 +765,23 @@ export default function BookingsSection({
 
       {/* Manual Booking Modal */}
       {showManualModal && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] max-w-[580px] w-full max-h-[90vh] flex flex-col shadow-xl">
-            <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl max-w-[580px] w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
               <h3 className="text-[18px] font-semibold text-[#20242B]">
                 Add Manual Booking
               </h3>
               <button
                 type="button"
                 onClick={() => setShowManualModal(false)}
-                className="p-1 text-[#737373] hover:text-[#20242B] cursor-pointer"
+                className="p-1.5 text-[#737373] hover:text-[#20242B] rounded-lg hover:bg-[#F5F5F5] cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
-            <form onSubmit={handleCreateManualBooking} className="p-5 overflow-y-auto space-y-3 text-[14px]">
+            <form onSubmit={handleCreateManualBooking} className="p-6 overflow-y-auto space-y-3.5 text-[14px]">
               {manualError && (
-                <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] rounded-[6px] text-[13px]">
+                <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] rounded-lg text-[13px]">
                   {manualError}
                 </div>
               )}
@@ -796,7 +794,7 @@ export default function BookingsSection({
                     required
                     value={manualForm.guestName}
                     onChange={(e) => setManualForm({ ...manualForm, guestName: e.target.value })}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
                 <div>
@@ -807,7 +805,7 @@ export default function BookingsSection({
                     value={manualForm.phone}
                     onChange={(e) => setManualForm({ ...manualForm, phone: e.target.value })}
                     placeholder="10-digit mobile"
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
               </div>
@@ -819,7 +817,7 @@ export default function BookingsSection({
                     type="email"
                     value={manualForm.email}
                     onChange={(e) => setManualForm({ ...manualForm, email: e.target.value })}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
                 <div>
@@ -835,10 +833,10 @@ export default function BookingsSection({
                         totalAmount: unit * manualForm.daysCount,
                       });
                     }}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   >
                     <option value="day-outing">Day Outing (₹15,000)</option>
-                    <option value="celebrations">Birthdays & Celebrations (₹50,000)</option>
+                    <option value="celebrations">Birthdays &amp; Celebrations (₹50,000)</option>
                     <option value="overnight-stay">Overnight Stay (₹22,000)</option>
                   </select>
                 </div>
@@ -852,7 +850,7 @@ export default function BookingsSection({
                     required
                     value={manualForm.date}
                     onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
                 <div>
@@ -871,7 +869,7 @@ export default function BookingsSection({
                         totalAmount: unit * days,
                       });
                     }}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
                 <div>
@@ -884,7 +882,7 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, guestCount: Math.max(1, Number(e.target.value) || 1) })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
               </div>
@@ -899,7 +897,7 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, totalAmount: Number(e.target.value) || 0 })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
                 <div>
@@ -911,7 +909,7 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, amountPaid: Number(e.target.value) || 0 })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   />
                 </div>
                 <div>
@@ -921,7 +919,7 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, bookingStatus: e.target.value as BookingStatus })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   >
                     <option value="Confirmed">Confirmed</option>
                     <option value="Pending">Pending Hold</option>
@@ -936,7 +934,7 @@ export default function BookingsSection({
                   value={manualForm.note}
                   onChange={(e) => setManualForm({ ...manualForm, note: e.target.value })}
                   placeholder="Walk-in / direct phone reservation"
-                  className="w-full border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5]"
+                  className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                 />
               </div>
 
@@ -944,14 +942,14 @@ export default function BookingsSection({
                 <button
                   type="button"
                   onClick={() => setShowManualModal(false)}
-                  className="px-4 py-2 border border-[#E5E5E5] rounded-[6px] text-[14px] font-medium cursor-pointer"
+                  className="px-4 py-2 border border-[#E5E5E5] rounded-lg text-[14px] font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingManual}
-                  className="px-5 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer disabled:opacity-60"
                 >
                   {creatingManual ? 'Saving...' : 'Create Booking'}
                 </button>

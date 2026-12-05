@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, IndianRupee, BarChart3, Clock, MessageSquare } from 'lucide-react';
+import { Download, IndianRupee, BarChart3, Clock, MessageSquare, CalendarRange } from 'lucide-react';
 import { adminFetch, formatINR } from '../api';
 import type { ReportsPayload } from '../types';
 
@@ -35,24 +35,29 @@ export default function ReportsSection() {
 
   return (
     <div className="space-y-5 text-[14px]">
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4 flex flex-wrap items-end justify-between gap-4">
+      {/* Date Range & Export Bar */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="block text-[13px] font-medium text-[#737373] mb-1">From Date</label>
+            <label className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#737373] mb-1.5">
+              From Date
+            </label>
             <input
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+              className="h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
             />
           </div>
           <div>
-            <label className="block text-[13px] font-medium text-[#737373] mb-1">To Date</label>
+            <label className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#737373] mb-1.5">
+              To Date
+            </label>
             <input
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+              className="h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
             />
           </div>
           {(fromDate || toDate) && (
@@ -62,7 +67,7 @@ export default function ReportsSection() {
                 setFromDate('');
                 setToDate('');
               }}
-              className="px-3 py-2 text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
+              className="h-10 px-3 text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
             >
               Reset Dates
             </button>
@@ -71,7 +76,7 @@ export default function ReportsSection() {
 
         <a
           href={exportUrl}
-          className="px-4 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-[6px] no-underline inline-flex items-center gap-2"
+          className="h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center gap-2 shadow-xs transition-colors"
         >
           <Download className="size-4" />
           <span>Export Reports CSV</span>
@@ -82,13 +87,16 @@ export default function ReportsSection() {
         <div className="py-12 text-center text-[#737373] text-[14px]">Generating reports...</div>
       ) : report ? (
         <>
+          {/* Summary KPI Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4">
-              <div className="flex items-center justify-between text-[13px] font-medium text-[#737373]">
-                <span>Net Recorded Revenue</span>
-                <IndianRupee className="size-4 text-[#16A34A]" />
+            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[#737373]">Net Recorded Revenue</span>
+                <span className="w-8 h-8 rounded-lg bg-[#F5F5F5] flex items-center justify-center">
+                  <IndianRupee className="size-4 text-[#16A34A]" />
+                </span>
               </div>
-              <p className="text-[24px] font-semibold text-[#16A34A] mt-1">
+              <p className="text-[24px] font-semibold text-[#16A34A] mt-2 tabular-nums">
                 {formatINR(report.financials.netRevenue)}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">
@@ -96,23 +104,31 @@ export default function ReportsSection() {
               </p>
             </div>
 
-            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4">
-              <div className="flex items-center justify-between text-[13px] font-medium text-[#737373]">
-                <span>Pending Payment Balances</span>
-                <Clock className="size-4 text-[#D97706]" />
+            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[#737373]">
+                  Pending Payment Balances
+                </span>
+                <span className="w-8 h-8 rounded-lg bg-[#F5F5F5] flex items-center justify-center">
+                  <Clock className="size-4 text-[#D97706]" />
+                </span>
               </div>
-              <p className="text-[24px] font-semibold text-[#D97706] mt-1">
+              <p className="text-[24px] font-semibold text-[#D97706] mt-2 tabular-nums">
                 {formatINR(report.financials.pendingPaymentAmounts)}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">Remaining due on active bookings</p>
             </div>
 
-            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4">
-              <div className="flex items-center justify-between text-[13px] font-medium text-[#737373]">
-                <span>Confirmed vs Cancelled</span>
-                <BarChart3 className="size-4 text-[#253775]" />
+            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[#737373]">
+                  Confirmed vs Cancelled
+                </span>
+                <span className="w-8 h-8 rounded-lg bg-[#F5F5F5] flex items-center justify-center">
+                  <BarChart3 className="size-4 text-[#253775]" />
+                </span>
               </div>
-              <p className="text-[24px] font-semibold text-[#20242B] mt-1">
+              <p className="text-[24px] font-semibold text-[#20242B] mt-2 tabular-nums">
                 {report.bookingStatusSummary.confirmed} / {report.bookingStatusSummary.cancelled}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">
@@ -120,12 +136,14 @@ export default function ReportsSection() {
               </p>
             </div>
 
-            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4">
-              <div className="flex items-center justify-between text-[13px] font-medium text-[#737373]">
-                <span>Enquiry Volume</span>
-                <MessageSquare className="size-4 text-[#253775]" />
+            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[#737373]">Enquiry Volume</span>
+                <span className="w-8 h-8 rounded-lg bg-[#F5F5F5] flex items-center justify-center">
+                  <MessageSquare className="size-4 text-[#253775]" />
+                </span>
               </div>
-              <p className="text-[24px] font-semibold text-[#253775] mt-1">
+              <p className="text-[24px] font-semibold text-[#253775] mt-2 tabular-nums">
                 {report.enquirySummary.total}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">
@@ -135,80 +153,110 @@ export default function ReportsSection() {
             </div>
           </div>
 
+          {/* Monthly & Experience Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-              <h3 className="text-[18px] font-semibold text-[#20242B] mb-3">
-                Total Bookings by Month
-              </h3>
-              <table className="w-full text-left border-collapse text-[13.5px]">
-                <thead>
-                  <tr className="border-b border-[#E5E5E5] text-[12px] text-[#737373]">
-                    <th className="py-2.5 font-medium">Month</th>
-                    <th className="py-2.5 font-medium">Total</th>
-                    <th className="py-2.5 font-medium">Confirmed</th>
-                    <th className="py-2.5 font-medium">Cancelled</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.bookingsByMonth.length === 0 ? (
+            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center gap-2 mb-3">
+                <CalendarRange className="size-4 text-[#253775]" />
+                <h3 className="text-[18px] font-semibold text-[#20242B]">
+                  Total Bookings by Month
+                </h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[13.5px]">
+                  <thead className="border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] font-semibold text-[#737373]">
                     <tr>
-                      <td colSpan={4} className="py-6 text-center text-[#737373]">
-                        No data in selected date range.
-                      </td>
+                      <th className="py-2.5">Month</th>
+                      <th className="py-2.5">Total</th>
+                      <th className="py-2.5">Confirmed</th>
+                      <th className="py-2.5">Cancelled</th>
                     </tr>
-                  ) : (
-                    report.bookingsByMonth.map((m) => (
-                      <tr key={m.month} className="border-b border-[#E5E5E5] last:border-b-0">
-                        <td className="py-2.5 font-medium text-[#20242B]">{m.month}</td>
-                        <td className="py-2.5">{m.total}</td>
-                        <td className="py-2.5 text-[#16A34A] font-medium">{m.confirmed}</td>
-                        <td className="py-2.5 text-[#FF0008] font-medium">{m.cancelled}</td>
+                  </thead>
+                  <tbody>
+                    {report.bookingsByMonth.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-[#737373]">
+                          No data in selected date range.
+                        </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      report.bookingsByMonth.map((m) => (
+                        <tr
+                          key={m.month}
+                          className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/60 transition-colors"
+                        >
+                          <td className="py-3 font-medium text-[#20242B]">{m.month}</td>
+                          <td className="py-3 tabular-nums">{m.total}</td>
+                          <td className="py-3 text-[#16A34A] font-semibold tabular-nums">
+                            {m.confirmed}
+                          </td>
+                          <td className="py-3 text-[#FF0008] font-semibold tabular-nums">
+                            {m.cancelled}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-              <h3 className="text-[18px] font-semibold text-[#20242B] mb-3">
-                Bookings & Recorded Revenue by Experience
-              </h3>
-              <table className="w-full text-left border-collapse text-[13.5px]">
-                <thead>
-                  <tr className="border-b border-[#E5E5E5] text-[12px] text-[#737373]">
-                    <th className="py-2.5 font-medium">Experience</th>
-                    <th className="py-2.5 font-medium">Bookings</th>
-                    <th className="py-2.5 font-medium text-right">Recorded Revenue</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.bookingsByExperience.map((e) => (
-                    <tr key={e.experience} className="border-b border-[#E5E5E5] last:border-b-0">
-                      <td className="py-2.5 font-medium text-[#20242B]">{e.experience}</td>
-                      <td className="py-2.5">{e.count}</td>
-                      <td className="py-2.5 text-right font-semibold text-[#16A34A]">
-                        {formatINR(e.revenue)}
-                      </td>
+            <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center gap-2 mb-3">
+                <IndianRupee className="size-4 text-[#16A34A]" />
+                <h3 className="text-[18px] font-semibold text-[#20242B]">
+                  Bookings & Recorded Revenue by Experience
+                </h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[13.5px]">
+                  <thead className="border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] font-semibold text-[#737373]">
+                    <tr>
+                      <th className="py-2.5">Experience</th>
+                      <th className="py-2.5">Bookings</th>
+                      <th className="py-2.5 text-right">Recorded Revenue</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {report.bookingsByExperience.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="py-8 text-center text-[#737373]">
+                          No experience bookings in selected date range.
+                        </td>
+                      </tr>
+                    ) : (
+                      report.bookingsByExperience.map((e) => (
+                        <tr
+                          key={e.experience}
+                          className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/60 transition-colors"
+                        >
+                          <td className="py-3 font-medium text-[#20242B]">{e.experience}</td>
+                          <td className="py-3 tabular-nums">{e.count}</td>
+                          <td className="py-3 text-right font-semibold text-[#16A34A] tabular-nums">
+                            {formatINR(e.revenue)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-            <h3 className="text-[18px] font-semibold text-[#20242B] mb-3">
+          {/* Enquiry Status Breakdown */}
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <h3 className="text-[18px] font-semibold text-[#20242B] mb-3.5">
               Enquiry Status Distribution
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {report.enquirySummary.byStatus.map((item) => (
                 <div
                   key={item.status}
-                  className="p-3.5 rounded-[6px] border border-[#E5E5E5] bg-[#FFFFFF] text-center"
+                  className="p-4 rounded-xl border border-[#E5E5E5] bg-[#FFFFFF] hover:border-[#253775]/40 transition-colors text-center"
                 >
-                  <div className="text-[13px] font-medium text-[#737373]">{item.status}</div>
-                  <div className="text-[22px] font-semibold text-[#20242B] mt-1">
+                  <div className="text-[12.5px] font-medium text-[#737373]">{item.status}</div>
+                  <div className="text-[22px] font-semibold text-[#20242B] mt-1 tabular-nums">
                     {item.count}
                   </div>
                 </div>

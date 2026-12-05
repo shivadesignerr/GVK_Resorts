@@ -8,7 +8,7 @@ import {
   Ban,
   MessageSquareDot,
   Users,
-  ArrowRight,
+  ArrowUpRight,
   Activity,
 } from 'lucide-react';
 import type { OverviewPayload } from '../types';
@@ -20,17 +20,27 @@ interface OverviewSectionProps {
   onNavigate: (tab: string) => void;
 }
 
-const statusPillClass: Record<string, string> = {
-  Confirmed: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40',
-  Pending: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40',
-  Cancelled: 'bg-[#FFFFFF] text-[#FF0008] border-[#FF0008]/40',
-  Completed: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40',
-  New: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40',
-  Contacted: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40',
-  'In Progress': 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40',
-  Resolved: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40',
-  Closed: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]',
+const statusMeta: Record<string, { badge: string; dot: string }> = {
+  Confirmed: { badge: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/35', dot: 'bg-[#16A34A]' },
+  Pending: { badge: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/35', dot: 'bg-[#D97706]' },
+  Cancelled: { badge: 'bg-[#FFFFFF] text-[#FF0008] border-[#FF0008]/35', dot: 'bg-[#FF0008]' },
+  Completed: { badge: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/35', dot: 'bg-[#253775]' },
+  New: { badge: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/35', dot: 'bg-[#D97706]' },
+  Contacted: { badge: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/35', dot: 'bg-[#253775]' },
+  'In Progress': { badge: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/35', dot: 'bg-[#253775]' },
+  Resolved: { badge: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/35', dot: 'bg-[#16A34A]' },
+  Closed: { badge: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]', dot: 'bg-[#737373]' },
 };
+
+function StatusChip({ status }: { status: string }) {
+  const m = statusMeta[status] || { badge: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]', dot: 'bg-[#737373]' };
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-medium rounded-full border ${m.badge}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${m.dot}`} />
+      <span>{status}</span>
+    </span>
+  );
+}
 
 export default function OverviewSection({ data, loading, onNavigate }: OverviewSectionProps) {
   if (loading && !data) {
@@ -64,8 +74,8 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
 
   return (
     <div className="space-y-6 text-[14px]">
-      {/* 8 Minimal White KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      {/* KPI Metric Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
         {kpis.map((item) => {
           const Icon = item.icon;
           return (
@@ -73,24 +83,29 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               key={item.label}
               type="button"
               onClick={() => onNavigate(item.tab)}
-              className="bg-[#FFFFFF] border border-[#E5E5E5] hover:border-[#253775] rounded-[8px] p-4 text-left transition-colors cursor-pointer flex flex-col justify-between gap-2"
+              className="group bg-[#FFFFFF] border border-[#E5E5E5] hover:border-[#253775]/60 rounded-xl p-4 sm:p-5 text-left transition-all shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_12px_rgba(37,55,117,0.06)] cursor-pointer flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-[13px] font-medium text-[#737373]">{item.label}</span>
-                <Icon className={`size-4 shrink-0 ${item.iconColor}`} />
+                <div className="w-9 h-9 rounded-lg bg-[#F5F5F5] flex items-center justify-center shrink-0">
+                  <Icon className={`size-4 ${item.iconColor}`} />
+                </div>
+                <ArrowUpRight className="size-4 text-[#737373] opacity-0 group-hover:opacity-100 group-hover:text-[#253775] transition-all" />
               </div>
-              <p className={`text-[26px] leading-none font-semibold ${item.tone}`}>
-                {item.value}
-              </p>
+              <div>
+                <p className={`text-[28px] leading-none font-semibold tabular-nums tracking-[-0.02em] ${item.tone}`}>
+                  {item.value}
+                </p>
+                <p className="text-[13px] font-medium text-[#737373] mt-1.5">{item.label}</p>
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Booking Overview Chart + Next 14 Days Availability Summary */}
+      {/* Booking Overview Chart + 14-Day Availability Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
               <h2 className="text-[18px] font-semibold text-[#20242B]">
                 Booking Overview by Month
@@ -99,33 +114,33 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                 Database reservations grouped by stay month
               </p>
             </div>
-            <div className="flex items-center gap-3 text-[12px] text-[#737373]">
+            <div className="flex items-center gap-3 text-[12px] text-[#737373] bg-[#F5F5F5] px-3 py-1.5 rounded-full">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#253775]" /> Confirmed
+                <span className="w-2 h-2 rounded-full bg-[#253775]" /> Confirmed
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#D97706]" /> Pending
+                <span className="w-2 h-2 rounded-full bg-[#D97706]" /> Pending
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#FF0008]" /> Cancelled
+                <span className="w-2 h-2 rounded-full bg-[#FF0008]" /> Cancelled
               </span>
             </div>
           </div>
 
           {data.bookingChart.length === 0 ? (
-            <p className="text-[14px] text-[#737373] py-10 text-center">
+            <p className="text-[14px] text-[#737373] py-12 text-center">
               No booking records available yet.
             </p>
           ) : (
-            <div className="flex items-end gap-3 sm:gap-4 h-[190px] pt-4 pb-1 overflow-x-auto">
+            <div className="relative flex items-end gap-3 sm:gap-4 h-[196px] pt-6 pb-2 border-t border-dashed border-[#E5E5E5] overflow-x-auto">
               {data.bookingChart.map((bar) => {
                 const confirmedH = Math.round((bar.confirmed / maxChartTotal) * 130);
                 const pendingH = Math.round((bar.pending / maxChartTotal) * 130);
                 const cancelledH = Math.round((bar.cancelled / maxChartTotal) * 130);
                 return (
-                  <div key={bar.month} className="flex-1 min-w-[54px] flex flex-col items-center gap-1.5">
-                    <span className="text-[12px] font-semibold text-[#20242B]">{bar.total}</span>
-                    <div className="w-8 sm:w-10 flex flex-col-reverse items-stretch justify-start bg-[#F5F5F5] rounded-[4px] overflow-hidden min-h-[8px] border border-[#E5E5E5]">
+                  <div key={bar.month} className="flex-1 min-w-[54px] flex flex-col items-center gap-2">
+                    <span className="text-[12px] font-semibold text-[#20242B] tabular-nums">{bar.total}</span>
+                    <div className="w-9 sm:w-11 flex flex-col-reverse items-stretch justify-start bg-[#F5F5F5] rounded-t-md overflow-hidden min-h-[10px] border border-[#E5E5E5]">
                       {bar.confirmed > 0 && (
                         <div style={{ height: `${Math.max(4, confirmedH)}px` }} className="bg-[#253775]" />
                       )}
@@ -136,7 +151,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                         <div style={{ height: `${Math.max(4, cancelledH)}px` }} className="bg-[#FF0008]" />
                       )}
                     </div>
-                    <span className="text-[12px] text-[#737373] whitespace-nowrap">{bar.month}</span>
+                    <span className="text-[12px] font-medium text-[#737373] whitespace-nowrap">{bar.month}</span>
                   </div>
                 );
               })}
@@ -144,10 +159,10 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
           )}
         </div>
 
-        {/* Availability Summary (Next 14 Days) */}
-        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5 flex flex-col justify-between">
+        {/* Next 14 Days Availability */}
+        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h2 className="text-[18px] font-semibold text-[#20242B]">
                   Next 14 Days Availability
@@ -159,28 +174,36 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               <button
                 type="button"
                 onClick={() => onNavigate('availability')}
-                className="text-[13px] text-[#253775] hover:underline font-medium flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-lg border border-[#E5E5E5] hover:border-[#253775] text-[12.5px] text-[#253775] font-medium cursor-pointer shrink-0 transition-colors"
               >
-                <span>Manage</span>
-                <ArrowRight className="size-3.5" />
+                Open Calendar
               </button>
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5 mt-3">
+            <div className="grid grid-cols-7 gap-2">
               {data.availabilitySummary.map((day) => {
                 const dayNum = day.date.slice(8, 10);
                 const stateStyle =
                   day.state === 'booked'
-                    ? 'border-[#253775]/45 text-[#253775] bg-[#FFFFFF]'
+                    ? 'border-[#253775]/35 text-[#253775]'
                     : day.state === 'blocked'
-                    ? 'border-[#FF0008]/45 text-[#FF0008] bg-[#FFFFFF]'
+                    ? 'border-[#FF0008]/35 text-[#FF0008]'
                     : day.state === 'pending'
-                    ? 'border-[#D97706]/45 text-[#D97706] bg-[#FFFFFF]'
-                    : 'border-[#16A34A]/45 text-[#16A34A] bg-[#FFFFFF]';
+                    ? 'border-[#D97706]/35 text-[#D97706]'
+                    : 'border-[#16A34A]/35 text-[#16A34A]';
+
+                const dotColor =
+                  day.state === 'booked'
+                    ? 'bg-[#253775]'
+                    : day.state === 'blocked'
+                    ? 'bg-[#FF0008]'
+                    : day.state === 'pending'
+                    ? 'bg-[#D97706]'
+                    : 'bg-[#16A34A]';
 
                 const shortLabel =
                   day.state === 'available'
-                    ? 'Avail'
+                    ? 'Open'
                     : day.state === 'blocked'
                     ? 'Blocked'
                     : day.state === 'pending'
@@ -193,10 +216,15 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                     type="button"
                     onClick={() => onNavigate('availability')}
                     title={`${day.date}: ${day.state.toUpperCase()}${day.reason ? ` (${day.reason})` : ''}`}
-                    className={`p-2 rounded-[6px] border text-center cursor-pointer transition-colors hover:bg-[#F5F5F5] ${stateStyle}`}
+                    className={`px-1 py-2 rounded-lg border bg-[#FFFFFF] hover:bg-[#F5F5F5] text-center cursor-pointer transition-colors overflow-hidden ${stateStyle}`}
                   >
-                    <div className="text-[11px] text-[#737373]">{day.date.slice(5, 7)}/{dayNum}</div>
-                    <div className="text-[10.5px] font-semibold mt-0.5">{shortLabel}</div>
+                    <div className="flex items-center justify-center gap-1 text-[11px] text-[#737373] font-medium">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
+                      <span>{dayNum}</span>
+                    </div>
+                    <div className="text-[10px] font-semibold mt-1 tracking-tight truncate">
+                      {shortLabel}
+                    </div>
                   </button>
                 );
               })}
@@ -205,16 +233,16 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
 
           <div className="flex flex-wrap gap-3 pt-4 mt-4 border-t border-[#E5E5E5] text-[12px] text-[#737373]">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" /> Available
+              <span className="w-2 h-2 rounded-full bg-[#16A34A]" /> Available
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#253775]" /> Booked
+              <span className="w-2 h-2 rounded-full bg-[#253775]" /> Booked
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF0008]" /> Blocked
+              <span className="w-2 h-2 rounded-full bg-[#FF0008]" /> Blocked
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Pending
+              <span className="w-2 h-2 rounded-full bg-[#D97706]" /> Pending
             </span>
           </div>
         </div>
@@ -222,29 +250,26 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
 
       {/* Recent Bookings & Latest Enquiries */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-[18px] font-semibold text-[#20242B]">
-              Recent Bookings
-            </h2>
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[18px] font-semibold text-[#20242B]">Recent Bookings</h2>
             <button
               type="button"
               onClick={() => onNavigate('bookings')}
-              className="text-[13px] text-[#253775] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+              className="text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
             >
-              <span>All Bookings</span>
-              <ArrowRight className="size-3.5" />
+              View All →
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="border-b border-[#E5E5E5] text-[12px] text-[#737373]">
-                  <th className="py-2.5 pr-3 font-medium">Booking ID</th>
-                  <th className="py-2.5 pr-3 font-medium">Guest</th>
-                  <th className="py-2.5 pr-3 font-medium">Date</th>
-                  <th className="py-2.5 pr-3 font-medium">Paid</th>
-                  <th className="py-2.5 font-medium">Status</th>
+                <tr className="border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] text-[#737373]">
+                  <th className="py-2.5 pr-3 font-semibold">Booking ID</th>
+                  <th className="py-2.5 pr-3 font-semibold">Guest</th>
+                  <th className="py-2.5 pr-3 font-semibold">Date</th>
+                  <th className="py-2.5 pr-3 font-semibold">Paid</th>
+                  <th className="py-2.5 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -256,28 +281,22 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                   </tr>
                 ) : (
                   data.recentBookings.map((b) => (
-                    <tr key={b.bookingRef} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]">
-                      <td className="py-2.5 pr-3 font-mono text-[12.5px] font-semibold text-[#253775]">
+                    <tr key={b.bookingRef} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/70 transition-colors">
+                      <td className="py-3 pr-3 font-mono text-[12.5px] font-semibold text-[#253775]">
                         {b.bookingRef}
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td className="py-3 pr-3">
                         <div className="font-medium text-[#20242B]">{b.guestName}</div>
                         <div className="text-[12px] text-[#737373]">{b.experienceTitle}</div>
                       </td>
-                      <td className="py-2.5 pr-3 whitespace-nowrap text-[#20242B]">
+                      <td className="py-3 pr-3 whitespace-nowrap text-[#20242B]">
                         {formatShortDate(b.date)}
                       </td>
-                      <td className="py-2.5 pr-3 whitespace-nowrap font-medium text-[#20242B]">
+                      <td className="py-3 pr-3 whitespace-nowrap font-semibold tabular-nums text-[#20242B]">
                         {formatINR(b.amountPaid)}
                       </td>
-                      <td className="py-2.5">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 text-[12px] font-medium rounded-full border ${
-                            statusPillClass[b.bookingStatus] || 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]'
-                          }`}
-                        >
-                          {b.bookingStatus}
-                        </span>
+                      <td className="py-3">
+                        <StatusChip status={b.bookingStatus} />
                       </td>
                     </tr>
                   ))
@@ -287,19 +306,15 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
           </div>
         </div>
 
-        {/* Latest Enquiries */}
-        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-[18px] font-semibold text-[#20242B]">
-              Latest Enquiries
-            </h2>
+        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[18px] font-semibold text-[#20242B]">Latest Enquiries</h2>
             <button
               type="button"
               onClick={() => onNavigate('enquiries')}
-              className="text-[13px] text-[#253775] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+              className="text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
             >
-              <span>Manage Enquiries</span>
-              <ArrowRight className="size-3.5" />
+              Manage →
             </button>
           </div>
           <div className="space-y-2.5">
@@ -309,11 +324,11 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               data.latestEnquiries.slice(0, 5).map((enq) => (
                 <div
                   key={enq._id}
-                  className="p-3 rounded-[6px] border border-[#E5E5E5] bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors flex items-start justify-between gap-3"
+                  className="p-3 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] hover:bg-[#F5F5F5]/70 transition-colors flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-[14px] text-[#20242B] truncate">
+                      <span className="font-semibold text-[13.5px] text-[#20242B] truncate">
                         {enq.fullName}
                       </span>
                       <span className="text-[12px] text-[#737373]">{enq.phone}</span>
@@ -321,13 +336,9 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                     <p className="text-[13px] text-[#737373] line-clamp-1 mt-0.5">{enq.message}</p>
                     <p className="text-[11.5px] text-[#737373] mt-1">{formatDateTimeIST(enq.createdAt)}</p>
                   </div>
-                  <span
-                    className={`shrink-0 px-2.5 py-0.5 text-[12px] font-medium rounded-full border ${
-                      statusPillClass[enq.status] || 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]'
-                    }`}
-                  >
-                    {enq.status}
-                  </span>
+                  <div className="shrink-0">
+                    <StatusChip status={enq.status} />
+                  </div>
                 </div>
               ))
             )}
@@ -335,10 +346,10 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
         </div>
       </div>
 
-      {/* Upcoming Reservations & Recent Admin Activity */}
+      {/* Upcoming Reservations & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-          <h2 className="text-[18px] font-semibold text-[#20242B] mb-3">
+        <div className="lg:col-span-6 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <h2 className="text-[18px] font-semibold text-[#20242B] mb-4">
             Upcoming Reservations
           </h2>
           {data.upcomingReservations.length === 0 ? (
@@ -350,31 +361,27 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               {data.upcomingReservations.map((b) => (
                 <div
                   key={b.bookingRef}
-                  className="p-3 rounded-[6px] border border-[#E5E5E5] flex items-center justify-between gap-3 text-[13.5px]"
+                  className="p-3.5 rounded-lg border border-[#E5E5E5] hover:bg-[#F5F5F5]/60 transition-colors flex items-center justify-between gap-3 text-[13.5px]"
                 >
                   <div>
-                    <div className="font-medium text-[#20242B]">
+                    <div className="font-semibold text-[#20242B]">
                       {b.guestName} · <span className="text-[#253775] font-mono text-[12.5px]">{b.bookingRef}</span>
                     </div>
-                    <div className="text-[12.5px] text-[#737373]">
+                    <div className="text-[12.5px] text-[#737373] mt-0.5">
                       {formatShortDate(b.date)} {b.daysCount > 1 ? `(${b.daysCount} Days)` : ''} · {b.experienceTitle} · {b.guestCount} Guests
                     </div>
                   </div>
-                  <span
-                    className={`px-2.5 py-0.5 text-[12px] font-medium rounded-full border shrink-0 ${
-                      statusPillClass[b.bookingStatus] || ''
-                    }`}
-                  >
-                    {b.bookingStatus}
-                  </span>
+                  <div className="shrink-0">
+                    <StatusChip status={b.bookingStatus} />
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        <div className="lg:col-span-6 bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-5">
-          <div className="flex items-center justify-between mb-3">
+        <div className="lg:col-span-6 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between mb-4">
             <h2 className="text-[18px] font-semibold text-[#20242B] flex items-center gap-2">
               <Activity className="size-4 text-[#253775]" />
               <span>Recent Administrative Activity</span>
@@ -394,7 +401,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               data.recentActivity.map((log) => (
                 <div
                   key={log.logId}
-                  className="py-2 border-b border-[#E5E5E5] last:border-b-0 flex items-start justify-between gap-3 text-[13px]"
+                  className="py-2.5 border-b border-[#E5E5E5] last:border-b-0 flex items-start justify-between gap-3 text-[13px]"
                 >
                   <div className="min-w-0">
                     <span className="font-medium text-[#20242B]">{log.action}</span>

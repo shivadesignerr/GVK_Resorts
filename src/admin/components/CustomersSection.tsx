@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, Eye, X, CheckCircle2 } from 'lucide-react';
+import {
+  Search,
+  Eye,
+  X,
+  CheckCircle2,
+  Phone,
+  Mail,
+  ArrowUpRight,
+  Users,
+} from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
 import type { BookingRecord, CustomerRecord, EnquiryRecord, PaymentRecord } from '../types';
 
@@ -71,65 +80,82 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
 
   return (
     <div className="space-y-4 text-[14px]">
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] p-4">
-        <div className="relative max-w-[440px]">
-          <Search className="size-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
+      {/* Search Bar Card */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[240px] max-w-[460px]">
+          <Search className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder="Search customers by name, phone, or email..."
-            className="w-full pl-9 pr-3 py-2 border border-[#E5E5E5] focus:border-[#253775] rounded-[6px] bg-[#F5F5F5] text-[14px] outline-none"
+            className="w-full h-10 pl-10 pr-3 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
           />
+        </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E5E5] text-[12.5px] font-medium text-[#737373]">
+          <Users className="size-3.5 text-[#253775]" />
+          <span className="tabular-nums">{customers.length} Customer Record(s)</span>
         </div>
       </div>
 
-      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] overflow-hidden">
+      {/* Customers Directory Table */}
+      <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13.5px]">
-            <thead className="bg-[#F5F5F5] border-b border-[#E5E5E5] text-[12px] font-medium text-[#737373]">
+            <thead className="bg-[#F5F5F5]/80 border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] font-semibold text-[#737373]">
               <tr>
-                <th className="py-3 px-4 font-medium">Customer Name</th>
-                <th className="py-3 px-4 font-medium">Phone</th>
-                <th className="py-3 px-4 font-medium">Email</th>
-                <th className="py-3 px-4 font-medium">Total Bookings</th>
-                <th className="py-3 px-4 font-medium">Last Booking Date</th>
-                <th className="py-3 px-4 font-medium">Enquiries</th>
-                <th className="py-3 px-4 font-medium text-right">Profile</th>
+                <th className="py-3 px-4">Customer Name</th>
+                <th className="py-3 px-4">Phone</th>
+                <th className="py-3 px-4">Email</th>
+                <th className="py-3 px-4">Total Bookings</th>
+                <th className="py-3 px-4">Last Booking Date</th>
+                <th className="py-3 px-4">Enquiries</th>
+                <th className="py-3 px-4 text-right">Profile</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#737373]">
+                  <td colSpan={7} className="py-12 text-center text-[#737373]">
                     Loading customer directory...
                   </td>
                 </tr>
               ) : customers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#737373]">
+                  <td colSpan={7} className="py-12 text-center text-[#737373]">
                     No customer records found.
                   </td>
                 </tr>
               ) : (
                 customers.map((c) => (
-                  <tr key={c.customerId} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]">
-                    <td className="py-3 px-4 font-medium text-[#20242B]">
+                  <tr
+                    key={c.customerId}
+                    className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/65 transition-colors"
+                  >
+                    <td className="py-3.5 px-4 font-semibold text-[#20242B]">
                       {c.fullName}
-                      <div className="text-[11.5px] font-mono text-[#253775]">{c.customerId}</div>
+                      <div className="text-[11.5px] font-mono font-medium text-[#253775] mt-0.5">
+                        {c.customerId}
+                      </div>
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap text-[#20242B]">{c.primaryPhone || '—'}</td>
-                    <td className="py-3 px-4 text-[#737373]">{c.primaryEmail || '—'}</td>
-                    <td className="py-3 px-4 font-semibold text-[#20242B]">{c.totalBookings}</td>
-                    <td className="py-3 px-4 whitespace-nowrap text-[#737373]">
+                    <td className="py-3.5 px-4 whitespace-nowrap text-[#20242B] tabular-nums">
+                      {c.primaryPhone || '—'}
+                    </td>
+                    <td className="py-3.5 px-4 text-[#737373]">{c.primaryEmail || '—'}</td>
+                    <td className="py-3.5 px-4 font-semibold text-[#20242B] tabular-nums">
+                      {c.totalBookings}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap text-[#737373]">
                       {c.lastBookingDate ? formatShortDate(c.lastBookingDate) : '—'}
                     </td>
-                    <td className="py-3 px-4 text-[#737373]">{c.totalEnquiries}</td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3.5 px-4 text-[#737373] tabular-nums">
+                      {c.totalEnquiries}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
                       <button
                         type="button"
                         onClick={() => openProfile(c.customerId)}
-                        className="px-3 py-1.5 border border-[#E5E5E5] hover:border-[#253775] rounded-[6px] bg-[#FFFFFF] text-[13px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 border border-[#E5E5E5] hover:border-[#253775] rounded-lg bg-[#FFFFFF] text-[12.5px] font-medium text-[#20242B] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <Eye className="size-3.5 text-[#253775]" />
                         <span>View Profile</span>
@@ -145,11 +171,11 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
 
       {/* Customer Profile Modal */}
       {profile && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-[8px] max-w-[760px] w-full max-h-[90vh] flex flex-col shadow-xl">
-            <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl max-w-[760px] w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between bg-[#FFFFFF]">
               <div>
-                <p className="text-[12px] font-medium text-[#253775]">
+                <p className="text-[12px] font-mono font-semibold text-[#253775]">
                   {profile.customer.customerId}
                 </p>
                 <h3 className="text-[18px] font-semibold text-[#20242B]">
@@ -159,58 +185,77 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
               <button
                 type="button"
                 onClick={() => setProfile(null)}
-                className="p-1 text-[#737373] hover:text-[#20242B] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#737373] hover:text-[#20242B] hover:bg-[#F5F5F5] cursor-pointer transition-colors"
+                aria-label="Close customer modal"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <div className="p-5 overflow-y-auto space-y-5 text-[14px]">
+            <div className="p-6 overflow-y-auto space-y-5 text-[14px]">
               {feedback && (
-                <div className="p-2.5 rounded-[6px] bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] flex items-center gap-2 text-[13px]">
-                  <CheckCircle2 className="size-4" />
+                <div className="p-3 rounded-lg bg-[#F0FDF4] border border-[#16A34A]/30 text-[#16A34A] flex items-center gap-2 text-[13px] font-medium">
+                  <CheckCircle2 className="size-4 shrink-0" />
                   <span>{feedback}</span>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-[6px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-xl">
                 <div>
-                  <div className="text-[12px] font-medium text-[#737373]">Contact Numbers</div>
-                  <div className="font-medium text-[#20242B] mt-1">
-                    {(profile.customer.phones?.length ? profile.customer.phones : [profile.customer.primaryPhone]).filter(Boolean).join(', ') || '—'}
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#737373] inline-flex items-center gap-1.5">
+                    <Phone className="size-3.5 text-[#253775]" />
+                    <span>Contact Numbers</span>
+                  </div>
+                  <div className="font-medium text-[#20242B] mt-1 tabular-nums">
+                    {(profile.customer.phones?.length
+                      ? profile.customer.phones
+                      : [profile.customer.primaryPhone]
+                    )
+                      .filter(Boolean)
+                      .join(', ') || '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[12px] font-medium text-[#737373]">Email Addresses</div>
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#737373] inline-flex items-center gap-1.5">
+                    <Mail className="size-3.5 text-[#253775]" />
+                    <span>Email Addresses</span>
+                  </div>
                   <div className="font-medium text-[#20242B] mt-1">
-                    {(profile.customer.emails?.length ? profile.customer.emails : [profile.customer.primaryEmail]).filter(Boolean).join(', ') || '—'}
+                    {(profile.customer.emails?.length
+                      ? profile.customer.emails
+                      : [profile.customer.primaryEmail]
+                    )
+                      .filter(Boolean)
+                      .join(', ') || '—'}
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">Customer Notes</label>
-                <div className="flex gap-2">
+                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
+                  Customer Notes
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
                     placeholder="Preferences, VIP notes, special requests..."
-                    className="flex-1 border border-[#E5E5E5] rounded-[6px] px-3 py-2 bg-[#F5F5F5] text-[14px]"
+                    className="flex-1 h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] text-[14px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                   />
                   <button
                     type="button"
                     disabled={saving}
                     onClick={handleSaveNotes}
-                    className="px-4 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] rounded-[6px] font-medium cursor-pointer"
+                    className="px-4 py-2 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] rounded-lg font-medium cursor-pointer transition-colors shadow-xs shrink-0"
                   >
-                    Save Note
+                    {saving ? 'Saving...' : 'Save Note'}
                   </button>
                 </div>
               </div>
 
               <div>
-                <h4 className="text-[16px] font-semibold text-[#20242B] mb-2">
+                <h4 className="text-[16px] font-semibold text-[#20242B] mb-2.5">
                   Booking History ({profile.bookings.length})
                 </h4>
                 {profile.bookings.length === 0 ? (
@@ -218,12 +263,20 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
                 ) : (
                   <div className="space-y-2">
                     {profile.bookings.map((b) => (
-                      <div key={b.bookingRef} className="p-3 border border-[#E5E5E5] rounded-[6px] flex items-center justify-between gap-2">
+                      <div
+                        key={b.bookingRef}
+                        className="p-3.5 border border-[#E5E5E5] rounded-xl bg-[#FFFFFF] hover:bg-[#F5F5F5]/60 flex items-center justify-between gap-2 transition-colors"
+                      >
                         <div>
-                          <span className="font-mono font-semibold text-[#253775]">{b.bookingRef}</span>
-                          <span className="ml-2 font-medium text-[#20242B]">{b.experienceTitle}</span>
-                          <div className="text-[12.5px] text-[#737373]">
-                            {formatShortDate(b.date)} · {b.bookingStatus} · Paid {formatINR(b.amountPaid)}
+                          <span className="font-mono font-semibold text-[#253775]">
+                            {b.bookingRef}
+                          </span>
+                          <span className="ml-2 font-medium text-[#20242B]">
+                            {b.experienceTitle}
+                          </span>
+                          <div className="text-[12.5px] text-[#737373] mt-0.5">
+                            {formatShortDate(b.date)} · {b.bookingStatus} · Paid{' '}
+                            {formatINR(b.amountPaid)}
                           </div>
                         </div>
                         {onOpenBookingRef && (
@@ -233,9 +286,10 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
                               setProfile(null);
                               onOpenBookingRef(b.bookingRef);
                             }}
-                            className="text-[13px] font-medium text-[#253775] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#253775] hover:underline cursor-pointer shrink-0"
                           >
-                            Open Booking →
+                            <span>Open Booking</span>
+                            <ArrowUpRight className="size-3.5" />
                           </button>
                         )}
                       </div>
@@ -245,20 +299,27 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
               </div>
 
               <div>
-                <h4 className="text-[16px] font-semibold text-[#20242B] mb-2">
+                <h4 className="text-[16px] font-semibold text-[#20242B] mb-2.5">
                   Enquiry History ({profile.enquiries.length})
                 </h4>
                 {profile.enquiries.length === 0 ? (
-                  <p className="text-[#737373] text-[13px]">No enquiries linked to this customer.</p>
+                  <p className="text-[#737373] text-[13px]">
+                    No enquiries linked to this customer.
+                  </p>
                 ) : (
                   <div className="space-y-2">
                     {profile.enquiries.map((e) => (
-                      <div key={e.enquiryRef || e._id} className="p-3 border border-[#E5E5E5] rounded-[6px]">
-                        <div className="flex justify-between text-[12px] text-[#737373]">
-                          <span>{e.enquiryType || 'General Enquiry'} · Status: {e.status}</span>
+                      <div
+                        key={e.enquiryRef || e._id}
+                        className="p-3.5 border border-[#E5E5E5] rounded-xl bg-[#FFFFFF]"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2 text-[12px] text-[#737373]">
+                          <span className="font-medium text-[#253775]">
+                            {e.enquiryType || 'General Enquiry'} · Status: {e.status}
+                          </span>
                           <span>{formatDateTimeIST(e.createdAt)}</span>
                         </div>
-                        <p className="text-[#20242B] mt-1">{e.message}</p>
+                        <p className="text-[#20242B] mt-1.5 leading-relaxed">{e.message}</p>
                       </div>
                     ))}
                   </div>

@@ -241,13 +241,13 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
                     placeholder="Preferences, VIP notes, special requests..."
-                    className="flex-1 h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] text-[14px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+                    className="w-full sm:flex-1 h-11 sm:h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] text-[14px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                   />
                   <button
                     type="button"
                     disabled={saving}
                     onClick={handleSaveNotes}
-                    className="px-4 py-2 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] rounded-lg font-medium cursor-pointer transition-colors shadow-xs shrink-0"
+                    className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] rounded-lg font-medium cursor-pointer transition-colors shadow-xs shrink-0 inline-flex items-center justify-center"
                   >
                     {saving ? 'Saving...' : 'Save Note'}
                   </button>

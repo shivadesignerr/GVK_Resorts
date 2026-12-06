@@ -552,7 +552,7 @@ export default function AvailabilitySection({
                               onClick={() =>
                                 applyBookingStatusChange(selectedDayInfo.booking!.bookingRef, st)
                               }
-                              className={`py-2 px-2.5 rounded-lg text-[13px] font-medium border cursor-pointer transition-colors ${
+                              className={`h-11 sm:h-10 px-2.5 rounded-lg text-[13px] font-medium border cursor-pointer transition-colors ${
                                 isCurrent
                                   ? st === 'Pending'
                                     ? 'bg-[#D97706] text-[#FFFFFF] border-[#D97706]'
@@ -570,7 +570,7 @@ export default function AvailabilitySection({
                           type="button"
                           disabled={submitting}
                           onClick={() => setShowBookingCancelBox((v) => !v)}
-                          className="py-2 px-2.5 rounded-lg text-[13px] font-medium border border-[#FF0008]/40 text-[#FF0008] hover:bg-[#FFF5F5] cursor-pointer transition-colors"
+                          className="h-11 sm:h-10 px-2.5 rounded-lg text-[13px] font-medium border border-[#FF0008]/40 text-[#FF0008] hover:bg-[#FFF5F5] cursor-pointer transition-colors"
                         >
                           Cancel
                         </button>
@@ -583,7 +583,7 @@ export default function AvailabilitySection({
                             value={bookingCancelReason}
                             onChange={(e) => setBookingCancelReason(e.target.value)}
                             placeholder="Cancellation reason (min 3 chars)"
-                            className="w-full border border-[#E5E5E5] focus:border-[#FF0008] rounded-lg px-3 py-2 text-[13px] bg-[#F5F5F5] outline-none"
+                            className="w-full h-11 sm:h-10 border border-[#E5E5E5] focus:border-[#FF0008] rounded-lg px-3 text-[13px] bg-[#F5F5F5] outline-none"
                           />
                           <button
                             type="button"
@@ -595,7 +595,7 @@ export default function AvailabilitySection({
                                 { cancellationReason: bookingCancelReason.trim() }
                               )
                             }
-                            className="w-full py-2 px-3 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[13px] font-medium rounded-lg cursor-pointer"
+                            className="w-full h-11 sm:h-10 px-3 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
                           >
                             Confirm Cancel &amp; Release Date
                           </button>
@@ -659,7 +659,7 @@ export default function AvailabilitySection({
                       />
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2.5">
                       {multiMode && selectedMultiDates.length > 0 ? (
                         <>
                           <button
@@ -676,7 +676,7 @@ export default function AvailabilitySection({
                                 `Marked ${selectedMultiDates.length} selected date(s) as unavailable.`
                               )
                             }
-                            className="flex-1 py-2.5 px-3 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer flex items-center justify-center gap-1.5"
+                            className="w-full sm:flex-1 h-11 sm:h-10 px-4 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5"
                           >
                             <Ban className="size-4" />
                             <span>Block {selectedMultiDates.length} Dates</span>
@@ -690,7 +690,7 @@ export default function AvailabilitySection({
                                 `Restored ${selectedMultiDates.length} date(s) to available.`
                               )
                             }
-                            className="flex-1 py-2.5 px-3 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer flex items-center justify-center gap-1.5"
+                            className="w-full sm:flex-1 h-11 sm:h-10 px-4 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5"
                           >
                             <CheckCircle2 className="size-4" />
                             <span>Mark Available</span>
@@ -713,7 +713,7 @@ export default function AvailabilitySection({
                                   `${formatShortDate(selectedDayInfo.date)} marked UNAVAILABLE (${blockReason}).`
                                 )
                               }
-                              className="flex-1 py-2.5 px-3 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer flex items-center justify-center gap-1.5"
+                              className="w-full sm:flex-1 h-11 sm:h-10 px-4 bg-[#FF0008] hover:bg-[#D90007] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5"
                             >
                               <Ban className="size-4" />
                               <span>Mark Unavailable / Block</span>
@@ -729,7 +729,7 @@ export default function AvailabilitySection({
                                   `${formatShortDate(selectedDayInfo.date)} restored to AVAILABLE.`
                                 )
                               }
-                              className="flex-1 py-2.5 px-3 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer flex items-center justify-center gap-1.5"
+                              className="w-full sm:flex-1 h-11 sm:h-10 px-4 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5"
                             >
                               <CheckCircle2 className="size-4" />
                               <span>Restore to Available</span>
@@ -772,7 +772,7 @@ export default function AvailabilitySection({
                 />
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <button
                 type="button"
                 disabled={submitting || !rangeStart || !rangeEnd}
@@ -788,7 +788,7 @@ export default function AvailabilitySection({
                     `Blocked range ${rangeStart} to ${rangeEnd}.`
                   )
                 }
-                className="flex-1 h-10 px-3 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
+                className="w-full sm:flex-1 h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
               >
                 Block Range
               </button>
@@ -801,7 +801,7 @@ export default function AvailabilitySection({
                     `Restored range ${rangeStart} to ${rangeEnd} to Available.`
                   )
                 }
-                className="flex-1 h-10 px-3 bg-[#FFFFFF] border border-[#16A34A] text-[#16A34A] hover:bg-[#F0FDF4] disabled:opacity-50 text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
+                className="w-full sm:flex-1 h-11 sm:h-10 px-4 bg-[#FFFFFF] border border-[#16A34A] text-[#16A34A] hover:bg-[#F0FDF4] disabled:opacity-50 text-[14px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
               >
                 Mark Range Available
               </button>

@@ -80,7 +80,7 @@ export default function ReportsSection() {
 
         <a
           href={exportUrl}
-          className="h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center gap-2 shadow-xs transition-colors"
+          className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] sm:text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center justify-center gap-2 shadow-xs transition-colors"
         >
           <Download className="size-4" />
           <span>Export Reports CSV</span>

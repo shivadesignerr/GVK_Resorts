@@ -293,21 +293,21 @@ export default function BookingsSection({
       {/* Filter & Actions Card */}
       <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-[230px]">
+          <div className="relative w-full sm:flex-1 min-w-0 sm:min-w-[230px]">
             <Search className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search by customer name, booking ID, or phone..."
-              className="w-full h-10 pl-10 pr-3 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg bg-[#FFFFFF] text-[13.5px] text-[#20242B] outline-none transition-all"
+              className="w-full h-11 sm:h-10 pl-10 pr-3 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg bg-[#FFFFFF] text-[13.5px] text-[#20242B] outline-none transition-all"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
             <a
               href={`/api/admin/bookings/export?${buildQueryString()}`}
-              className="h-10 px-3.5 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center justify-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
+              className="w-full sm:w-auto h-11 sm:h-10 px-4 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[14px] sm:text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center justify-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
             >
               <Download className="size-4 text-[#253775]" />
               <span>Export CSV</span>
@@ -318,7 +318,7 @@ export default function BookingsSection({
                 setManualError('');
                 setShowManualModal(true);
               }}
-              className="h-10 px-4 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+              className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] sm:text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs transition-colors"
             >
               <Plus className="size-4" />
               <span>Add Manual Booking</span>

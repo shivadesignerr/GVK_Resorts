@@ -162,7 +162,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
         <button
           type="submit"
           disabled={savingSettings}
-          className="px-5 py-2.5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer shadow-xs transition-colors"
+          className="w-full sm:w-auto h-11 sm:h-10 px-5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer shadow-xs transition-colors inline-flex items-center justify-center"
         >
           {savingSettings ? 'Saving...' : 'Save Settings'}
         </button>
@@ -241,7 +241,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
         <button
           type="submit"
           disabled={savingPw}
-          className="px-5 py-2.5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer shadow-xs transition-colors"
+          className="w-full sm:w-auto h-11 sm:h-10 px-5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer shadow-xs transition-colors inline-flex items-center justify-center"
         >
           {savingPw ? 'Updating Password...' : 'Update Password'}
         </button>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   LayoutDashboard,
   CalendarCheck,
@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   RefreshCw,
+  ArrowLeft,
 } from 'lucide-react';
 import { adminFetch, setAdminCsrfToken, setOnUnauthorizedHandler } from './api';
 import AdminLogin from './AdminLogin';
@@ -23,17 +24,92 @@ import CustomersSection from './components/CustomersSection';
 import ReportsSection from './components/ReportsSection';
 import ActivityLogSection from './components/ActivityLogSection';
 import SettingsSection from './components/SettingsSection';
-import type { AdminUser, OverviewPayload } from './types';
+import type {
+  AdminNavigationTarget,
+  AdminTab,
+  AdminUser,
+  AvailabilityFilterPreset,
+  BookingsFilterPreset,
+  BookingStatus,
+  EnquiriesFilterPreset,
+  EnquiryStatus,
+  OverviewPayload,
+} from './types';
 
-type AdminTab =
-  | 'overview'
-  | 'bookings'
-  | 'availability'
-  | 'enquiries'
-  | 'customers'
-  | 'reports'
-  | 'activity'
-  | 'settings';
+const VALID_TABS: AdminTab[] = [
+  'overview',
+  'bookings',
+  'availability',
+  'enquiries',
+  'customers',
+  'reports',
+  'activity',
+  'settings',
+];
+
+function buildAdminUrl(target: AdminNavigationTarget): string {
+  if (target.tab === 'overview') return '/admin';
+  const params = new URLSearchParams();
+  params.set('section', target.tab);
+  if (target.tab === 'bookings' && target.bookingFilter) {
+    if (target.bookingFilter.status && target.bookingFilter.status !== 'ALL') {
+      params.set('bookingStatus', target.bookingFilter.status);
+    }
+    if (target.bookingFilter.upcoming) params.set('upcoming', '1');
+    if (target.bookingFilter.sort && target.bookingFilter.sort !== 'created_desc') {
+      params.set('sort', target.bookingFilter.sort);
+    }
+  }
+  if (target.tab === 'enquiries' && target.enquiryFilter) {
+    if (target.enquiryFilter.status && target.enquiryFilter.status !== 'ALL') {
+      params.set('enquiryStatus', target.enquiryFilter.status);
+    }
+  }
+  if (target.tab === 'availability' && target.availabilityFilter) {
+    if (target.availabilityFilter.focusUnavailable) params.set('focusUnavailable', '1');
+    if (target.availabilityFilter.dateKey) params.set('dateKey', target.availabilityFilter.dateKey);
+  }
+  return `/admin?${params.toString()}`;
+}
+
+function readTargetFromUrl(): AdminNavigationTarget {
+  const params = new URLSearchParams(window.location.search);
+  const rawTab = (params.get('section') || 'overview') as AdminTab;
+  const tab: AdminTab = VALID_TABS.includes(rawTab) ? rawTab : 'overview';
+
+  if (tab === 'bookings') {
+    const bookingStatus = params.get('bookingStatus') as BookingStatus | null;
+    const upcoming = params.get('upcoming') === '1';
+    const sort = params.get('sort') || (upcoming ? 'date_asc' : 'created_desc');
+    return {
+      tab: 'bookings',
+      bookingFilter: {
+        status: bookingStatus || 'ALL',
+        upcoming,
+        sort,
+      },
+    };
+  }
+  if (tab === 'enquiries') {
+    const enquiryStatus = params.get('enquiryStatus') as EnquiryStatus | null;
+    return {
+      tab: 'enquiries',
+      enquiryFilter: {
+        status: enquiryStatus || 'ALL',
+      },
+    };
+  }
+  if (tab === 'availability') {
+    return {
+      tab: 'availability',
+      availabilityFilter: {
+        focusUnavailable: params.get('focusUnavailable') === '1',
+        dateKey: params.get('dateKey') || undefined,
+      },
+    };
+  }
+  return { tab };
+}
 
 const GVK_LOGO_COLOR =
   'https://ik.imagekit.io/shiva789/Resorts_website/assets/gvk-resorts-logo-color.png?updatedAt=1796280973663';
@@ -44,12 +120,131 @@ export default function AdminApp() {
   const [sessionNotice, setSessionNotice] = useState('');
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const activeTabRef = useRef<AdminTab>('overview');
+  const historySeededRef = useRef(false);
+  const requestKeyRef = useRef(1);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [overviewData, setOverviewData] = useState<OverviewPayload | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [newEnquiryCount, setNewEnquiryCount] = useState(0);
   const [enquiryRefreshTrigger, setEnquiryRefreshTrigger] = useState(0);
   const [targetBookingRef, setTargetBookingRef] = useState('');
+  const [bookingFilterPreset, setBookingFilterPreset] = useState<BookingsFilterPreset>({
+    status: 'ALL',
+    upcoming: false,
+    sort: 'created_desc',
+    requestKey: 0,
+  });
+  const [enquiryFilterPreset, setEnquiryFilterPreset] = useState<EnquiriesFilterPreset>({
+    status: 'ALL',
+    requestKey: 0,
+  });
+  const [availabilityFilterPreset, setAvailabilityFilterPreset] =
+    useState<AvailabilityFilterPreset>({ requestKey: 0 });
+
+  const applyTargetState = useCallback((target: AdminNavigationTarget) => {
+    const reqKey = ++requestKeyRef.current;
+    activeTabRef.current = target.tab;
+    setActiveTab(target.tab);
+    setMobileMenuOpen(false);
+
+    if (target.tab === 'bookings') {
+      setBookingFilterPreset({
+        status: target.bookingFilter?.status || 'ALL',
+        upcoming: Boolean(target.bookingFilter?.upcoming),
+        sort: target.bookingFilter?.sort || (target.bookingFilter?.upcoming ? 'date_asc' : 'created_desc'),
+        requestKey: reqKey,
+      });
+      setTargetBookingRef(target.bookingFilter?.bookingRef || '');
+    } else if (target.tab === 'enquiries') {
+      setEnquiryFilterPreset({
+        status: target.enquiryFilter?.status || 'ALL',
+        requestKey: reqKey,
+      });
+    } else if (target.tab === 'availability') {
+      setAvailabilityFilterPreset({
+        focusUnavailable: Boolean(target.availabilityFilter?.focusUnavailable),
+        dateKey: target.availabilityFilter?.dateKey,
+        requestKey: reqKey,
+      });
+    }
+  }, []);
+
+  const navigateTo = useCallback(
+    (target: AdminNavigationTarget) => {
+      const prevTab = activeTabRef.current;
+      applyTargetState(target);
+      const url = buildAdminUrl(target);
+      const state = { gvkAdmin: true, target };
+
+      if (target.tab === 'overview') {
+        if (prevTab !== 'overview') {
+          window.history.pushState(state, '', '/admin');
+        } else {
+          window.history.replaceState(state, '', '/admin');
+        }
+      } else if (prevTab === 'overview') {
+        window.history.pushState(state, '', url);
+      } else {
+        window.history.replaceState(state, '', url);
+      }
+    },
+    [applyTargetState]
+  );
+
+  useEffect(() => {
+    if (!admin) {
+      historySeededRef.current = false;
+      return;
+    }
+
+    if (!historySeededRef.current) {
+      historySeededRef.current = true;
+      const initialTarget = readTargetFromUrl();
+      window.history.replaceState(
+        { gvkAdmin: true, isRootGuard: true, target: { tab: 'overview' } },
+        '',
+        '/admin'
+      );
+      window.history.pushState(
+        { gvkAdmin: true, target: { tab: 'overview' } },
+        '',
+        '/admin'
+      );
+      if (initialTarget.tab !== 'overview') {
+        window.history.pushState(
+          { gvkAdmin: true, target: initialTarget },
+          '',
+          buildAdminUrl(initialTarget)
+        );
+      }
+      applyTargetState(initialTarget);
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state as {
+        gvkAdmin?: boolean;
+        isRootGuard?: boolean;
+        target?: AdminNavigationTarget;
+      } | null;
+
+      if (!state?.gvkAdmin || state.isRootGuard) {
+        window.history.pushState(
+          { gvkAdmin: true, target: { tab: 'overview' } },
+          '',
+          '/admin'
+        );
+        applyTargetState({ tab: 'overview' });
+        return;
+      }
+
+      applyTargetState(state.target || { tab: 'overview' });
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [admin, applyTargetState]);
 
   useEffect(() => {
     setOnUnauthorizedHandler(() => {
@@ -123,6 +318,8 @@ export default function AdminApp() {
       // Clear local state regardless
     } finally {
       setAdminCsrfToken('');
+      historySeededRef.current = false;
+      window.history.replaceState(null, '', '/admin');
       setAdmin(null);
       setOverviewData(null);
       setSessionNotice('You have signed out cleanly.');
@@ -143,8 +340,10 @@ export default function AdminApp() {
         sessionNotice={sessionNotice}
         onLoginSuccess={(loggedInAdmin) => {
           setSessionNotice('');
+          historySeededRef.current = false;
+          window.history.replaceState(null, '', '/admin');
           setAdmin(loggedInAdmin);
-          setActiveTab('overview');
+          applyTargetState({ tab: 'overview' });
         }}
       />
     );
@@ -180,8 +379,16 @@ export default function AdminApp() {
           key={item.id}
           type="button"
           onClick={() => {
-            setActiveTab(item.id);
-            setMobileMenuOpen(false);
+            if (item.id === 'bookings') {
+              navigateTo({
+                tab: 'bookings',
+                bookingFilter: { status: 'ALL', upcoming: false, sort: 'created_desc' },
+              });
+            } else if (item.id === 'enquiries') {
+              navigateTo({ tab: 'enquiries', enquiryFilter: { status: 'ALL' } });
+            } else {
+              navigateTo({ tab: item.id });
+            }
           }}
           className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-[13.5px] transition-all cursor-pointer text-left ${
             isActive
@@ -305,6 +512,18 @@ export default function AdminApp() {
             >
               <Menu className="size-4" />
             </button>
+            {activeTab !== 'overview' && (
+              <button
+                type="button"
+                onClick={() => navigateTo({ tab: 'overview' })}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] text-[#253775] text-[13px] font-medium cursor-pointer transition-colors shrink-0"
+                title="Back to Overview"
+                aria-label="Back to Overview"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span className="hidden sm:inline">Overview</span>
+              </button>
+            )}
             <div className="min-w-0">
               <h1 className="text-[24px] leading-[1.2] font-semibold tracking-[-0.02em] text-[#20242B] truncate">
                 {activeNavItem.label}
@@ -317,7 +536,9 @@ export default function AdminApp() {
             {newEnquiryCount > 0 && (
               <button
                 type="button"
-                onClick={() => setActiveTab('enquiries')}
+                onClick={() =>
+                  navigateTo({ tab: 'enquiries', enquiryFilter: { status: 'New' } })
+                }
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#D97706]/40 hover:border-[#D97706] text-[#D97706] text-[13px] font-medium cursor-pointer transition-colors"
               >
                 <span className="w-2 h-2 rounded-full bg-[#D97706]" />
@@ -351,7 +572,7 @@ export default function AdminApp() {
             <OverviewSection
               data={overviewData}
               loading={overviewLoading}
-              onNavigate={(tab) => setActiveTab(tab as AdminTab)}
+              onNavigate={navigateTo}
             />
           )}
 
@@ -360,16 +581,20 @@ export default function AdminApp() {
               initialBookingRef={targetBookingRef}
               onClearInitialBookingRef={() => setTargetBookingRef('')}
               onDataChanged={fetchOverview}
+              filterPreset={bookingFilterPreset}
             />
           )}
 
           {activeTab === 'availability' && (
             <AvailabilitySection
-              onOpenBookingRef={(ref) => {
-                setTargetBookingRef(ref);
-                setActiveTab('bookings');
-              }}
+              onOpenBookingRef={(ref) =>
+                navigateTo({
+                  tab: 'bookings',
+                  bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
+                })
+              }
               onDataChanged={fetchOverview}
+              filterPreset={availabilityFilterPreset}
             />
           )}
 
@@ -378,15 +603,18 @@ export default function AdminApp() {
               onNewCountChange={setNewEnquiryCount}
               onDataChanged={fetchOverview}
               refreshTrigger={enquiryRefreshTrigger}
+              filterPreset={enquiryFilterPreset}
             />
           )}
 
           {activeTab === 'customers' && (
             <CustomersSection
-              onOpenBookingRef={(ref) => {
-                setTargetBookingRef(ref);
-                setActiveTab('bookings');
-              }}
+              onOpenBookingRef={(ref) =>
+                navigateTo({
+                  tab: 'bookings',
+                  bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
+                })
+              }
             />
           )}
 

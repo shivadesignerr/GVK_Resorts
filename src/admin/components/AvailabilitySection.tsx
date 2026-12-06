@@ -10,11 +10,12 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
-import type { CalendarDayInfo } from '../types';
+import type { AvailabilityFilterPreset, CalendarDayInfo } from '../types';
 
 interface AvailabilitySectionProps {
   onOpenBookingRef?: (bookingRef: string) => void;
   onDataChanged?: () => void;
+  filterPreset?: AvailabilityFilterPreset;
 }
 
 const BLOCK_REASONS = [
@@ -33,11 +34,20 @@ const MONTH_NAMES = [
 export default function AvailabilitySection({
   onOpenBookingRef,
   onDataChanged,
+  filterPreset,
 }: AvailabilitySectionProps) {
   const now = useMemo(() => new Date(), []);
-  const [monthCursor, setMonthCursor] = useState({
-    year: now.getFullYear(),
-    month: now.getMonth(),
+  const [monthCursor, setMonthCursor] = useState(() => {
+    if (filterPreset?.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(filterPreset.dateKey)) {
+      return {
+        year: Number(filterPreset.dateKey.slice(0, 4)),
+        month: Number(filterPreset.dateKey.slice(5, 7)) - 1,
+      };
+    }
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth(),
+    };
   });
   const [viewMode, setViewMode] = useState<'monthly' | 'weekly'>('monthly');
   const [days, setDays] = useState<CalendarDayInfo[]>([]);
@@ -46,7 +56,11 @@ export default function AvailabilitySection({
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  const [selectedDateKey, setSelectedDateKey] = useState<string>('');
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(filterPreset?.dateKey || '');
+  const [highlightUnavailable, setHighlightUnavailable] = useState<boolean>(
+    Boolean(filterPreset?.focusUnavailable)
+  );
+  const upcomingPanelRef = React.useRef<HTMLDivElement | null>(null);
   const [multiMode, setMultiMode] = useState(false);
   const [selectedMultiDates, setSelectedMultiDates] = useState<string[]>([]);
   const [weekIndex, setWeekIndex] = useState(0);
@@ -87,6 +101,39 @@ export default function AvailabilitySection({
   useEffect(() => {
     loadAvailability();
   }, [loadAvailability]);
+
+  const jumpToDateKey = useCallback((dateKey: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+    setMonthCursor({
+      year: Number(dateKey.slice(0, 4)),
+      month: Number(dateKey.slice(5, 7)) - 1,
+    });
+    setSelectedDateKey(dateKey);
+    setViewMode('monthly');
+  }, []);
+
+  useEffect(() => {
+    if (filterPreset?.requestKey === undefined) return;
+    if (filterPreset.dateKey) {
+      jumpToDateKey(filterPreset.dateKey);
+      setHighlightUnavailable(false);
+    } else if (filterPreset.focusUnavailable) {
+      setHighlightUnavailable(true);
+      setViewMode('monthly');
+      if (upcomingOccupied.length > 0 && upcomingOccupied[0]?.date) {
+        jumpToDateKey(upcomingOccupied[0].date);
+      }
+      setTimeout(() => {
+        upcomingPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 120);
+    }
+  }, [
+    filterPreset?.requestKey,
+    filterPreset?.dateKey,
+    filterPreset?.focusUnavailable,
+    jumpToDateKey,
+    upcomingOccupied,
+  ]);
 
   const monthWeeks = useMemo(() => {
     if (!days.length) return [];
@@ -758,7 +805,12 @@ export default function AvailabilitySection({
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div
+            ref={upcomingPanelRef}
+            className={`bg-[#FFFFFF] border rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors ${
+              highlightUnavailable ? 'border-[#FF0008]/50 ring-4 ring-[#FF0008]/10' : 'border-[#E5E5E5]'
+            }`}
+          >
             <h3 className="text-[18px] font-semibold text-[#20242B] mb-3">
               Upcoming Booked &amp; Blocked ({upcomingOccupied.length})
             </h3>
@@ -767,9 +819,18 @@ export default function AvailabilitySection({
             ) : (
               <div className="space-y-2 max-h-[210px] overflow-y-auto pr-1">
                 {upcomingOccupied.map((row) => (
-                  <div
+                  <button
                     key={row.date}
-                    className="flex items-center justify-between gap-2 p-3 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] text-[13px]"
+                    type="button"
+                    onClick={() => {
+                      setHighlightUnavailable(false);
+                      jumpToDateKey(row.date);
+                    }}
+                    className={`w-full text-left flex items-center justify-between gap-2 p-3 rounded-lg border text-[13px] cursor-pointer transition-colors ${
+                      selectedDateKey === row.date
+                        ? 'border-[#253775] bg-[#F5F5F5]/70'
+                        : 'border-[#E5E5E5] bg-[#FFFFFF] hover:border-[#253775]/45'
+                    }`}
                   >
                     <div>
                       <span className="font-medium text-[#20242B]">{formatShortDate(row.date)}</span>
@@ -779,7 +840,7 @@ export default function AvailabilitySection({
                       </span>
                     </div>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${
                         row.status === 'blocked'
                           ? 'border-[#FF0008]/40 text-[#FF0008] bg-[#FFFFFF]'
                           : row.status === 'pending'
@@ -789,7 +850,7 @@ export default function AvailabilitySection({
                     >
                       {row.status === 'blocked' ? 'Blocked' : row.status === 'pending' ? 'Pending' : 'Booked'}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}

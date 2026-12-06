@@ -199,3 +199,39 @@ export interface ReportsPayload {
     byStatus: Array<{ status: string; count: number }>;
   };
 }
+
+export type AdminTab =
+  | 'overview'
+  | 'bookings'
+  | 'availability'
+  | 'enquiries'
+  | 'customers'
+  | 'reports'
+  | 'activity'
+  | 'settings';
+
+export interface BookingsFilterPreset {
+  status?: 'ALL' | BookingStatus;
+  upcoming?: boolean;
+  sort?: string;
+  bookingRef?: string;
+  requestKey?: number;
+}
+
+export interface EnquiriesFilterPreset {
+  status?: 'ALL' | EnquiryStatus;
+  requestKey?: number;
+}
+
+export interface AvailabilityFilterPreset {
+  focusUnavailable?: boolean;
+  dateKey?: string;
+  requestKey?: number;
+}
+
+export interface AdminNavigationTarget {
+  tab: AdminTab;
+  bookingFilter?: BookingsFilterPreset;
+  enquiryFilter?: EnquiriesFilterPreset;
+  availabilityFilter?: AvailabilityFilterPreset;
+}

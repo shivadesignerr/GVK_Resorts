@@ -13,6 +13,7 @@ import {
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
 import type {
   BookingRecord,
+  BookingsFilterPreset,
   BookingStatus,
   InternalNoteRecord,
   PaymentRecord,
@@ -23,6 +24,7 @@ interface BookingsSectionProps {
   initialBookingRef?: string;
   onClearInitialBookingRef?: () => void;
   onDataChanged?: () => void;
+  filterPreset?: BookingsFilterPreset;
 }
 
 const BOOKING_STATUS_OPTIONS: BookingStatus[] = ['Pending', 'Confirmed', 'Cancelled', 'Completed'];
@@ -50,6 +52,7 @@ export default function BookingsSection({
   initialBookingRef,
   onClearInitialBookingRef,
   onDataChanged,
+  filterPreset,
 }: BookingsSectionProps) {
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,9 +63,10 @@ export default function BookingsSection({
   const [searchQ, setSearchQ] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [expFilter, setExpFilter] = useState('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState<string>(filterPreset?.status || 'ALL');
+  const [upcomingOnly, setUpcomingOnly] = useState<boolean>(Boolean(filterPreset?.upcoming));
   const [payFilter, setPayFilter] = useState('ALL');
-  const [sortBy, setSortBy] = useState('created_desc');
+  const [sortBy, setSortBy] = useState(filterPreset?.sort || 'created_desc');
 
   const [detailBooking, setDetailBooking] = useState<BookingRecord | null>(null);
   const [detailPayments, setDetailPayments] = useState<PaymentRecord[]>([]);
@@ -99,16 +103,33 @@ export default function BookingsSection({
   const [manualError, setManualError] = useState('');
   const [creatingManual, setCreatingManual] = useState(false);
 
+  useEffect(() => {
+    if (filterPreset?.requestKey === undefined) return;
+    setSearchQ('');
+    setDateFilter('');
+    setExpFilter('ALL');
+    setPayFilter('ALL');
+    setStatusFilter(filterPreset.status || 'ALL');
+    setUpcomingOnly(Boolean(filterPreset.upcoming));
+    setSortBy(filterPreset.sort || 'created_desc');
+  }, [
+    filterPreset?.requestKey,
+    filterPreset?.status,
+    filterPreset?.upcoming,
+    filterPreset?.sort,
+  ]);
+
   const buildQueryString = useCallback(() => {
     const params = new URLSearchParams();
     if (searchQ.trim()) params.set('q', searchQ.trim());
     if (dateFilter) params.set('date', dateFilter);
     if (expFilter !== 'ALL') params.set('experienceId', expFilter);
     if (statusFilter !== 'ALL') params.set('bookingStatus', statusFilter);
+    if (upcomingOnly) params.set('upcoming', '1');
     if (payFilter !== 'ALL') params.set('paymentStatus', payFilter);
     params.set('sort', sortBy);
     return params.toString();
-  }, [searchQ, dateFilter, expFilter, statusFilter, payFilter, sortBy]);
+  }, [searchQ, dateFilter, expFilter, statusFilter, upcomingOnly, payFilter, sortBy]);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -351,6 +372,51 @@ export default function BookingsSection({
             <option value="created_asc">Oldest Created First</option>
           </select>
         </div>
+
+        {(upcomingOnly ||
+          statusFilter !== 'ALL' ||
+          payFilter !== 'ALL' ||
+          expFilter !== 'ALL' ||
+          dateFilter ||
+          searchQ.trim()) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E5E5E5]">
+            <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+              <span className="font-medium text-[#737373]">Active Filter:</span>
+              {upcomingOnly && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#253775]/35 bg-[#FFFFFF] text-[#253775] font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#253775]" />
+                  Upcoming Bookings (Active Stays ≥ Today IST)
+                </span>
+              )}
+              {statusFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#253775]/35 bg-[#FFFFFF] text-[#253775] font-medium">
+                  Status: {statusFilter}
+                </span>
+              )}
+              {payFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#20242B] font-medium">
+                  Payment: {payFilter}
+                </span>
+              )}
+              <span className="text-[#737373] tabular-nums">({bookings.length} matching)</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQ('');
+                setDateFilter('');
+                setExpFilter('ALL');
+                setStatusFilter('ALL');
+                setUpcomingOnly(false);
+                setPayFilter('ALL');
+                setSortBy('created_desc');
+              }}
+              className="text-[12.5px] font-medium text-[#253775] hover:underline cursor-pointer"
+            >
+              Show All Bookings
+            </button>
+          </div>
+        )}
       </div>
 
       {error && (

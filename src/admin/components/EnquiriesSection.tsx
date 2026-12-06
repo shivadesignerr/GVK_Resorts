@@ -11,12 +11,13 @@ import {
   Mail,
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatShortDate } from '../api';
-import type { EnquiryRecord, EnquiryStatus, EnquiryType } from '../types';
+import type { EnquiriesFilterPreset, EnquiryRecord, EnquiryStatus, EnquiryType } from '../types';
 
 interface EnquiriesSectionProps {
   onNewCountChange?: (count: number) => void;
   onDataChanged?: () => void;
   refreshTrigger?: number;
+  filterPreset?: EnquiriesFilterPreset;
 }
 
 const ENQUIRY_TYPES: EnquiryType[] = [
@@ -48,6 +49,7 @@ export default function EnquiriesSection({
   onNewCountChange,
   onDataChanged,
   refreshTrigger = 0,
+  filterPreset,
 }: EnquiriesSectionProps) {
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,7 +57,7 @@ export default function EnquiriesSection({
 
   const [searchQ, setSearchQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState<string>(filterPreset?.status || 'ALL');
 
   const [selectedEnq, setSelectedEnq] = useState<EnquiryRecord | null>(null);
   const [editStatus, setEditStatus] = useState<EnquiryStatus>('New');
@@ -88,6 +90,13 @@ export default function EnquiriesSection({
       setLoading(false);
     }
   }, [searchQ, typeFilter, statusFilter, onNewCountChange]);
+
+  useEffect(() => {
+    if (filterPreset?.requestKey === undefined) return;
+    setSearchQ('');
+    setTypeFilter('ALL');
+    setStatusFilter(filterPreset.status || 'ALL');
+  }, [filterPreset?.requestKey, filterPreset?.status]);
 
   useEffect(() => {
     loadEnquiries();

@@ -11,13 +11,13 @@ import {
   ArrowUpRight,
   Activity,
 } from 'lucide-react';
-import type { OverviewPayload } from '../types';
+import type { AdminNavigationTarget, OverviewPayload } from '../types';
 import { formatDateTimeIST, formatINR, formatShortDate } from '../api';
 
 interface OverviewSectionProps {
   data: OverviewPayload | null;
   loading: boolean;
-  onNavigate: (tab: string) => void;
+  onNavigate: (target: AdminNavigationTarget) => void;
 }
 
 const statusMeta: Record<string, { badge: string; dot: string }> = {
@@ -59,15 +59,78 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     );
   }
 
-  const kpis = [
-    { label: 'Total Bookings', value: data.stats.totalBookings, icon: CalendarCheck, tab: 'bookings', tone: 'text-[#20242B]', iconColor: 'text-[#253775]' },
-    { label: 'Upcoming Bookings', value: data.stats.upcomingBookings, icon: CalendarClock, tab: 'bookings', tone: 'text-[#253775]', iconColor: 'text-[#253775]' },
-    { label: 'Confirmed Bookings', value: data.stats.confirmedBookings, icon: CheckCircle2, tab: 'bookings', tone: 'text-[#16A34A]', iconColor: 'text-[#16A34A]' },
-    { label: 'Pending Bookings', value: data.stats.pendingBookings, icon: Clock, tab: 'bookings', tone: 'text-[#D97706]', iconColor: 'text-[#D97706]' },
-    { label: 'Cancelled Bookings', value: data.stats.cancelledBookings, icon: XCircle, tab: 'bookings', tone: 'text-[#FF0008]', iconColor: 'text-[#FF0008]' },
-    { label: 'Unavailable Dates', value: data.stats.unavailableDates, icon: Ban, tab: 'availability', tone: 'text-[#FF0008]', iconColor: 'text-[#FF0008]' },
-    { label: 'New Enquiries', value: data.stats.newEnquiries, icon: MessageSquareDot, tab: 'enquiries', tone: 'text-[#D97706]', iconColor: 'text-[#D97706]' },
-    { label: 'Total Customers', value: data.stats.totalCustomers, icon: Users, tab: 'customers', tone: 'text-[#20242B]', iconColor: 'text-[#253775]' },
+  const kpis: Array<{
+    label: string;
+    value: number;
+    icon: React.ComponentType<{ className?: string }>;
+    target: AdminNavigationTarget;
+    tone: string;
+    iconColor: string;
+  }> = [
+    {
+      label: 'Total Bookings',
+      value: data.stats.totalBookings,
+      icon: CalendarCheck,
+      target: { tab: 'bookings', bookingFilter: { status: 'ALL', upcoming: false, sort: 'created_desc' } },
+      tone: 'text-[#20242B]',
+      iconColor: 'text-[#253775]',
+    },
+    {
+      label: 'Upcoming Bookings',
+      value: data.stats.upcomingBookings,
+      icon: CalendarClock,
+      target: { tab: 'bookings', bookingFilter: { status: 'ALL', upcoming: true, sort: 'date_asc' } },
+      tone: 'text-[#253775]',
+      iconColor: 'text-[#253775]',
+    },
+    {
+      label: 'Confirmed Bookings',
+      value: data.stats.confirmedBookings,
+      icon: CheckCircle2,
+      target: { tab: 'bookings', bookingFilter: { status: 'Confirmed', upcoming: false, sort: 'created_desc' } },
+      tone: 'text-[#16A34A]',
+      iconColor: 'text-[#16A34A]',
+    },
+    {
+      label: 'Pending Bookings',
+      value: data.stats.pendingBookings,
+      icon: Clock,
+      target: { tab: 'bookings', bookingFilter: { status: 'Pending', upcoming: false, sort: 'created_desc' } },
+      tone: 'text-[#D97706]',
+      iconColor: 'text-[#D97706]',
+    },
+    {
+      label: 'Cancelled Bookings',
+      value: data.stats.cancelledBookings,
+      icon: XCircle,
+      target: { tab: 'bookings', bookingFilter: { status: 'Cancelled', upcoming: false, sort: 'created_desc' } },
+      tone: 'text-[#FF0008]',
+      iconColor: 'text-[#FF0008]',
+    },
+    {
+      label: 'Unavailable Dates',
+      value: data.stats.unavailableDates,
+      icon: Ban,
+      target: { tab: 'availability', availabilityFilter: { focusUnavailable: true } },
+      tone: 'text-[#FF0008]',
+      iconColor: 'text-[#FF0008]',
+    },
+    {
+      label: 'New Enquiries',
+      value: data.stats.newEnquiries,
+      icon: MessageSquareDot,
+      target: { tab: 'enquiries', enquiryFilter: { status: 'New' } },
+      tone: 'text-[#D97706]',
+      iconColor: 'text-[#D97706]',
+    },
+    {
+      label: 'Total Customers',
+      value: data.stats.totalCustomers,
+      icon: Users,
+      target: { tab: 'customers' },
+      tone: 'text-[#20242B]',
+      iconColor: 'text-[#253775]',
+    },
   ];
 
   const maxChartTotal = Math.max(1, ...data.bookingChart.map((c) => c.total));
@@ -82,7 +145,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             <button
               key={item.label}
               type="button"
-              onClick={() => onNavigate(item.tab)}
+              onClick={() => onNavigate(item.target)}
               className="group bg-[#FFFFFF] border border-[#E5E5E5] hover:border-[#253775]/60 rounded-xl p-4 sm:p-5 text-left transition-all shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_12px_rgba(37,55,117,0.06)] cursor-pointer flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between gap-2 w-full">
@@ -173,7 +236,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate('availability')}
+                onClick={() => onNavigate({ tab: 'availability' })}
                 className="px-3 py-1.5 rounded-lg border border-[#E5E5E5] hover:border-[#253775] text-[12.5px] text-[#253775] font-medium cursor-pointer shrink-0 transition-colors"
               >
                 Open Calendar
@@ -214,7 +277,9 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                   <button
                     key={day.date}
                     type="button"
-                    onClick={() => onNavigate('availability')}
+                    onClick={() =>
+                      onNavigate({ tab: 'availability', availabilityFilter: { dateKey: day.date } })
+                    }
                     title={`${day.date}: ${day.state.toUpperCase()}${day.reason ? ` (${day.reason})` : ''}`}
                     className={`px-1 py-2 rounded-lg border bg-[#FFFFFF] hover:bg-[#F5F5F5] text-center cursor-pointer transition-colors overflow-hidden ${stateStyle}`}
                   >
@@ -255,7 +320,12 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             <h2 className="text-[18px] font-semibold text-[#20242B]">Recent Bookings</h2>
             <button
               type="button"
-              onClick={() => onNavigate('bookings')}
+              onClick={() =>
+                onNavigate({
+                  tab: 'bookings',
+                  bookingFilter: { status: 'ALL', upcoming: false, sort: 'created_desc' },
+                })
+              }
               className="text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
             >
               View All →
@@ -281,7 +351,16 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                   </tr>
                 ) : (
                   data.recentBookings.map((b) => (
-                    <tr key={b.bookingRef} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/70 transition-colors">
+                    <tr
+                      key={b.bookingRef}
+                      onClick={() =>
+                        onNavigate({
+                          tab: 'bookings',
+                          bookingFilter: { status: 'ALL', upcoming: false, bookingRef: b.bookingRef },
+                        })
+                      }
+                      className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/70 transition-colors cursor-pointer"
+                    >
                       <td className="py-3 pr-3 font-mono text-[12.5px] font-semibold text-[#253775]">
                         {b.bookingRef}
                       </td>
@@ -311,7 +390,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             <h2 className="text-[18px] font-semibold text-[#20242B]">Latest Enquiries</h2>
             <button
               type="button"
-              onClick={() => onNavigate('enquiries')}
+              onClick={() => onNavigate({ tab: 'enquiries', enquiryFilter: { status: 'ALL' } })}
               className="text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
             >
               Manage →
@@ -359,9 +438,16 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
           ) : (
             <div className="space-y-2.5">
               {data.upcomingReservations.map((b) => (
-                <div
+                <button
                   key={b.bookingRef}
-                  className="p-3.5 rounded-lg border border-[#E5E5E5] hover:bg-[#F5F5F5]/60 transition-colors flex items-center justify-between gap-3 text-[13.5px]"
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      tab: 'bookings',
+                      bookingFilter: { status: 'ALL', upcoming: true, bookingRef: b.bookingRef },
+                    })
+                  }
+                  className="w-full text-left p-3.5 rounded-lg border border-[#E5E5E5] hover:border-[#253775]/45 hover:bg-[#F5F5F5]/60 transition-colors flex items-center justify-between gap-3 text-[13.5px] cursor-pointer"
                 >
                   <div>
                     <div className="font-semibold text-[#20242B]">
@@ -374,7 +460,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                   <div className="shrink-0">
                     <StatusChip status={b.bookingStatus} />
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -388,7 +474,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             </h2>
             <button
               type="button"
-              onClick={() => onNavigate('activity')}
+              onClick={() => onNavigate({ tab: 'activity' })}
               className="text-[13px] text-[#253775] hover:underline font-medium cursor-pointer"
             >
               Full Log →

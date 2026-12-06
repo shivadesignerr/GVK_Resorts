@@ -1569,6 +1569,9 @@ function filterBookingsList(list, query) {
   const expFilter = String(query.experienceId || '').trim();
   const statusFilter = String(query.bookingStatus || '').trim();
   const payFilter = String(query.paymentStatus || '').trim();
+  const upcomingVal = String(query.upcoming || '').trim().toLowerCase();
+  const upcomingOnly = upcomingVal === 'true' || upcomingVal === '1';
+  const todayIST = upcomingOnly ? getTodayIST() : '';
   const sort = String(query.sort || 'created_desc').trim();
 
   const filtered = list.filter((b) => {
@@ -1578,6 +1581,10 @@ function filterBookingsList(list, query) {
     if (expFilter && expFilter !== 'ALL' && b.experienceId !== expFilter) return false;
     if (statusFilter && statusFilter !== 'ALL' && b.bookingStatus !== statusFilter) return false;
     if (payFilter && payFilter !== 'ALL' && b.paymentStatus !== payFilter) return false;
+    if (upcomingOnly) {
+      if (b.bookingStatus !== 'Confirmed' && b.bookingStatus !== 'Pending') return false;
+      if ((b.endDate || b.date || '') < todayIST) return false;
+    }
     if (q) {
       const hay = `${b.bookingRef} ${b.guestName} ${b.phone} ${b.email}`.toLowerCase();
       if (!hay.includes(q)) return false;

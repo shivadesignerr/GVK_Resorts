@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
+import AdminDatePicker from './AdminDatePicker';
 import type {
   BookingRecord,
   BookingsFilterPreset,
@@ -312,12 +313,11 @@ export default function BookingsSection({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          <input
-            type="date"
+          <AdminDatePicker
             value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            aria-label="Filter by booking date"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
+            onChange={setDateFilter}
+            placeholder="Filter by date"
+            ariaLabel="Filter by booking date"
           />
 
           <select
@@ -911,12 +911,13 @@ export default function BookingsSection({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Check-in Date *</label>
-                  <input
-                    type="date"
+                  <AdminDatePicker
                     required
                     value={manualForm.date}
-                    onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })}
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    onChange={(dateVal) => setManualForm({ ...manualForm, date: dateVal })}
+                    placeholder="Select check-in date"
+                    ariaLabel="Check-in Date"
+                    buttonClassName="py-2 bg-[#F5F5F5] text-[14px]"
                   />
                 </div>
                 <div>

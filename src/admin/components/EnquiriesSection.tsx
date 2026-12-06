@@ -11,6 +11,7 @@ import {
   Mail,
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatShortDate } from '../api';
+import AdminDatePicker from './AdminDatePicker';
 import type { EnquiriesFilterPreset, EnquiryRecord, EnquiryStatus, EnquiryType } from '../types';
 
 interface EnquiriesSectionProps {
@@ -434,11 +435,12 @@ export default function EnquiriesSection({
                   <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
                     Follow-Up Date
                   </label>
-                  <input
-                    type="date"
+                  <AdminDatePicker
                     value={followUpDate}
-                    onChange={(e) => setFollowUpDate(e.target.value)}
-                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-2.5 bg-[#FFFFFF] text-[13.5px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+                    onChange={setFollowUpDate}
+                    placeholder="dd-mm-yyyy"
+                    ariaLabel="Follow-Up Date"
+                    buttonClassName="h-10 bg-[#FFFFFF] text-[13.5px]"
                   />
                 </div>
               </div>

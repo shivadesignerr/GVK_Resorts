@@ -10,6 +10,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
+import AdminDatePicker from './AdminDatePicker';
 import type { AvailabilityFilterPreset, CalendarDayInfo } from '../types';
 
 interface AvailabilitySectionProps {
@@ -752,20 +753,23 @@ export default function AvailabilitySection({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[13px] font-medium text-[#20242B] mb-1">Start Date</label>
-                <input
-                  type="date"
+                <AdminDatePicker
                   value={rangeStart}
-                  onChange={(e) => setRangeStart(e.target.value)}
-                  className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                  onChange={setRangeStart}
+                  placeholder="dd-mm-yyyy"
+                  ariaLabel="Start Date"
+                  buttonClassName="py-2 text-[14px] bg-[#F5F5F5]"
                 />
               </div>
               <div>
                 <label className="block text-[13px] font-medium text-[#20242B] mb-1">End Date</label>
-                <input
-                  type="date"
+                <AdminDatePicker
                   value={rangeEnd}
-                  onChange={(e) => setRangeEnd(e.target.value)}
-                  className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                  onChange={setRangeEnd}
+                  placeholder="dd-mm-yyyy"
+                  ariaLabel="End Date"
+                  minDate={rangeStart || undefined}
+                  buttonClassName="py-2 text-[14px] bg-[#F5F5F5]"
                 />
               </div>
             </div>

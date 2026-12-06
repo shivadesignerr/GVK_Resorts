@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Download, IndianRupee, BarChart3, Clock, MessageSquare, CalendarRange } from 'lucide-react';
 import { adminFetch, formatINR } from '../api';
+import AdminDatePicker from './AdminDatePicker';
 import type { ReportsPayload } from '../types';
 
 export default function ReportsSection() {
@@ -38,26 +39,29 @@ export default function ReportsSection() {
       {/* Date Range & Export Bar */}
       <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div>
+          <div className="min-w-[185px]">
             <label className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#737373] mb-1.5">
               From Date
             </label>
-            <input
-              type="date"
+            <AdminDatePicker
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+              onChange={setFromDate}
+              placeholder="dd-mm-yyyy"
+              ariaLabel="From Date"
+              buttonClassName="h-10 bg-[#FFFFFF] text-[13.5px]"
             />
           </div>
-          <div>
+          <div className="min-w-[185px]">
             <label className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#737373] mb-1.5">
               To Date
             </label>
-            <input
-              type="date"
+            <AdminDatePicker
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+              onChange={setToDate}
+              placeholder="dd-mm-yyyy"
+              ariaLabel="To Date"
+              minDate={fromDate || undefined}
+              buttonClassName="h-10 bg-[#FFFFFF] text-[13.5px]"
             />
           </div>
           {(fromDate || toDate) && (

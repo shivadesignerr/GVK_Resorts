@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Search,
   Eye,
@@ -60,6 +60,7 @@ export default function EnquiriesSection({
   const [searchQ, setSearchQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<string>(filterPreset?.status || 'ALL');
+  const pinnedUpdatedRef = useRef<Map<string, EnquiryRecord>>(new Map());
 
   const [selectedEnq, setSelectedEnq] = useState<EnquiryRecord | null>(null);
   const [editStatus, setEditStatus] = useState<EnquiryStatus>('New');
@@ -68,6 +69,7 @@ export default function EnquiriesSection({
   const [internalNote, setInternalNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [rowFeedback, setRowFeedback] = useState('');
   const [confirmDeleteRef, setConfirmDeleteRef] = useState<string | null>(null);
 
   const loadEnquiries = useCallback(async () => {
@@ -84,7 +86,17 @@ export default function EnquiriesSection({
         enquiries: EnquiryRecord[];
       }>(`/api/admin/enquiries?${params.toString()}`);
 
-      setEnquiries(data.enquiries || []);
+      const fetched = data.enquiries || [];
+      const fetchedRefs = new Set(fetched.map((e) => e.enquiryRef));
+      // Preserve recently updated rows in view even if status filter excluded them after status change
+      const pinnedExtras = Array.from(pinnedUpdatedRef.current.values()).filter(
+        (p) => !fetchedRefs.has(p.enquiryRef)
+      );
+      const merged = [...pinnedExtras, ...fetched]
+        .map((item) => pinnedUpdatedRef.current.get(item.enquiryRef) || item)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+      setEnquiries(merged);
       if (onNewCountChange) onNewCountChange(data.newCount || 0);
     } catch (err: any) {
       setError(err?.message || 'Failed to load enquiries.');
@@ -95,6 +107,8 @@ export default function EnquiriesSection({
 
   useEffect(() => {
     if (filterPreset?.requestKey === undefined) return;
+    pinnedUpdatedRef.current.clear();
+    setRowFeedback('');
     setSearchQ('');
     setTypeFilter('ALL');
     setStatusFilter(filterPreset.status || 'ALL');
@@ -125,6 +139,9 @@ export default function EnquiriesSection({
           body: JSON.stringify(payload),
         }
       );
+      if (res.enquiry) {
+        pinnedUpdatedRef.current.set(ref, res.enquiry);
+      }
       if (selectedEnq && selectedEnq.enquiryRef === ref) {
         setSelectedEnq(res.enquiry);
         setEditStatus(res.enquiry.status);
@@ -133,6 +150,7 @@ export default function EnquiriesSection({
         setInternalNote('');
       }
       setFeedback(msg);
+      setRowFeedback(`${ref}: ${msg}`);
       await loadEnquiries();
       if (onDataChanged) onDataChanged();
     } catch (err: any) {
@@ -147,6 +165,7 @@ export default function EnquiriesSection({
     setError('');
     try {
       await adminFetch(`/api/admin/enquiries/${encodeURIComponent(ref)}`, { method: 'DELETE' });
+      pinnedUpdatedRef.current.delete(ref);
       setConfirmDeleteRef(null);
       if (selectedEnq?.enquiryRef === ref) setSelectedEnq(null);
       await loadEnquiries();
@@ -173,6 +192,8 @@ export default function EnquiriesSection({
             <button
               type="button"
               onClick={() => {
+                pinnedUpdatedRef.current.clear();
+                setRowFeedback('');
                 setSearchQ('');
                 setTypeFilter('ALL');
                 setStatusFilter('ALL');
@@ -190,7 +211,10 @@ export default function EnquiriesSection({
             <input
               type="text"
               value={searchQ}
-              onChange={(e) => setSearchQ(e.target.value)}
+              onChange={(e) => {
+                pinnedUpdatedRef.current.clear();
+                setSearchQ(e.target.value);
+              }}
               placeholder="Search by customer name, phone, or enquiry ID..."
               className="w-full h-10 pl-10 pr-3 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
             />
@@ -198,7 +222,10 @@ export default function EnquiriesSection({
           <div className="md:col-span-3">
             <AdminSelect
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
+              onChange={(e) => {
+                pinnedUpdatedRef.current.clear();
+                setTypeFilter(e.target.value);
+              }}
               aria-label="Filter by enquiry type"
             >
               <option value="ALL">All Enquiry Types</option>
@@ -212,7 +239,10 @@ export default function EnquiriesSection({
           <div className="md:col-span-3">
             <AdminSelect
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                pinnedUpdatedRef.current.clear();
+                setStatusFilter(e.target.value);
+              }}
               aria-label="Filter by enquiry status"
             >
               <option value="ALL">All Statuses</option>
@@ -229,6 +259,23 @@ export default function EnquiriesSection({
       {error && (
         <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-xl text-[#FF0008] text-[13px] font-medium">
           {error}
+        </div>
+      )}
+
+      {rowFeedback && (
+        <div className="p-3 bg-[#F0FDF4] border border-[#16A34A]/30 rounded-xl text-[#16A34A] text-[13px] font-medium flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 shrink-0" />
+            <span>{rowFeedback}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setRowFeedback('')}
+            className="text-[#16A34A] hover:opacity-75 cursor-pointer"
+            aria-label="Dismiss status message"
+          >
+            <X className="size-4" />
+          </button>
         </div>
       )}
 
@@ -284,25 +331,38 @@ export default function EnquiriesSection({
                       <td className="py-3 px-2.5 max-w-[115px] text-[#737373] text-[12.5px]">
                         {enq.enquiryType || 'General Enquiry'}
                       </td>
-                      <td className="py-3 px-2.5 max-w-[160px]">
+                      <td className="py-3 px-2.5 max-w-[140px]">
                         <p className="line-clamp-2 text-[#20242B] m-0 text-[12.5px] leading-relaxed">
                           {enq.message}
                         </p>
                       </td>
-                      <td className="py-3 px-2.5 text-[#737373] text-[12px] max-w-[110px]">
+                      <td className="py-3 px-2.5 text-[#737373] text-[12px] max-w-[105px]">
                         {formatDateTimeIST(enq.createdAt)}
                       </td>
                       <td className="py-3 px-2.5 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11.5px] font-medium border ${pill.badge}`}
+                        <select
+                          aria-label={`Change status for ${enq.enquiryRef}`}
+                          value={enq.status}
+                          disabled={saving}
+                          onChange={(e) =>
+                            handlePatchEnquiry(
+                              enq.enquiryRef,
+                              { status: e.target.value as EnquiryStatus },
+                              `Enquiry status updated to ${e.target.value}.`
+                            )
+                          }
+                          className={`px-2 py-1 rounded-full text-[11.5px] font-medium border cursor-pointer outline-none ${pill.badge}`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${pill.dot}`} />
-                          <span>{enq.status}</span>
-                        </span>
+                          {ENQUIRY_STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
                       </td>
                       <td className="py-3 px-2.5 whitespace-nowrap text-right">
                         <div className="inline-flex items-center gap-1.5">
-                          {enq.status === 'New' && (
+                          {enq.status === 'New' ? (
                             <button
                               type="button"
                               disabled={saving}
@@ -318,6 +378,27 @@ export default function EnquiriesSection({
                               <PhoneCall className="size-3" />
                               <span>Mark Contacted</span>
                             </button>
+                          ) : enq.status === 'Contacted' || enq.status === 'In Progress' ? (
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() =>
+                                handlePatchEnquiry(
+                                  enq.enquiryRef,
+                                  { status: 'Resolved' },
+                                  'Enquiry marked as Resolved.'
+                                )
+                              }
+                              className="px-2.5 py-1.5 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] rounded-lg text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                            >
+                              <CheckCircle2 className="size-3" />
+                              <span>Mark Resolved</span>
+                            </button>
+                          ) : (
+                            <span className="px-2.5 py-1.5 rounded-lg border border-[#16A34A]/30 bg-[#F0FDF4] text-[#16A34A] text-[12px] font-medium inline-flex items-center gap-1">
+                              <CheckCircle2 className="size-3" />
+                              <span>{enq.status}</span>
+                            </span>
                           )}
                           <button
                             type="button"

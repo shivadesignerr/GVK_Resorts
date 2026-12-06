@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
 import AdminDatePicker from './AdminDatePicker';
+import AdminDateRangePicker from './AdminDateRangePicker';
 import type {
   BookingRecord,
   BookingsFilterPreset,
@@ -62,7 +63,8 @@ export default function BookingsSection({
   const [updatingRowRef, setUpdatingRowRef] = useState('');
 
   const [searchQ, setSearchQ] = useState('');
-  const [dateFilter, setDateFilter] = useState('');
+  const [fromDateFilter, setFromDateFilter] = useState('');
+  const [toDateFilter, setToDateFilter] = useState('');
   const [expFilter, setExpFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<string>(filterPreset?.status || 'ALL');
   const [upcomingOnly, setUpcomingOnly] = useState<boolean>(Boolean(filterPreset?.upcoming));
@@ -107,7 +109,8 @@ export default function BookingsSection({
   useEffect(() => {
     if (filterPreset?.requestKey === undefined) return;
     setSearchQ('');
-    setDateFilter('');
+    setFromDateFilter('');
+    setToDateFilter('');
     setExpFilter('ALL');
     setPayFilter('ALL');
     setStatusFilter(filterPreset.status || 'ALL');
@@ -123,14 +126,24 @@ export default function BookingsSection({
   const buildQueryString = useCallback(() => {
     const params = new URLSearchParams();
     if (searchQ.trim()) params.set('q', searchQ.trim());
-    if (dateFilter) params.set('date', dateFilter);
+    if (fromDateFilter) params.set('fromDate', fromDateFilter);
+    if (toDateFilter) params.set('toDate', toDateFilter);
     if (expFilter !== 'ALL') params.set('experienceId', expFilter);
     if (statusFilter !== 'ALL') params.set('bookingStatus', statusFilter);
     if (upcomingOnly) params.set('upcoming', '1');
     if (payFilter !== 'ALL') params.set('paymentStatus', payFilter);
     params.set('sort', sortBy);
     return params.toString();
-  }, [searchQ, dateFilter, expFilter, statusFilter, upcomingOnly, payFilter, sortBy]);
+  }, [
+    searchQ,
+    fromDateFilter,
+    toDateFilter,
+    expFilter,
+    statusFilter,
+    upcomingOnly,
+    payFilter,
+    sortBy,
+  ]);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -313,11 +326,15 @@ export default function BookingsSection({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          <AdminDatePicker
-            value={dateFilter}
-            onChange={setDateFilter}
-            placeholder="Filter by date"
-            ariaLabel="Filter by booking date"
+          <AdminDateRangePicker
+            fromDate={fromDateFilter}
+            toDate={toDateFilter}
+            onChange={({ fromDate, toDate }) => {
+              setFromDateFilter(fromDate);
+              setToDateFilter(toDate);
+            }}
+            placeholder="Filter by period"
+            ariaLabel="Filter by booking date period"
           />
 
           <select
@@ -377,7 +394,8 @@ export default function BookingsSection({
           statusFilter !== 'ALL' ||
           payFilter !== 'ALL' ||
           expFilter !== 'ALL' ||
-          dateFilter ||
+          fromDateFilter ||
+          toDateFilter ||
           searchQ.trim()) && (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E5E5E5]">
             <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
@@ -386,6 +404,18 @@ export default function BookingsSection({
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#253775]/35 bg-[#FFFFFF] text-[#253775] font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#253775]" />
                   Upcoming Bookings (Active Stays ≥ Today IST)
+                </span>
+              )}
+              {(fromDateFilter || toDateFilter) && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#253775]/35 bg-[#FFFFFF] text-[#253775] font-medium">
+                  Period:{' '}
+                  {fromDateFilter && toDateFilter
+                    ? fromDateFilter === toDateFilter
+                      ? formatShortDate(fromDateFilter)
+                      : `${formatShortDate(fromDateFilter)} – ${formatShortDate(toDateFilter)}`
+                    : fromDateFilter
+                    ? `From ${formatShortDate(fromDateFilter)}`
+                    : `Until ${formatShortDate(toDateFilter)}`}
                 </span>
               )}
               {statusFilter !== 'ALL' && (
@@ -404,7 +434,8 @@ export default function BookingsSection({
               type="button"
               onClick={() => {
                 setSearchQ('');
-                setDateFilter('');
+                setFromDateFilter('');
+                setToDateFilter('');
                 setExpFilter('ALL');
                 setStatusFilter('ALL');
                 setUpcomingOnly(false);

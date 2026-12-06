@@ -1566,6 +1566,8 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
 function filterBookingsList(list, query) {
   const q = String(query.q || '').trim().toLowerCase();
   const dateFilter = String(query.date || '').trim();
+  const fromDate = String(query.fromDate || '').trim();
+  const toDate = String(query.toDate || '').trim();
   const expFilter = String(query.experienceId || '').trim();
   const statusFilter = String(query.bookingStatus || '').trim();
   const payFilter = String(query.paymentStatus || '').trim();
@@ -1575,9 +1577,13 @@ function filterBookingsList(list, query) {
   const sort = String(query.sort || 'created_desc').trim();
 
   const filtered = list.filter((b) => {
-    if (dateFilter && b.date !== dateFilter && !(dateFilter >= b.date && dateFilter <= b.endDate)) {
+    const startDk = b.date || '';
+    const endDk = b.endDate || b.date || '';
+    if (dateFilter && startDk !== dateFilter && !(dateFilter >= startDk && dateFilter <= endDk)) {
       return false;
     }
+    if (fromDate && endDk < fromDate) return false;
+    if (toDate && startDk > toDate) return false;
     if (expFilter && expFilter !== 'ALL' && b.experienceId !== expFilter) return false;
     if (statusFilter && statusFilter !== 'ALL' && b.bookingStatus !== statusFilter) return false;
     if (payFilter && payFilter !== 'ALL' && b.paymentStatus !== payFilter) return false;

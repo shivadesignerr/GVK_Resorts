@@ -308,11 +308,11 @@ export default function AvailabilitySection({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-lg bg-[#F5F5F5] p-1 border border-[#E5E5E5]">
+          <div className="h-10 inline-flex items-center rounded-lg bg-[#F5F5F5] p-1 border border-[#E5E5E5]">
             <button
               type="button"
               onClick={() => setViewMode('monthly')}
-              className={`px-3 py-1.5 rounded-md text-[13px] font-medium cursor-pointer transition-colors ${
+              className={`h-full px-3 rounded-md text-[13px] font-medium cursor-pointer transition-colors inline-flex items-center ${
                 viewMode === 'monthly'
                   ? 'bg-[#253775] text-[#FFFFFF] shadow-xs'
                   : 'text-[#737373] hover:text-[#20242B]'
@@ -326,7 +326,7 @@ export default function AvailabilitySection({
                 setViewMode('weekly');
                 setWeekIndex(0);
               }}
-              className={`px-3 py-1.5 rounded-md text-[13px] font-medium cursor-pointer transition-colors ${
+              className={`h-full px-3 rounded-md text-[13px] font-medium cursor-pointer transition-colors inline-flex items-center ${
                 viewMode === 'weekly'
                   ? 'bg-[#253775] text-[#FFFFFF] shadow-xs'
                   : 'text-[#737373] hover:text-[#20242B]'
@@ -342,7 +342,7 @@ export default function AvailabilitySection({
               setMultiMode((m) => !m);
               setSelectedMultiDates([]);
             }}
-            className={`px-3.5 py-2 text-[13px] font-medium rounded-lg border cursor-pointer flex items-center gap-1.5 transition-colors ${
+            className={`h-10 px-3.5 text-[13px] font-medium rounded-lg border cursor-pointer inline-flex items-center gap-1.5 transition-colors ${
               multiMode
                 ? 'bg-[#253775] text-[#FFFFFF] border-[#253775]'
                 : 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5] hover:border-[#253775]'
@@ -635,7 +635,7 @@ export default function AvailabilitySection({
                       <select
                         value={blockReason}
                         onChange={(e) => setBlockReason(e.target.value)}
-                        className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+                        className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 text-[13.5px] bg-[#FFFFFF] outline-none"
                       >
                         {BLOCK_REASONS.map((r) => (
                           <option key={r} value={r}>
@@ -654,7 +654,7 @@ export default function AvailabilitySection({
                         value={blockNote}
                         onChange={(e) => setBlockNote(e.target.value)}
                         placeholder="e.g. Pool maintenance or VIP hold"
-                        className="w-full border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+                        className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 text-[13.5px] bg-[#FFFFFF] outline-none"
                       />
                     </div>
 
@@ -758,7 +758,6 @@ export default function AvailabilitySection({
                   onChange={setRangeStart}
                   placeholder="dd-mm-yyyy"
                   ariaLabel="Start Date"
-                  buttonClassName="py-2 text-[14px] bg-[#F5F5F5]"
                 />
               </div>
               <div>
@@ -769,7 +768,6 @@ export default function AvailabilitySection({
                   placeholder="dd-mm-yyyy"
                   ariaLabel="End Date"
                   minDate={rangeStart || undefined}
-                  buttonClassName="py-2 text-[14px] bg-[#F5F5F5]"
                 />
               </div>
             </div>
@@ -789,7 +787,7 @@ export default function AvailabilitySection({
                     `Blocked range ${rangeStart} to ${rangeEnd}.`
                   )
                 }
-                className="flex-1 py-2.5 px-3 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer"
+                className="flex-1 h-10 px-3 bg-[#253775] hover:bg-[#1D2B5C] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
               >
                 Block Range
               </button>
@@ -802,7 +800,7 @@ export default function AvailabilitySection({
                     `Restored range ${rangeStart} to ${rangeEnd} to Available.`
                   )
                 }
-                className="flex-1 py-2.5 px-3 bg-[#FFFFFF] border border-[#16A34A] text-[#16A34A] hover:bg-[#F0FDF4] disabled:opacity-50 text-[14px] font-medium rounded-lg cursor-pointer"
+                className="flex-1 h-10 px-3 bg-[#FFFFFF] border border-[#16A34A] text-[#16A34A] hover:bg-[#F0FDF4] disabled:opacity-50 text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
               >
                 Mark Range Available
               </button>

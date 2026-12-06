@@ -162,9 +162,9 @@ export default function AdminDatePicker({
       )}
 
       <div
-        className={`w-full flex items-center gap-1 border rounded-lg bg-[#F5F5F5]/70 hover:bg-[#FFFFFF] transition-colors ${
+        className={`w-full h-10 flex items-center gap-1 border rounded-lg bg-[#FFFFFF] transition-colors ${
           open
-            ? 'border-[#253775] bg-[#FFFFFF] ring-4 ring-[#253775]/10'
+            ? 'border-[#253775] ring-4 ring-[#253775]/10'
             : 'border-[#E5E5E5] hover:border-[#253775]/60'
         } ${buttonClassName}`}
       >
@@ -175,7 +175,7 @@ export default function AdminDatePicker({
           aria-expanded={open}
           data-date-value={value}
           onClick={() => setOpen((v) => !v)}
-          className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 text-[13px] text-left cursor-pointer outline-none"
+          className="flex-1 min-w-0 h-full flex items-center gap-2 px-3 text-[13px] text-left cursor-pointer outline-none"
         >
           <Calendar className="size-4 text-[#253775] shrink-0" />
           <span

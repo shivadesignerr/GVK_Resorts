@@ -291,22 +291,22 @@ export default function BookingsSection({
     <div className="space-y-4 text-[14px]">
       {/* Filter & Actions Card */}
       <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[230px]">
-            <Search className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search by customer name, booking ID, or phone..."
-              className="w-full pl-10 pr-3 py-2 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg bg-[#F5F5F5]/70 text-[14px] outline-none transition-all"
+              className="w-full h-10 pl-10 pr-3 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg bg-[#FFFFFF] text-[13.5px] text-[#20242B] outline-none transition-all"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <a
               href={`/api/admin/bookings/export?${buildQueryString()}`}
-              className="px-3.5 py-2 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[14px] font-medium rounded-lg no-underline flex items-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
+              className="h-10 px-3.5 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center justify-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
             >
               <Download className="size-4 text-[#253775]" />
               <span>Export CSV</span>
@@ -317,7 +317,7 @@ export default function BookingsSection({
                 setManualError('');
                 setShowManualModal(true);
               }}
-              className="px-4 py-2 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer flex items-center gap-1.5 shadow-xs transition-colors"
+              className="h-10 px-4 bg-[#253775] hover:bg-[#1D2B5C] text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs transition-colors"
             >
               <Plus className="size-4" />
               <span>Add Manual Booking</span>
@@ -325,7 +325,7 @@ export default function BookingsSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 items-center">
           <AdminDateRangePicker
             fromDate={fromDateFilter}
             toDate={toDateFilter}
@@ -341,7 +341,7 @@ export default function BookingsSection({
             value={expFilter}
             onChange={(e) => setExpFilter(e.target.value)}
             aria-label="Filter by experience type"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
+            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="ALL">All Experiences</option>
             <option value="day-outing">Day Outing</option>
@@ -353,7 +353,7 @@ export default function BookingsSection({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by booking status"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
+            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="ALL">All Booking Statuses</option>
             {BOOKING_STATUS_OPTIONS.map((s) => (
@@ -367,7 +367,7 @@ export default function BookingsSection({
             value={payFilter}
             onChange={(e) => setPayFilter(e.target.value)}
             aria-label="Filter by payment status"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
+            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="ALL">All Payment Statuses</option>
             {PAYMENT_STATUS_OPTIONS.map((p) => (
@@ -381,7 +381,7 @@ export default function BookingsSection({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort bookings"
-            className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-2.5 py-1.5 text-[13px] bg-[#F5F5F5]/70 outline-none"
+            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="created_desc">Newest Created First</option>
             <option value="date_asc">Stay Date: Earliest First</option>
@@ -468,19 +468,19 @@ export default function BookingsSection({
           <table className="w-full text-left border-collapse text-[13px]">
             <thead className="bg-[#F5F5F5]/80 border-b border-[#E5E5E5] text-[11.5px] uppercase tracking-[0.04em] font-semibold text-[#737373]">
               <tr>
-                <th className="py-3 px-2.5">Booking ID</th>
-                <th className="py-3 px-2.5">Customer</th>
-                <th className="py-3 px-2.5">Experience</th>
-                <th className="py-3 px-2.5">Date</th>
-                <th className="py-3 px-2.5">Guests</th>
-                <th className="py-3 px-2.5">Total</th>
-                <th className="py-3 px-2.5">Paid / Bal</th>
-                <th className="py-3 px-2.5">Payment</th>
-                <th className="py-3 px-2.5">Status</th>
-                <th className="py-3 px-2.5 text-right">Action</th>
+                <th className="py-3 px-2">Booking ID</th>
+                <th className="py-3 px-2">Customer</th>
+                <th className="py-3 px-2">Experience</th>
+                <th className="py-3 px-2">Date</th>
+                <th className="py-3 px-2">Guests</th>
+                <th className="py-3 px-2">Total</th>
+                <th className="py-3 px-2">Paid / Bal</th>
+                <th className="py-3 px-2">Payment</th>
+                <th className="py-3 px-2">Status</th>
+                <th className="py-3 px-2 text-right">Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="align-middle">
               {loading ? (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-[#737373]">
@@ -496,36 +496,36 @@ export default function BookingsSection({
               ) : (
                 bookings.map((b) => (
                   <tr key={b.bookingRef || b._id} className="border-b border-[#E5E5E5] last:border-b-0 hover:bg-[#F5F5F5]/70 transition-colors">
-                    <td className="py-3 px-2.5 font-mono text-[12px] font-semibold text-[#253775]">
+                    <td className="py-3 px-2 font-mono text-[12px] font-semibold text-[#253775]">
                       {b.bookingRef}
                       <div className="text-[11px] font-sans font-normal text-[#737373]">
                         {formatShortDate(b.createdAt)}
                       </div>
                     </td>
-                    <td className="py-3 px-2.5 max-w-[165px]">
+                    <td className="py-3 px-2 max-w-[155px]">
                       <div className="font-medium text-[#20242B] truncate">{b.guestName}</div>
                       <div className="text-[11.5px] text-[#737373]">{b.phone}</div>
                       <div className="text-[11px] text-[#737373] truncate">{b.email}</div>
                     </td>
-                    <td className="py-3 px-2.5 max-w-[130px] text-[#20242B]">
+                    <td className="py-3 px-2 max-w-[120px] text-[#20242B]">
                       <div className="truncate font-medium">{b.experienceTitle}</div>
                       <div className="text-[11.5px] text-[#737373] truncate">{b.duration}</div>
                     </td>
-                    <td className="py-3 px-2.5 text-[#20242B] text-[12.5px]">
+                    <td className="py-3 px-2 text-[#20242B] text-[12.5px]">
                       <div>{formatShortDate(b.date)}</div>
                       {b.daysCount > 1 && (
                         <div className="text-[11px] text-[#737373]">to {formatShortDate(b.endDate)}</div>
                       )}
                     </td>
-                    <td className="py-3 px-2.5 tabular-nums text-[#20242B]">{b.guestCount}</td>
-                    <td className="py-3 px-2.5 whitespace-nowrap font-semibold tabular-nums text-[#20242B]">
+                    <td className="py-3 px-2 tabular-nums text-[#20242B]">{b.guestCount}</td>
+                    <td className="py-3 px-2 whitespace-nowrap font-semibold tabular-nums text-[#20242B]">
                       {formatINR(b.totalAmount)}
                     </td>
-                    <td className="py-3 px-2.5 whitespace-nowrap tabular-nums">
+                    <td className="py-3 px-2 whitespace-nowrap tabular-nums">
                       <div className="font-semibold text-[#16A34A]">{formatINR(b.amountPaid)}</div>
                       <div className="text-[11px] text-[#737373]">Bal: {formatINR(b.remainingAmount)}</div>
                     </td>
-                    <td className="py-3 px-2.5">
+                    <td className="py-3 px-2">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${
                           statusBadge[b.paymentStatus] || ''
@@ -534,7 +534,7 @@ export default function BookingsSection({
                         {b.paymentStatus}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5">
+                    <td className="py-3 px-2">
                       <select
                         aria-label={`Change status for ${b.bookingRef}`}
                         value={b.bookingStatus}
@@ -551,7 +551,7 @@ export default function BookingsSection({
                         ))}
                       </select>
                     </td>
-                    <td className="py-3 px-2.5 whitespace-nowrap text-right">
+                    <td className="py-3 px-2 whitespace-nowrap text-right">
                       <button
                         type="button"
                         onClick={() => openBookingDetail(b.bookingRef)}
@@ -891,7 +891,7 @@ export default function BookingsSection({
                     required
                     value={manualForm.guestName}
                     onChange={(e) => setManualForm({ ...manualForm, guestName: e.target.value })}
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
                 <div>
@@ -902,7 +902,7 @@ export default function BookingsSection({
                     value={manualForm.phone}
                     onChange={(e) => setManualForm({ ...manualForm, phone: e.target.value })}
                     placeholder="10-digit mobile"
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
               </div>
@@ -914,7 +914,7 @@ export default function BookingsSection({
                     type="email"
                     value={manualForm.email}
                     onChange={(e) => setManualForm({ ...manualForm, email: e.target.value })}
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
                 <div>
@@ -930,7 +930,7 @@ export default function BookingsSection({
                         totalAmount: unit * manualForm.daysCount,
                       });
                     }}
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   >
                     <option value="day-outing">Day Outing (₹15,000)</option>
                     <option value="celebrations">Birthdays &amp; Celebrations (₹50,000)</option>
@@ -939,7 +939,7 @@ export default function BookingsSection({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Check-in Date *</label>
                   <AdminDatePicker
@@ -948,7 +948,6 @@ export default function BookingsSection({
                     onChange={(dateVal) => setManualForm({ ...manualForm, date: dateVal })}
                     placeholder="Select check-in date"
                     ariaLabel="Check-in Date"
-                    buttonClassName="py-2 bg-[#F5F5F5] text-[14px]"
                   />
                 </div>
                 <div>
@@ -967,7 +966,7 @@ export default function BookingsSection({
                         totalAmount: unit * days,
                       });
                     }}
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
                 <div>
@@ -980,7 +979,7 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, guestCount: Math.max(1, Number(e.target.value) || 1) })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
               </div>

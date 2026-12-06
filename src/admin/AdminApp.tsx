@@ -507,7 +507,7 @@ export default function AdminApp() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-[#E5E5E5] text-[#20242B] hover:bg-[#F5F5F5] cursor-pointer"
+              className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#E5E5E5] text-[#20242B] hover:bg-[#F5F5F5] cursor-pointer shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="size-4" />
@@ -516,7 +516,7 @@ export default function AdminApp() {
               <button
                 type="button"
                 onClick={() => navigateTo({ tab: 'overview' })}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] text-[#253775] text-[13px] font-medium cursor-pointer transition-colors shrink-0"
+                className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] text-[#253775] text-[13px] font-medium cursor-pointer transition-colors shrink-0"
                 title="Back to Overview"
                 aria-label="Back to Overview"
               >
@@ -539,14 +539,14 @@ export default function AdminApp() {
                 onClick={() =>
                   navigateTo({ tab: 'enquiries', enquiryFilter: { status: 'New' } })
                 }
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#D97706]/40 hover:border-[#D97706] text-[#D97706] text-[13px] font-medium cursor-pointer transition-colors"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 px-3 rounded-full bg-[#FFFFFF] border border-[#D97706]/40 hover:border-[#D97706] text-[#D97706] text-[13px] font-medium cursor-pointer transition-colors"
               >
                 <span className="w-2 h-2 rounded-full bg-[#D97706]" />
                 <span>{newEnquiryCount} New Enquiries</span>
               </button>
             )}
 
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F5] text-[#737373] text-[12px] font-medium">
+            <span className="hidden xl:inline-flex h-9 items-center gap-1.5 px-3 rounded-full bg-[#F5F5F5] text-[#737373] text-[12px] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
               Asia/Kolkata (IST)
             </span>
@@ -557,7 +557,7 @@ export default function AdminApp() {
                 fetchOverview();
                 if (activeTab === 'enquiries') setEnquiryRefreshTrigger((n) => n + 1);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] rounded-lg text-[#20242B] text-[13px] font-medium cursor-pointer transition-colors"
+              className="h-9 inline-flex items-center gap-1.5 px-3 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] rounded-lg text-[#20242B] text-[13px] font-medium cursor-pointer transition-colors"
               title="Refresh data"
               aria-label="Refresh dashboard data"
             >

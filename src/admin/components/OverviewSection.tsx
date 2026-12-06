@@ -243,7 +243,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
               </button>
             </div>
 
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {data.availabilitySummary.map((day) => {
                 const dayNum = day.date.slice(8, 10);
                 const stateStyle =
@@ -281,13 +281,13 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                       onNavigate({ tab: 'availability', availabilityFilter: { dateKey: day.date } })
                     }
                     title={`${day.date}: ${day.state.toUpperCase()}${day.reason ? ` (${day.reason})` : ''}`}
-                    className={`px-1 py-2 rounded-lg border bg-[#FFFFFF] hover:bg-[#F5F5F5] text-center cursor-pointer transition-colors overflow-hidden ${stateStyle}`}
+                    className={`px-0.5 sm:px-1 py-2 rounded-lg border bg-[#FFFFFF] hover:bg-[#F5F5F5] text-center cursor-pointer transition-colors overflow-hidden ${stateStyle}`}
                   >
                     <div className="flex items-center justify-center gap-1 text-[11px] text-[#737373] font-medium">
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
                       <span>{dayNum}</span>
                     </div>
-                    <div className="text-[10px] font-semibold mt-1 tracking-tight truncate">
+                    <div className="text-[9.5px] sm:text-[10px] font-semibold mt-1 tracking-[-0.03em] sm:tracking-tight leading-none">
                       {shortLabel}
                     </div>
                   </button>

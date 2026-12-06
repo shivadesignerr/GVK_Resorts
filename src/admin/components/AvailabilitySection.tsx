@@ -370,9 +370,9 @@ export default function AvailabilitySection({
 
       {/* Calendar Grid + Date Details */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div className="flex items-center gap-2">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl p-3 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
+            <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-2">
               <button
                 type="button"
                 onClick={handlePrevMonth}
@@ -381,7 +381,7 @@ export default function AvailabilitySection({
               >
                 <ChevronLeft className="size-4 text-[#20242B]" />
               </button>
-              <h2 className="text-[18px] font-semibold text-[#20242B] min-w-[170px] text-center">
+              <h2 className="text-[17px] sm:text-[18px] font-semibold text-[#20242B] sm:min-w-[170px] text-center">
                 {MONTH_NAMES[monthCursor.month]} {monthCursor.year}
               </h2>
               <button
@@ -395,7 +395,7 @@ export default function AvailabilitySection({
             </div>
 
             {viewMode === 'weekly' && monthWeeks.length > 0 && (
-              <div className="flex items-center gap-2 text-[13px]">
+              <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-2 text-[13px]">
                 <button
                   type="button"
                   disabled={weekIndex <= 0}
@@ -419,9 +419,9 @@ export default function AvailabilitySection({
             )}
           </div>
 
-          <div className="grid grid-cols-7 gap-2 text-center mb-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-1.5 sm:mb-2">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="text-[12px] font-semibold text-[#737373] py-1">
+              <div key={d} className="text-[11px] sm:text-[12px] font-semibold text-[#737373] py-1">
                 {d}
               </div>
             ))}
@@ -430,37 +430,64 @@ export default function AvailabilitySection({
           {loading ? (
             <div className="py-16 text-center text-[#737373] text-[14px]">Loading calendar...</div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               {visibleWeeks.map((week, wIdx) => (
-                <div key={wIdx} className="grid grid-cols-7 gap-2">
+                <div key={wIdx} className="grid grid-cols-7 gap-1 sm:gap-2">
                   {week.map((day, dIdx) => {
                     if (!day) {
-                      return <div key={`empty-${wIdx}-${dIdx}`} className="h-[68px] sm:h-[74px]" />;
+                      return <div key={`empty-${wIdx}-${dIdx}`} className="h-[58px] sm:h-[74px]" />;
                     }
                     const isSelected = day.date === selectedDateKey;
                     const isMulti = selectedMultiDates.includes(day.date);
                     const meta = getCellMeta(day, isSelected, isMulti);
+                    const mobileLabel = meta.label === 'Available' ? 'Open' : meta.label;
 
                     return (
                       <button
                         key={day.date}
                         type="button"
                         onClick={() => handleDayClick(day)}
-                        className={`h-[68px] sm:h-[74px] p-2 rounded-lg border text-left flex flex-col justify-between transition-all cursor-pointer ${meta.boxClass}`}
+                        className={`h-[58px] sm:h-[74px] px-0.5 py-1.5 sm:p-2 rounded-lg border text-center sm:text-left flex flex-col justify-between items-center sm:items-stretch overflow-hidden transition-all cursor-pointer ${meta.boxClass}`}
                       >
-                        <div className="flex items-center justify-between w-full">
-                          <span className={`text-[13.5px] font-semibold tabular-nums ${day.isPast ? 'text-[#737373]' : 'text-[#20242B]'}`}>
-                            {Number(day.date.slice(8, 10))}
-                          </span>
+                        <div className="flex items-center justify-center sm:justify-between gap-1 w-full">
                           {day.isToday ? (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#253775] text-[#FFFFFF] font-medium">
-                              Today
+                            <span
+                              className={`text-[11.5px] sm:text-[13.5px] font-semibold tabular-nums ${
+                                'w-5 h-5 rounded-full bg-[#253775] text-[#FFFFFF] inline-flex items-center justify-center sm:w-auto sm:h-auto sm:rounded-none sm:bg-transparent sm:text-[#20242B]'
+                              }`}
+                            >
+                              {Number(day.date.slice(8, 10))}
                             </span>
                           ) : (
-                            <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dotColor}`} />
+                            <span
+                              className={`text-[12.5px] sm:text-[13.5px] font-semibold tabular-nums leading-none ${
+                                day.isPast ? 'text-[#737373]' : 'text-[#20242B]'
+                              }`}
+                            >
+                              {Number(day.date.slice(8, 10))}
+                            </span>
+                          )}
+
+                          {day.isToday ? (
+                            <>
+                              <span className="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded-md bg-[#253775] text-[#FFFFFF] font-medium">
+                                Today
+                              </span>
+                              <span className={`sm:hidden w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotColor}`} />
+                            </>
+                          ) : (
+                            <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${meta.dotColor}`} />
                           )}
                         </div>
-                        <div className={`text-[11px] font-medium truncate w-full ${meta.textColor}`}>
+
+                        <div
+                          className={`sm:hidden text-[9px] leading-none font-semibold tracking-[-0.03em] w-full text-center ${meta.textColor}`}
+                        >
+                          {mobileLabel}
+                        </div>
+                        <div
+                          className={`hidden sm:block text-[11px] font-medium truncate w-full ${meta.textColor}`}
+                        >
                           {meta.label}
                         </div>
                       </button>

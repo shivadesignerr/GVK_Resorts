@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
 import AdminDatePicker from './AdminDatePicker';
+import AdminSelect from './AdminSelect';
 import type { AvailabilityFilterPreset, CalendarDayInfo } from '../types';
 
 interface AvailabilitySectionProps {
@@ -632,17 +633,17 @@ export default function AvailabilitySection({
                       <label className="block text-[13px] font-medium text-[#20242B] mb-1">
                         Unavailable / Block Reason
                       </label>
-                      <select
+                      <AdminSelect
                         value={blockReason}
                         onChange={(e) => setBlockReason(e.target.value)}
-                        className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 text-[13.5px] bg-[#FFFFFF] outline-none"
+                        className="text-[13.5px]"
                       >
                         {BLOCK_REASONS.map((r) => (
                           <option key={r} value={r}>
                             {r}
                           </option>
                         ))}
-                      </select>
+                      </AdminSelect>
                     </div>
 
                     <div>

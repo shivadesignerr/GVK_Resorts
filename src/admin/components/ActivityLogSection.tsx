@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Shield } from 'lucide-react';
 import { adminFetch, formatDateTimeIST } from '../api';
+import AdminSelect from './AdminSelect';
 import type { ActivityLogRecord } from '../types';
 
 const CATEGORIES = [
@@ -66,18 +67,18 @@ export default function ActivityLogSection() {
               className="w-full h-10 pl-10 pr-3 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg text-[13.5px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
             />
           </div>
-          <select
+          <AdminSelect
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter activity category"
-            className="h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition cursor-pointer"
+            wrapperClassName="sm:w-[190px]"
           >
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {c === 'ALL' ? 'All Categories' : c.toUpperCase()}
               </option>
             ))}
-          </select>
+          </AdminSelect>
         </div>
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E5E5] text-[12.5px] font-medium text-[#737373]">
           <Shield className="size-3.5 text-[#253775]" />

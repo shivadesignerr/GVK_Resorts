@@ -13,6 +13,7 @@ import {
 import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import AdminDateRangePicker from './AdminDateRangePicker';
+import AdminSelect from './AdminSelect';
 import type {
   BookingRecord,
   BookingsFilterPreset,
@@ -337,23 +338,21 @@ export default function BookingsSection({
             ariaLabel="Filter by booking date period"
           />
 
-          <select
+          <AdminSelect
             value={expFilter}
             onChange={(e) => setExpFilter(e.target.value)}
             aria-label="Filter by experience type"
-            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="ALL">All Experiences</option>
             <option value="day-outing">Day Outing</option>
             <option value="celebrations">Birthdays &amp; Celebrations</option>
             <option value="overnight-stay">Overnight Stay</option>
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by booking status"
-            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="ALL">All Booking Statuses</option>
             {BOOKING_STATUS_OPTIONS.map((s) => (
@@ -361,13 +360,12 @@ export default function BookingsSection({
                 {s}
               </option>
             ))}
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={payFilter}
             onChange={(e) => setPayFilter(e.target.value)}
             aria-label="Filter by payment status"
-            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="ALL">All Payment Statuses</option>
             {PAYMENT_STATUS_OPTIONS.map((p) => (
@@ -375,19 +373,18 @@ export default function BookingsSection({
                 {p}
               </option>
             ))}
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort bookings"
-            className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] outline-none cursor-pointer transition"
           >
             <option value="created_desc">Newest Created First</option>
             <option value="date_asc">Stay Date: Earliest First</option>
             <option value="date_desc">Stay Date: Latest First</option>
             <option value="created_asc">Oldest Created First</option>
-          </select>
+          </AdminSelect>
         </div>
 
         {(upcomingOnly ||
@@ -752,24 +749,23 @@ export default function BookingsSection({
                         value={addPaymentAmt}
                         onChange={(e) => setAddPaymentAmt(e.target.value)}
                         placeholder={`Max ₹${detailBooking.remainingAmount}`}
-                        className="border border-[#E5E5E5] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                        className="h-10 border border-[#E5E5E5] rounded-lg px-3 text-[13.5px] bg-[#FFFFFF]"
                       />
-                      <select
+                      <AdminSelect
                         value={addPaymentMethod}
                         onChange={(e) => setAddPaymentMethod(e.target.value)}
-                        className="border border-[#E5E5E5] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
                       >
                         <option value="upi">UPI</option>
                         <option value="cash">Cash at Resort</option>
                         <option value="card">Card</option>
                         <option value="netbanking">Bank Transfer</option>
-                      </select>
+                      </AdminSelect>
                       <input
                         type="text"
                         value={addPaymentNote}
                         onChange={(e) => setAddPaymentNote(e.target.value)}
                         placeholder="Receipt / note"
-                        className="border border-[#E5E5E5] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5]"
+                        className="h-10 border border-[#E5E5E5] rounded-lg px-3 text-[13.5px] bg-[#FFFFFF]"
                       />
                       <button
                         type="button"
@@ -786,7 +782,7 @@ export default function BookingsSection({
                             `Recorded payment of ${formatINR(Number(addPaymentAmt))}.`
                           )
                         }
-                        className="px-3 py-2 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer"
+                        className="h-10 px-3 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
                       >
                         Record Payment
                       </button>
@@ -919,7 +915,7 @@ export default function BookingsSection({
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Experience Type</label>
-                  <select
+                  <AdminSelect
                     value={manualForm.experienceId}
                     onChange={(e) => {
                       const id = e.target.value;
@@ -930,12 +926,11 @@ export default function BookingsSection({
                         totalAmount: unit * manualForm.daysCount,
                       });
                     }}
-                    className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   >
                     <option value="day-outing">Day Outing (₹15,000)</option>
                     <option value="celebrations">Birthdays &amp; Celebrations (₹50,000)</option>
                     <option value="overnight-stay">Overnight Stay (₹22,000)</option>
-                  </select>
+                  </AdminSelect>
                 </div>
               </div>
 
@@ -994,7 +989,7 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, totalAmount: Number(e.target.value) || 0 })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
                 <div>
@@ -1006,21 +1001,20 @@ export default function BookingsSection({
                     onChange={(e) =>
                       setManualForm({ ...manualForm, amountPaid: Number(e.target.value) || 0 })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
+                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Booking Status</label>
-                  <select
+                  <AdminSelect
                     value={manualForm.bookingStatus}
                     onChange={(e) =>
                       setManualForm({ ...manualForm, bookingStatus: e.target.value as BookingStatus })
                     }
-                    className="w-full border border-[#E5E5E5] rounded-lg px-3 py-2 bg-[#F5F5F5]"
                   >
                     <option value="Confirmed">Confirmed</option>
                     <option value="Pending">Pending Hold</option>
-                  </select>
+                  </AdminSelect>
                 </div>
               </div>
 

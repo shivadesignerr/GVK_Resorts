@@ -53,6 +53,10 @@ function formatPeriodSummary(fromDate: string, toDate: string, placeholder: stri
   if (!fromDate && !toDate) return placeholder;
   if (fromDate && toDate) {
     if (fromDate === toDate) return formatShortDate(fromDate);
+    if (fromDate.slice(0, 7) === toDate.slice(0, 7)) {
+      const m = Number(fromDate.slice(5, 7)) - 1;
+      return `${fromDate.slice(8, 10)}–${toDate.slice(8, 10)} ${(MONTH_NAMES[m] || '').slice(0, 3)}`;
+    }
     if (fromDate.slice(0, 4) === toDate.slice(0, 4)) {
       return `${formatCompactDayMonth(fromDate)} – ${formatCompactDayMonth(toDate)}`;
     }

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { adminFetch, formatDateTimeIST, formatShortDate } from '../api';
 import AdminDatePicker from './AdminDatePicker';
+import AdminSelect from './AdminSelect';
 import type { EnquiriesFilterPreset, EnquiryRecord, EnquiryStatus, EnquiryType } from '../types';
 
 interface EnquiriesSectionProps {
@@ -195,11 +196,10 @@ export default function EnquiriesSection({
             />
           </div>
           <div className="md:col-span-3">
-            <select
+            <AdminSelect
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               aria-label="Filter by enquiry type"
-              className="w-full h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition cursor-pointer"
             >
               <option value="ALL">All Enquiry Types</option>
               {ENQUIRY_TYPES.map((t) => (
@@ -207,14 +207,13 @@ export default function EnquiriesSection({
                   {t}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </div>
           <div className="md:col-span-3">
-            <select
+            <AdminSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by enquiry status"
-              className="w-full h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[13px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition cursor-pointer"
             >
               <option value="ALL">All Statuses</option>
               {ENQUIRY_STATUSES.map((s) => (
@@ -222,7 +221,7 @@ export default function EnquiriesSection({
                   {s}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </div>
         </div>
       </div>
@@ -403,33 +402,33 @@ export default function EnquiriesSection({
                   <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
                     Enquiry Status
                   </label>
-                  <select
+                  <AdminSelect
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as EnquiryStatus)}
-                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-2.5 bg-[#FFFFFF] text-[13.5px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+                    className="text-[13.5px]"
                   >
                     {ENQUIRY_STATUSES.map((s) => (
                       <option key={s} value={s}>
                         {s}
                       </option>
                     ))}
-                  </select>
+                  </AdminSelect>
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
                     Enquiry Type
                   </label>
-                  <select
+                  <AdminSelect
                     value={editType}
                     onChange={(e) => setEditType(e.target.value as EnquiryType)}
-                    className="w-full h-10 border border-[#E5E5E5] rounded-lg px-2.5 bg-[#FFFFFF] text-[13.5px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
+                    className="text-[13.5px]"
                   >
                     {ENQUIRY_TYPES.map((t) => (
                       <option key={t} value={t}>
                         {t}
                       </option>
                     ))}
-                  </select>
+                  </AdminSelect>
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">

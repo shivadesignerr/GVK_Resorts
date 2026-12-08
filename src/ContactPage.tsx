@@ -9,6 +9,7 @@ const imgFrame223 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/faci
 
 export default function ContactPage() {
   const [formStatus, setFormStatus] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,6 +54,7 @@ export default function ContactPage() {
     }
 
     setIsSubmitting(true);
+    setSubmitError("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -63,9 +65,25 @@ export default function ContactPage() {
           email: email.trim(),
           enquiryType,
           message: message.trim(),
+          deferEmail: true,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.ok) {
+        setSubmitError(data?.error || "Could not submit your enquiry right now. Please try again or call +91 63028 48001.");
+        return;
+      }
+
+      if (data?.enquiry?.enquiryRef) {
+        void fetch("/api/contact/notify", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enquiryRef: data.enquiry.enquiryRef }),
+        }).catch(() => {});
+      }
+
       if (data && data.message) {
         setFormStatus(data.message);
       } else {
@@ -78,13 +96,7 @@ export default function ContactPage() {
       setMessage("");
       setTouched({ fullName: false, phone: false, email: false, message: false });
     } catch {
-      setFormStatus("We've successfully received your enquiry. We'll get back to you shortly.");
-      setFullName("");
-      setPhone("");
-      setEmail("");
-      setEnquiryType("General Enquiry");
-      setMessage("");
-      setTouched({ fullName: false, phone: false, email: false, message: false });
+      setSubmitError("Network or server error while saving your enquiry. Please try again or call +91 63028 48001.");
     } finally {
       setIsSubmitting(false);
     }
@@ -530,6 +542,11 @@ export default function ContactPage() {
                     {!isSubmitting && <Send className="size-4 shrink-0" />}
                   </span>
                 </button>
+                {submitError && (
+                  <p className="text-[#dc2626] text-[13px] font-['Lora:Regular'] m-0" role="alert">
+                    {submitError}
+                  </p>
+                )}
                 {!isFormValid && (
                   <p className="text-[#6b7280] text-[12px] font-['Lora:Regular'] italic m-0">
                     * Please provide a valid full name, 10-digit phone number, email address, and message to submit.

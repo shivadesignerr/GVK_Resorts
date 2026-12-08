@@ -48,7 +48,20 @@ export function getEmailTransportInfo() {
   };
 }
 
+const EMAIL_CFG_TTL_MS = 15000;
+let cachedEmailCfg = null;
+let cachedEmailCfgAt = 0;
+
+export function invalidateEmailConfigCache() {
+  cachedEmailCfg = null;
+  cachedEmailCfgAt = 0;
+}
+
 export async function resolveEmailConfig() {
+  if (cachedEmailCfg && Date.now() - cachedEmailCfgAt < EMAIL_CFG_TTL_MS) {
+    return cachedEmailCfg;
+  }
+
   let settings = null;
   try {
     const col = getSettingsCollection();
@@ -62,41 +75,62 @@ export async function resolveEmailConfig() {
     (process.env.RESORT_ADMIN_EMAIL || '').trim() ||
     DEFAULT_ALERT_EMAIL;
 
-  return {
+  cachedEmailCfg = {
     alertEmail,
     enabled: settings?.emailAlertsEnabled !== false,
     transport: getEmailTransportInfo(),
   };
+  cachedEmailCfgAt = Date.now();
+
+  return cachedEmailCfg;
 }
+
+let cachedTransporter = null;
+let cachedTransporterKey = '';
 
 function getTransporter() {
   const user = (process.env.EMAIL_USER || '').trim();
   const rawPass = (process.env.EMAIL_PASS || '').trim();
-  const pass = !process.env.SMTP_HOST ? rawPass.replace(/\s+/g, '') : rawPass;
+  const host = (process.env.SMTP_HOST || '').trim();
+  const port = Number(process.env.SMTP_PORT) || 465;
+  const secure = process.env.SMTP_SECURE === 'false' ? false : true;
+  const pass = !host ? rawPass.replace(/\s+/g, '') : rawPass;
 
   if (!user || !pass) {
     return null;
   }
 
-  if (process.env.SMTP_HOST) {
-    return nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: process.env.SMTP_SECURE === 'false' ? false : true,
-      connectionTimeout: 6000,
-      greetingTimeout: 5000,
-      socketTimeout: 6000,
-      auth: { user, pass },
-    });
+  const key = `${host}|${port}|${secure}|${user}|${pass}`;
+  if (cachedTransporter && cachedTransporterKey === key) {
+    return cachedTransporter;
   }
 
-  return nodemailer.createTransport({
-    service: 'gmail',
-    connectionTimeout: 6000,
-    greetingTimeout: 5000,
-    socketTimeout: 6000,
-    auth: { user, pass },
-  });
+  cachedTransporter = host
+    ? nodemailer.createTransport({
+        pool: true,
+        maxConnections: 3,
+        maxMessages: 50,
+        host,
+        port,
+        secure,
+        connectionTimeout: 4500,
+        greetingTimeout: 3500,
+        socketTimeout: 5000,
+        auth: { user, pass },
+      })
+    : nodemailer.createTransport({
+        pool: true,
+        maxConnections: 3,
+        maxMessages: 50,
+        service: 'gmail',
+        connectionTimeout: 4500,
+        greetingTimeout: 3500,
+        socketTimeout: 5000,
+        auth: { user, pass },
+      });
+  cachedTransporterKey = key;
+
+  return cachedTransporter;
 }
 
 async function sendViaResend({ to, subject, text, html, replyTo }) {

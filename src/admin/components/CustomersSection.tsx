@@ -14,9 +14,10 @@ import type { BookingRecord, CustomerRecord, EnquiryRecord, PaymentRecord } from
 
 interface CustomersSectionProps {
   onOpenBookingRef?: (ref: string) => void;
+  refreshTrigger?: number;
 }
 
-export default function CustomersSection({ onOpenBookingRef }: CustomersSectionProps) {
+export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: CustomersSectionProps) {
   const [customers, setCustomers] = useState<CustomerRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQ, setSearchQ] = useState('');
@@ -31,8 +32,8 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const loadCustomers = useCallback(async () => {
-    setLoading(true);
+  const loadCustomers = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const qs = searchQ.trim() ? `?q=${encodeURIComponent(searchQ.trim())}` : '';
       const data = await adminFetch<{ ok: boolean; customers: CustomerRecord[] }>(
@@ -40,13 +41,19 @@ export default function CustomersSection({ onOpenBookingRef }: CustomersSectionP
       );
       setCustomers(data.customers || []);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [searchQ]);
 
   useEffect(() => {
-    loadCustomers();
+    loadCustomers(false);
   }, [loadCustomers]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      loadCustomers(true);
+    }
+  }, [refreshTrigger, loadCustomers]);
 
   const openProfile = async (customerId: string) => {
     setFeedback('');

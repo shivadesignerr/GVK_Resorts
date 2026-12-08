@@ -45,11 +45,12 @@ import {
   writeActivityLog,
 } from './domainService.mjs';
 import { validateEmail, validatePhoneNumber } from './validation.mjs';
-import { resolveEmailConfig, sendBookingEmailAlert, sendTestEmailAlert } from './emailService.mjs';
+import { invalidateEmailConfigCache, resolveEmailConfig, sendBookingEmailAlert, sendTestEmailAlert } from './emailService.mjs';
 
 function sendJson(res, statusCode, data) {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.end(JSON.stringify(data));
 }
 
@@ -1568,6 +1569,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       }
 
       await settingsCol.updateOne({ key: 'default' }, { $set: patch }, { upsert: true });
+      invalidateEmailConfigCache();
       await writeActivityLog({
         action: 'Resort Settings Updated',
         category: 'settings',

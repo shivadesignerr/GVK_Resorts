@@ -446,7 +446,7 @@ export async function upsertCustomer({ fullName, phone, email }) {
     }
   );
 
-  return await customersCol.findOne({ customerId: existing.customerId });
+  return { ...existing, ...setPatch };
 }
 
 /**

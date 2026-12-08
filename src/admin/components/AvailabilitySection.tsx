@@ -17,6 +17,7 @@ import type { AvailabilityFilterPreset, CalendarDayInfo } from '../types';
 interface AvailabilitySectionProps {
   onOpenBookingRef?: (bookingRef: string) => void;
   onDataChanged?: () => void;
+  refreshTrigger?: number;
   filterPreset?: AvailabilityFilterPreset;
 }
 
@@ -36,6 +37,7 @@ const MONTH_NAMES = [
 export default function AvailabilitySection({
   onOpenBookingRef,
   onDataChanged,
+  refreshTrigger,
   filterPreset,
 }: AvailabilitySectionProps) {
   const now = useMemo(() => new Date(), []);
@@ -77,8 +79,8 @@ export default function AvailabilitySection({
 
   const monthKey = `${monthCursor.year}-${String(monthCursor.month + 1).padStart(2, '0')}`;
 
-  const loadAvailability = useCallback(async () => {
-    setLoading(true);
+  const loadAvailability = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const data = await adminFetch<{
@@ -94,15 +96,21 @@ export default function AvailabilitySection({
         if (firstFutureOrToday) setSelectedDateKey(firstFutureOrToday.date);
       }
     } catch (err: any) {
-      setError(err?.message || 'Failed to load availability calendar.');
+      if (!silent) setError(err?.message || 'Failed to load availability calendar.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [monthKey]);
 
   useEffect(() => {
-    loadAvailability();
+    loadAvailability(false);
   }, [loadAvailability]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      loadAvailability(true);
+    }
+  }, [refreshTrigger, loadAvailability]);
 
   const jumpToDateKey = useCallback((dateKey: string) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;

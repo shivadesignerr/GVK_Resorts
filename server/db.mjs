@@ -8,11 +8,13 @@ import bcrypt from 'bcryptjs';
 import { expandDateRange, addDaysToDateKey, isValidDateKey } from './dateUtils.mjs';
 import { validatePhoneNumber } from './validation.mjs';
 
-// Ensure Windows resolves MongoDB SRV records reliably
-try {
-  dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
-} catch {
-  // Ignore fallback error
+// Ensure Windows resolves MongoDB SRV records reliably without slowing Linux/Vercel DNS
+if (process.platform === 'win32') {
+  try {
+    dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
+  } catch {
+    // Ignore fallback error
+  }
 }
 
 const __filename = fileURLToPath(import.meta.url);
@@ -44,50 +46,63 @@ loadEnv();
 
 const DB_NAME = process.env.MONGODB_DB_NAME || 'GVKResorts';
 
-let client = null;
-let db = null;
-let isConnected = false;
-let connectPromise = null;
+const mongoState = globalThis.__gvkMongoState || (globalThis.__gvkMongoState = {
+  client: null,
+  db: null,
+  isConnected: false,
+  connectPromise: null,
+  initPromise: null,
+});
+
+function ensureInitializedInBackground(database) {
+  if (!mongoState.initPromise) {
+    mongoState.initPromise = initDatabase(database).catch((err) => {
+      mongoState.initPromise = null;
+      console.warn('[MongoDB] Background init notice:', err?.message || err);
+    });
+  }
+  return mongoState.initPromise;
+}
 
 export async function connectDB() {
-  if (isConnected && db) return db;
-  if (connectPromise) return connectPromise;
+  if (mongoState.isConnected && mongoState.db) return mongoState.db;
+  if (mongoState.connectPromise) return mongoState.connectPromise;
 
-  connectPromise = (async () => {
+  mongoState.connectPromise = (async () => {
     try {
       const mongoUri = (process.env.MONGODB_URI || '').trim();
       if (!mongoUri) {
         throw new Error('MONGODB_URI environment variable is not configured.');
       }
-      if (!client) {
-        client = new MongoClient(mongoUri, {
+      if (!mongoState.client) {
+        mongoState.client = new MongoClient(mongoUri, {
           maxPoolSize: 10,
           serverSelectionTimeoutMS: 8000,
         });
       }
-      await client.connect();
-      db = client.db(DB_NAME);
-      isConnected = true;
+      await mongoState.client.connect();
+      mongoState.db = mongoState.client.db(DB_NAME);
+      mongoState.isConnected = true;
       console.log(`[MongoDB] Connected successfully to database: ${DB_NAME}`);
 
-      // Create indexes and seed/migrate initial data idempotently
-      await initDatabase(db);
-      return db;
+      // Run index creation & idempotent seeding without blocking incoming public API requests
+      ensureInitializedInBackground(mongoState.db);
+      return mongoState.db;
     } catch (err) {
-      connectPromise = null;
+      mongoState.connectPromise = null;
       console.error(`[MongoDB] Connection error:`, err.message);
       throw err;
     }
   })();
 
-  return connectPromise;
+  return mongoState.connectPromise;
 }
 
 export function getDB() {
-  if (!db) {
+  if (!mongoState.db) {
     throw new Error('Database not initialized. Call connectDB() first.');
   }
-  return db;
+  return mongoState.db;
 }
 
 // Collections helpers

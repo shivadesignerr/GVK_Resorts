@@ -3,7 +3,8 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import QRCode from "qrcode";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
-import { Compass, Calendar, User, Phone, Mail, Users, Receipt, CheckCircle2 } from "lucide-react";
+import { downloadBookingReceiptPdf } from "./utils/receiptPdf";
+import { Compass, Calendar, User, Phone, Mail, Users, Receipt, CheckCircle2, Check, MessageCircle, Download, Home, Plus } from "lucide-react";
 
 // Bank IFSC and Branch lookup directory
 const BANK_BRANCH_DATA: Record<string, { ifsc: string; branch: string; fullName: string; logoColor: string }> = {
@@ -518,6 +519,7 @@ export default function BookingPage() {
   const [confirmedTxnId, setConfirmedTxnId] = useState<string>("");
   const [confirmedBookingData, setConfirmedBookingData] = useState<any>(null);
   const [bookingWhatsAppUrl, setBookingWhatsAppUrl] = useState<string>("");
+  const [availabilityRefreshKey, setAvailabilityRefreshKey] = useState(0);
 
   // Live Payment Gateway Integration States
   const [activeOrderId, setActiveOrderId] = useState<string>("");
@@ -746,6 +748,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       setConfirmedBookingData(data.booking);
       const waUrl = getBookingWhatsAppUrl(refToUse, txnToUse);
       setBookingWhatsAppUrl(waUrl);
+      setAvailabilityRefreshKey((k) => k + 1);
     } catch (err) {
       console.warn("Backend verification error:", err);
       setFormError("Unable to verify booking with server right now. Please try again.");
@@ -952,11 +955,25 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
   const currentExperience = experiencesData[selectedExpKey] || experiencesData["day-outing"];
 
+  // Re-sync live availability whenever returning to /booking tab
+  useEffect(() => {
+    const syncAvailability = () => setAvailabilityRefreshKey((k) => k + 1);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") syncAvailability();
+    };
+    window.addEventListener("focus", syncAvailability);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", syncAvailability);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   // Fetch monthly calendar availability from backend whenever visible month changes
   useEffect(() => {
     const monthKey = `${calendarView.year}-${String(calendarView.month + 1).padStart(2, "0")}`;
     let cancelled = false;
-    fetch(`/api/availability?month=${encodeURIComponent(monthKey)}`)
+    fetch(`/api/availability?month=${encodeURIComponent(monthKey)}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled && data.ok && Array.isArray(data.days)) {
@@ -977,9 +994,9 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     return () => {
       cancelled = true;
     };
-  }, [calendarView.year, calendarView.month, bookingStep]);
+  }, [calendarView.year, calendarView.month, bookingStep, availabilityRefreshKey]);
 
-  // Check exact date range availability from backend whenever selectedDate or daysCount changes
+  // Check exact date range availability from backend whenever selectedDate, daysCount, or bookingStep changes
   useEffect(() => {
     if (!selectedDate) {
       setLiveDateAvailable(null);
@@ -988,7 +1005,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     }
     let cancelled = false;
     setIsCheckingAvailability(true);
-    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`)
+    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled && data.ok) {
@@ -1005,7 +1022,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     return () => {
       cancelled = true;
     };
-  }, [selectedDate, daysCount]);
+  }, [selectedDate, daysCount, bookingStep, availabilityRefreshKey]);
 
   // Derived availability state backed strictly by backend database (no hardcoded dates)
   const isDateAvailable = useMemo(() => {
@@ -4078,8 +4095,8 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
       {/* UPI WAITING FOR APPROVAL MODAL */}
       {isUpiWaitingModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-[16px] z-50 overflow-y-auto">
-          <div className="bg-white rounded-[6px] max-w-[460px] w-full p-[28px] sm:p-[36px] text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-[#121519]/75 backdrop-blur-xs flex items-start justify-center p-4 sm:p-6 z-[20000] overflow-y-auto">
+          <div className="bg-white rounded-[6px] max-w-[460px] w-full p-[28px] sm:p-[36px] text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-auto">
             <div className="w-[56px] h-[56px] rounded-full bg-[#faf5eb] border border-[#7c510a] text-[#7c510a] flex items-center justify-center mx-auto mb-[16px] text-[26px] animate-pulse">
               📲
             </div>
@@ -4133,165 +4150,224 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
       {/* CONFIRMATION / PAYMENT RECEIPT MODAL (Step 5) */}
       {bookingStep === 5 && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-[16px] z-50 overflow-y-auto">
-          <div className="bg-white rounded-[4px] max-w-[560px] w-full p-[28px] sm:p-[40px] text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-[20px]">
-            {/* Green Success Badge */}
-            <div className="w-[64px] h-[64px] rounded-full bg-[#166534]/10 text-[#166534] border border-[#166534]/30 flex items-center justify-center mx-auto mb-[20px] text-[30px]">
-              ✓
-            </div>
+        <div
+          className="fixed inset-0 z-[20000] bg-[#121519]/75 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-confirmed-title"
+        >
+          <div className="bg-white border border-[#e5dfd2] rounded-[8px] max-w-[580px] w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-auto">
+            {/* Header Strip */}
+            <div className="bg-[#faf7f0] border-b border-[#ebe5d8] px-5 sm:px-8 pt-6 pb-5 text-center">
+              <div className="w-[52px] h-[52px] rounded-full bg-[#166534]/10 text-[#166534] border border-[#166534]/25 flex items-center justify-center mx-auto mb-3">
+                <CheckCircle2 className="size-7" strokeWidth={2} />
+              </div>
 
-            <h2 className="font-['Playfair_Display:Medium'] text-[26px] text-[#1e252b] mb-[8px]">
-              Payment Successful &amp; Booking Confirmed!
-            </h2>
-            <p className="font-['Lora:Regular'] text-[14px] text-[#5c6470] mb-[20px] leading-[1.6]">
-              Thank you, <strong>{fullName || "Guest"}</strong>. We have confirmed your reservation for <strong>{currentExperience.displayTitle}</strong> for <strong>{daysCount} {daysCount === 1 ? "Day" : "Days"} ({formattedDateRange || formattedDate || "your selected date"})</strong>.
-            </p>
+              <p className="font-['Lora:SemiBold'] font-semibold text-[11px] uppercase tracking-[0.16em] text-[#7c510a] m-0 mb-1.5">
+                Booking Confirmed
+              </p>
 
-            {/* Detailed Confirmation Voucher Card */}
-            <div className="bg-[#fbf9f5] border border-[#e8e4db] rounded-[4px] p-[18px] sm:p-[20px] text-left text-[13px] font-['Lora:Regular'] text-[#4f5661] mb-[24px] flex flex-col gap-[8px]">
-              <div className="flex justify-between items-center pb-[8px] border-b border-[#e8e4db]">
-                <span className="font-['Lora:Medium'] text-[14px] text-[#1e252b]">Confirmation Reference:</span>
-                <span className="font-mono font-bold text-[15px] text-[#7c510a]">
+              <h2
+                id="booking-confirmed-title"
+                className="font-['Playfair_Display:Medium'] text-[24px] sm:text-[28px] leading-[1.2] text-[#20242b] m-0 mb-2"
+              >
+                Payment Successful
+              </h2>
+
+              <p className="font-['Lora:Regular'] text-[13.5px] sm:text-[14px] text-[#5c6470] m-0 mb-4 leading-[1.55] max-w-[46ch] mx-auto">
+                Thank you, <strong className="text-[#20242b]">{fullName || "Guest"}</strong>. Your reservation for{" "}
+                <strong className="text-[#20242b]">{currentExperience.displayTitle}</strong> ({daysCount}{" "}
+                {daysCount === 1 ? "Day" : "Days"}) is confirmed.
+              </p>
+
+              <div className="inline-flex items-center gap-2 bg-white border border-[#e2dacb] rounded-full px-4 py-1.5 shadow-2xs">
+                <span className="font-['Lora:Regular'] text-[12px] text-[#5c6470]">Confirmation Ref:</span>
+                <span className="font-mono font-bold text-[13.5px] text-[#7c510a] tracking-wide">
                   {confirmedBookingRef || `GVK-2026-${Math.floor(10000 + Math.random() * 90000)}`}
                 </span>
               </div>
-              <div className="flex justify-between py-1">
-                <span>Transaction ID:</span>
-                <span className="font-mono text-[#1e252b]">
-                  {confirmedTxnId || `TXN-${paymentMethod.toUpperCase()}-84920194`}
-                </span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>Payment Method:</span>
-                <span className="font-semibold text-[#1e252b]">
-                  {paymentMethod === "razorpay" || confirmedBookingData?.paymentMethod === "razorpay"
-                    ? "Official Razorpay Standard Gateway (Verified)"
-                    : paymentMethod === "upi"
-                    ? `UPI (${selectedUpiApp === "phonepe" ? "PhonePe" : selectedUpiApp === "gpay" ? "Google Pay" : selectedUpiApp === "paytm" ? "Paytm" : "QR Code Scan"})`
-                    : paymentMethod === "card"
-                    ? `Credit / Debit Card (•••• ${cardNumber.replace(/\D/g, "").slice(-4) || "4242"})`
-                    : `Net Banking (${selectedBank})`}
-                </span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>Paid Amount:</span>
-                <span className="font-semibold text-[#166534] text-[15px]">₹{payableAmount.toLocaleString("en-IN")}</span>
-              </div>
-              {paymentOption === "advance" && (
-                <div className="flex justify-between py-1 text-[#7c510a] font-medium bg-[#faf5eb] px-[8px] py-[4px] rounded-[2px]">
-                  <span>Remaining Balance to Pay at Resort:</span>
-                  <span className="font-semibold">₹{remainingAmount.toLocaleString("en-IN")}</span>
-                </div>
-              )}
-              <div className="flex justify-between py-1">
-                <span>Dates & Stay:</span>
-                <span className="font-semibold text-[#1e252b]">
-                  {formattedDateRange || formattedDate} ({daysCount} {daysCount === 1 ? "Day" : "Days"})
-                </span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>Experience & Duration:</span>
-                <span className="font-semibold text-[#1e252b]">
-                  {currentExperience.displayTitle} ({daysCount > 1 ? `${daysCount} Days (${currentExperience.duration})` : currentExperience.duration})
-                </span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>Total Guests:</span>
-                <span className="font-semibold text-[#1e252b]">{guestCount} Guests</span>
-              </div>
-              <div className="flex justify-between py-1 pt-[6px] border-t border-[#f0ede6]">
-                <span>Guest Details:</span>
-                <span className="text-[#1e252b] text-right">
-                  {fullName || "Shiva Designer"} • {phone || "6302848001"}
-                </span>
-              </div>
-              <div className="flex justify-between py-1 pt-[6px] border-t border-[#f0ede6]">
-                <span>Database Status:</span>
-                <span className="inline-flex items-center gap-[4px] text-[#166534] font-semibold text-[13px]">
-                  <span>✓</span>
-                  <span>Recorded in Persistent Bookings</span>
-                </span>
-              </div>
             </div>
 
-            <p className="text-[12px] font-['Lora:Regular'] text-[#6b7280] mb-[24px] leading-[1.6]">
-              A digital confirmation voucher and tax invoice have been dispatched to <strong>{email || "your email"}</strong>. Our resort manager will contact you 24 hours prior to your visit.
-            </p>
-
-            {/* Direct WhatsApp & Phone Call Action Section */}
-            <div className="bg-[#f0fdf4] border-2 border-[#22c55e]/40 rounded-[4px] p-[18px] sm:p-[20px] text-left mb-[24px] shadow-sm">
-              <div className="flex items-start gap-[12px] mb-[14px]">
-                <div className="w-[38px] h-[38px] rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 text-[20px] shadow-sm">
-                  💬
+            {/* Body */}
+            <div className="px-5 sm:px-8 py-5 space-y-4">
+              {/* Clean Receipt Card */}
+              <div className="bg-[#faf9f5] border border-[#e8e2d5] rounded-[6px] divide-y divide-[#ede8dc] text-[13px] font-['Lora:Regular'] text-[#5c6470]">
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Dates &amp; Stay</span>
+                  <span className="font-semibold text-[#20242b] text-right">
+                    {formattedDateRange || formattedDate} ({daysCount} {daysCount === 1 ? "Day" : "Days"})
+                  </span>
                 </div>
-                <div>
-                  <h3 className="font-['Lora:SemiBold'] font-semibold text-[16px] text-[#14532d] flex items-center gap-[6px]">
-                    <span>Send Booking Summary to WhatsApp</span>
-                    <span className="text-[12px] font-normal text-[#16a34a] bg-[#dcfce7] px-[6px] py-[1px] rounded-full">Recommended</span>
-                  </h3>
-                  <p className="font-['Lora:Regular'] text-[13px] text-[#166534] mt-[2px] leading-[1.5]">
-                    Share this verified booking confirmation instantly with our resort manager at <strong>+91 6302848001</strong> or save it to your WhatsApp for easy access on check-in day.
-                  </p>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Experience</span>
+                  <span className="font-semibold text-[#20242b] text-right">
+                    {currentExperience.displayTitle} • {daysCount > 1 ? `${daysCount} Days` : currentExperience.duration}
+                  </span>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Guests</span>
+                  <span className="font-semibold text-[#20242b] text-right">{guestCount} Guests</span>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Guest Details</span>
+                  <span className="text-[#20242b] text-right break-words">
+                    {fullName || "Guest"} • {phone || "+91 63028 48001"}
+                  </span>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Payment Method</span>
+                  <span className="font-semibold text-[#20242b] text-right">
+                    {paymentMethod === "razorpay" || confirmedBookingData?.paymentMethod === "razorpay"
+                      ? "Razorpay Checkout"
+                      : paymentMethod === "upi"
+                      ? `UPI (${selectedUpiApp === "phonepe" ? "PhonePe" : selectedUpiApp === "gpay" ? "Google Pay" : selectedUpiApp === "paytm" ? "Paytm" : "QR Scan"})`
+                      : paymentMethod === "card"
+                      ? `Card (•••• ${cardNumber.replace(/\D/g, "").slice(-4) || "4242"})`
+                      : `Net Banking (${selectedBank})`}
+                  </span>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Transaction ID</span>
+                  <span className="font-mono text-[12px] text-[#20242b] text-right break-all">
+                    {confirmedTxnId || `TXN-${paymentMethod.toUpperCase()}-84920194`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0 font-medium text-[#20242b]">Amount Paid</span>
+                  <span className="font-bold text-[#166534] text-[15px] tabular-nums">
+                    ₹{payableAmount.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                {paymentOption === "advance" && (
+                  <div className="flex items-center justify-between gap-4 px-4 py-2.5 bg-[#faf5eb] text-[#7c510a]">
+                    <span className="shrink-0 font-medium">Balance Due at Resort</span>
+                    <span className="font-semibold tabular-nums">₹{remainingAmount.toLocaleString("en-IN")}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <span className="shrink-0">Status</span>
+                  <span className="inline-flex items-center gap-1.5 text-[#166534] font-semibold text-[12.5px] bg-[#166534]/10 px-2.5 py-0.5 rounded-full">
+                    <Check className="size-3.5" strokeWidth={2.5} />
+                    <span>Confirmed</span>
+                  </span>
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-[10px]">
-                <a
-                  href={bookingWhatsAppUrl || getBookingWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-[12px] px-[16px] bg-[#25D366] hover:bg-[#20ba59] text-white font-['Lora:SemiBold'] font-semibold text-[13px] uppercase tracking-wide rounded-[3px] transition-colors no-underline flex items-center justify-center gap-[8px] shadow-sm text-center"
+
+              {/* WhatsApp & Resort Contact Card */}
+              <div className="bg-[#f3faf5] border border-[#bbf7d0] rounded-[6px] p-4">
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="w-[34px] h-[34px] rounded-full bg-[#16a34a] text-white flex items-center justify-center shrink-0">
+                    <MessageCircle className="size-4.5" strokeWidth={2.2} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-['Lora:SemiBold'] font-semibold text-[14.5px] text-[#14532d] m-0">
+                        Send Summary on WhatsApp
+                      </h3>
+                      <span className="text-[11px] font-medium text-[#15803d] bg-[#dcfce7] px-2 py-0.5 rounded-full">
+                        Recommended
+                      </span>
+                    </div>
+                    <p className="font-['Lora:Regular'] text-[12.5px] text-[#166534] m-0 mt-1 leading-[1.45]">
+                      Share your booking confirmation with our resort desk at <strong>+91 63028 48001</strong> for smooth check-in.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <a
+                    href={bookingWhatsAppUrl || getBookingWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-[42px] px-4 bg-[#16a34a] hover:bg-[#15803d] text-white font-['Lora:SemiBold'] font-semibold text-[12.5px] uppercase tracking-[0.06em] rounded-[4px] transition-colors no-underline inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-xs"
+                  >
+                    <MessageCircle className="size-4 shrink-0" />
+                    <span>Send on WhatsApp</span>
+                  </a>
+                  <a
+                    href="tel:+916302848001"
+                    className="h-[42px] px-4 bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[12.5px] uppercase tracking-[0.06em] rounded-[4px] transition-colors no-underline inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-xs"
+                  >
+                    <Phone className="size-4 shrink-0" />
+                    <span>Call +91 63028 48001</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const paymentLabel =
+                      confirmedBookingData?.paymentMethod === "razorpay"
+                        ? "Razorpay Checkout"
+                        : paymentMethod === "upi"
+                        ? `UPI (${selectedUpiApp === "phonepe" ? "PhonePe" : selectedUpiApp === "gpay" ? "Google Pay" : selectedUpiApp === "paytm" ? "Paytm" : "QR Scan"})`
+                        : paymentMethod === "card"
+                        ? `Card (•••• ${cardNumber.replace(/\D/g, "").slice(-4) || "4242"})`
+                        : `Net Banking (${selectedBank})`;
+                    const downloaded = await downloadBookingReceiptPdf({
+                      bookingRef: confirmedBookingRef || "GVK-RESORTS-RECEIPT",
+                      transactionId: confirmedTxnId || `TXN-${paymentMethod.toUpperCase()}`,
+                      guestName: fullName || "Guest",
+                      phone: phone || "+91 63028 48001",
+                      email: email || "",
+                      experienceTitle: currentExperience.displayTitle,
+                      durationLabel: daysCount > 1 ? `${daysCount} Days` : currentExperience.duration,
+                      stayDates: formattedDateRange || formattedDate || "Selected Date",
+                      daysCount,
+                      guestCount,
+                      paymentMethodLabel: paymentLabel,
+                      payableAmount,
+                      remainingAmount,
+                      paymentOption,
+                    });
+                    if (!downloaded) {
+                      window.print();
+                    }
+                  }}
+                  className="h-[42px] px-3 bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[12.5px] uppercase tracking-[0.06em] rounded-[4px] transition-colors cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  <span className="text-[16px]">💬</span>
-                  <span>SEND ON WHATSAPP (+91 6302848001)</span>
+                  <Download className="size-4 shrink-0" />
+                  <span>Save Receipt</span>
+                </button>
+                <a
+                  href="/"
+                  className="h-[42px] px-3 border border-[#20242b] text-[#20242b] hover:bg-[#faf7f0] font-['Lora:Medium'] font-medium text-[12.5px] uppercase tracking-[0.06em] rounded-[4px] no-underline transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <Home className="size-4 shrink-0" />
+                  <span>Return Home</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingStep(1);
+                    setCardNumber("");
+                    setCardExpiry("");
+                    setCardCvv("");
+                    setCardOtp(["", "", "", "", "", ""]);
+                    setNetBankingOtp(["", "", "", "", "", ""]);
+                  }}
+                  className="h-[42px] px-3 border border-[#d9dde3] text-[#4f5661] hover:text-[#20242b] hover:border-[#20242b] hover:bg-[#faf7f0] font-['Lora:Medium'] font-medium text-[12.5px] uppercase tracking-[0.06em] rounded-[4px] transition-colors cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <Plus className="size-4 shrink-0" />
+                  <span>New Booking</span>
+                </button>
+              </div>
+
+              {/* Footer Info */}
+              <div className="pt-3 border-t border-[#ede8dc] flex flex-col sm:flex-row items-center justify-between gap-1.5 text-center sm:text-left">
+                <span className="text-[11.5px] font-['Lora:Regular'] text-[#737373]">
+                  Reservation securely recorded with GVK Resorts
+                </span>
                 <a
                   href="tel:+916302848001"
-                  className="sm:w-auto py-[12px] px-[20px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[13px] uppercase tracking-wide rounded-[3px] transition-colors no-underline flex items-center justify-center gap-[8px] shadow-sm text-center"
+                  className="text-[11.5px] font-['Lora:Medium'] text-[#7c510a] hover:underline no-underline"
                 >
-                  <span>📞</span>
-                  <span>CALL RESORT (+91 63028 48001)</span>
+                  Need help? +91 63028 48001
                 </a>
               </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-[10px]">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="w-full py-[12px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] rounded-[3px] transition-colors cursor-pointer text-center flex items-center justify-center gap-[6px]"
-              >
-                <span>🖨️</span>
-                <span>PRINT / SAVE RECEIPT</span>
-              </button>
-              <a
-                href="/"
-                className="w-full py-[12px] border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[14px] rounded-[3px] no-underline block hover:bg-[#fbf9f5] transition-colors text-center"
-              >
-                RETURN TO HOME
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setBookingStep(1);
-                  setCardNumber("");
-                  setCardExpiry("");
-                  setCardCvv("");
-                  setCardOtp(["", "", "", "", "", ""]);
-                  setNetBankingOtp(["", "", "", "", "", ""]);
-                }}
-                className="w-full py-[12px] border border-[#d9dde3] text-[#5c6470] hover:text-[#1e252b] font-['Lora:Medium'] font-medium text-[13px] rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer text-center"
-              >
-                NEW BOOKING
-              </button>
-            </div>
-
-            <div className="mt-[20px] pt-[16px] border-t border-[#e8e4db] flex flex-col sm:flex-row items-center justify-between gap-[12px]">
-              <span className="text-[12px] font-['Lora:Regular'] text-[#5c6470]">
-                Reservation confirmed &amp; synced securely with GVK Resorts.
-              </span>
-              <span className="text-[12px] font-['Lora:Medium'] text-[#7c510a]">
-                Need assistance? Call +91 63028 48001
-              </span>
             </div>
           </div>
         </div>
@@ -4299,8 +4375,8 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
       {/* CONFIRMED BOOKINGS DATABASE INSPECTION MODAL */}
       {showAllBookingsModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-[16px] z-50 overflow-y-auto">
-          <div className="bg-white rounded-[4px] max-w-[850px] w-full p-[24px] sm:p-[32px] text-left shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-[20px] max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 bg-[#121519]/75 backdrop-blur-xs flex items-start justify-center p-4 sm:p-6 z-[20000] overflow-y-auto">
+          <div className="bg-white rounded-[6px] max-w-[850px] w-full p-[24px] sm:p-[32px] text-left shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-auto max-h-[90vh] flex flex-col">
             <div className="flex items-start justify-between pb-[16px] border-b border-[#e8e4db] mb-[20px]">
               <div>
                 <h3 className="font-['Lora:SemiBold'] font-semibold text-[20px] text-[#1e252b]">

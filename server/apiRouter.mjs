@@ -54,6 +54,7 @@ function parseBody(req) {
 function sendJson(res, statusCode, data) {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.end(JSON.stringify(data));
 }
 
@@ -443,6 +444,8 @@ export async function handleApiRequest(req, res, next) {
       const customer = await upsertCustomer({ fullName, phone, email });
       const enquiryRef = `ENQ-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
 
+      const deferEmail = Boolean(body.deferEmail);
+
       const enquiryDoc = {
         enquiryRef,
         fullName,
@@ -454,29 +457,47 @@ export async function handleApiRequest(req, res, next) {
         status: 'New',
         followUpDate: '',
         customerId: customer?.customerId || '',
+        emailAlertClaimed: !deferEmail,
+        emailAlertSent: false,
         createdAt: nowIso,
         updatedAt: nowIso,
       };
 
       const enquiriesCol = getEnquiriesCollection();
-      await enquiriesCol.insertOne(enquiryDoc);
+      await Promise.all([
+        enquiriesCol.insertOne(enquiryDoc),
+        writeActivityLog({
+          action: 'Website Enquiry Submitted',
+          category: 'enquiry',
+          affectedRecord: `${enquiryRef} (${fullName})`,
+          affectedId: enquiryRef,
+          newValue: { enquiryType, status: 'New' },
+          adminUsername: 'website',
+          ip: getClientIp(req),
+        }),
+      ]);
 
-      await writeActivityLog({
-        action: 'Website Enquiry Submitted',
-        category: 'enquiry',
-        affectedRecord: `${enquiryRef} (${fullName})`,
-        affectedId: enquiryRef,
-        newValue: { enquiryType, status: 'New' },
-        adminUsername: 'website',
-        ip: getClientIp(req),
-      });
+      const dispatchAlerts = async () => {
+        const alertMsg = `*NEW ENQUIRY - GVK RESORTS* 🌴\n━━━━━━━━━━━━━━━━━━━━\n📋 *Enquiry ID:* ${enquiryRef}\n👤 *Guest Name:* ${fullName}\n📞 *Phone Number:* ${phone}\n✉️ *Email Address:* ${email}\n🏷️ *Type:* ${enquiryType}\n━━━━━━━━━━━━━━━━━━━━\n💬 *Enquiry Message:*\n"${message}"\n━━━━━━━━━━━━━━━━━━━━\n📅 *Date:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+        sendWhatsAppAlert(alertMsg).catch(() => {});
+        const mailRes = await sendEnquiryEmailAlert(enquiryDoc).catch((e) => {
+          console.error('[Email Error]', e);
+          return { ok: false };
+        });
+        await enquiriesCol
+          .updateOne({ enquiryRef }, { $set: { emailAlertSent: Boolean(mailRes?.ok) } })
+          .catch(() => {});
+      };
 
-      // Send automated WhatsApp alert from backend to resort phone (+91 6302848001)
-      const alertMsg = `*NEW ENQUIRY - GVK RESORTS* 🌴\n━━━━━━━━━━━━━━━━━━━━\n📋 *Enquiry ID:* ${enquiryRef}\n👤 *Guest Name:* ${fullName}\n📞 *Phone Number:* ${phone}\n✉️ *Email Address:* ${email}\n🏷️ *Type:* ${enquiryType}\n━━━━━━━━━━━━━━━━━━━━\n💬 *Enquiry Message:*\n"${message}"\n━━━━━━━━━━━━━━━━━━━━\n📅 *Date:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
-      sendWhatsAppAlert(alertMsg).catch(() => {});
-
-      // Send automated email alert to configured resort admin email (await before serverless response)
-      await sendEnquiryEmailAlert(enquiryDoc).catch((e) => console.error('[Email Error]', e));
+      // When deferEmail is true, return immediately after DB save; the client fires
+      // POST /api/contact/notify with keepalive:true so serverless doesn't block UI.
+      if (!deferEmail) {
+        if (process.env.VERCEL) {
+          await dispatchAlerts();
+        } else {
+          void dispatchAlerts();
+        }
+      }
 
       console.log(`[MongoDB] Enquiry saved: ${enquiryRef} - ${fullName} (${email}, ${phone})`);
 
@@ -485,6 +506,57 @@ export async function handleApiRequest(req, res, next) {
         message: "We've successfully received your enquiry. We'll get back to you shortly.",
         enquiry: enquiryDoc,
       });
+    }
+
+    // 6b. Deferred Contact Enquiry Notification: POST /api/contact/notify
+    if (pathname === '/api/contact/notify' && req.method === 'POST') {
+      const body = await parseBody(req);
+      const enquiryRef = sanitizeText(body.enquiryRef || '', 40);
+      if (!/^ENQ-\d{4}-\d{6}$/.test(enquiryRef)) {
+        return sendJson(res, 400, { ok: false, error: 'Valid enquiry reference is required.' });
+      }
+
+      const enquiriesCol = getEnquiriesCollection();
+      const claimResult = await enquiriesCol.findOneAndUpdate(
+        {
+          enquiryRef,
+          emailAlertSent: { $ne: true },
+          emailAlertClaimed: { $ne: true },
+        },
+        {
+          $set: {
+            emailAlertClaimed: true,
+            emailAlertAttemptedAt: new Date().toISOString(),
+          },
+        },
+        { returnDocument: 'after' }
+      );
+      const enquiryDoc = claimResult?.value ?? claimResult;
+      if (!enquiryDoc) {
+        return sendJson(res, 200, { ok: true, alreadyDispatched: true });
+      }
+
+      const alertMsg = `*NEW ENQUIRY - GVK RESORTS* 🌴\n━━━━━━━━━━━━━━━━━━━━\n📋 *Enquiry ID:* ${enquiryDoc.enquiryRef}\n👤 *Guest Name:* ${enquiryDoc.fullName}\n📞 *Phone Number:* ${enquiryDoc.phone}\n✉️ *Email Address:* ${enquiryDoc.email}\n🏷️ *Type:* ${enquiryDoc.enquiryType}\n━━━━━━━━━━━━━━━━━━━━\n💬 *Enquiry Message:*\n"${enquiryDoc.message}"\n━━━━━━━━━━━━━━━━━━━━\n📅 *Date:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+      sendWhatsAppAlert(alertMsg).catch(() => {});
+
+      const mailRes = await sendEnquiryEmailAlert(enquiryDoc).catch((e) => {
+        console.error('[Email Error]', e);
+        return { ok: false };
+      });
+
+      await enquiriesCol
+        .updateOne(
+          { enquiryRef },
+          {
+            $set: {
+              emailAlertSent: Boolean(mailRes?.ok),
+              emailAlertClaimed: Boolean(mailRes?.ok),
+            },
+          }
+        )
+        .catch(() => {});
+
+      return sendJson(res, 200, { ok: true, emailSent: Boolean(mailRes?.ok) });
     }
 
     // 7. Get Packages: GET /api/packages

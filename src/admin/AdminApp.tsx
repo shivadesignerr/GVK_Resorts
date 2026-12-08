@@ -302,14 +302,24 @@ export default function AdminApp() {
 
   useEffect(() => {
     if (!admin) return;
-    const timer = setInterval(() => {
+    const triggerRefreshAll = () => {
       fetchOverview();
-      if (activeTab === 'enquiries') {
-        setEnquiryRefreshTrigger((n) => n + 1);
+      setEnquiryRefreshTrigger((n) => n + 1);
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        triggerRefreshAll();
       }
-    }, 15000);
-    return () => clearInterval(timer);
-  }, [admin, activeTab, fetchOverview]);
+    };
+    const timer = setInterval(triggerRefreshAll, 15000);
+    window.addEventListener('focus', triggerRefreshAll);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', triggerRefreshAll);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [admin, fetchOverview]);
 
   const handleLogout = async () => {
     try {
@@ -555,7 +565,7 @@ export default function AdminApp() {
               type="button"
               onClick={() => {
                 fetchOverview();
-                if (activeTab === 'enquiries') setEnquiryRefreshTrigger((n) => n + 1);
+                setEnquiryRefreshTrigger((n) => n + 1);
               }}
               className="h-9 inline-flex items-center gap-1.5 px-3 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] rounded-lg text-[#20242B] text-[13px] font-medium cursor-pointer transition-colors"
               title="Refresh data"
@@ -581,6 +591,7 @@ export default function AdminApp() {
               initialBookingRef={targetBookingRef}
               onClearInitialBookingRef={() => setTargetBookingRef('')}
               onDataChanged={fetchOverview}
+              refreshTrigger={enquiryRefreshTrigger}
               filterPreset={bookingFilterPreset}
             />
           )}
@@ -594,6 +605,7 @@ export default function AdminApp() {
                 })
               }
               onDataChanged={fetchOverview}
+              refreshTrigger={enquiryRefreshTrigger}
               filterPreset={availabilityFilterPreset}
             />
           )}
@@ -609,6 +621,7 @@ export default function AdminApp() {
 
           {activeTab === 'customers' && (
             <CustomersSection
+              refreshTrigger={enquiryRefreshTrigger}
               onOpenBookingRef={(ref) =>
                 navigateTo({
                   tab: 'bookings',

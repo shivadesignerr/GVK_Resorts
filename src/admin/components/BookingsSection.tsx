@@ -27,6 +27,7 @@ interface BookingsSectionProps {
   initialBookingRef?: string;
   onClearInitialBookingRef?: () => void;
   onDataChanged?: () => void;
+  refreshTrigger?: number;
   filterPreset?: BookingsFilterPreset;
 }
 
@@ -55,6 +56,7 @@ export default function BookingsSection({
   initialBookingRef,
   onClearInitialBookingRef,
   onDataChanged,
+  refreshTrigger,
   filterPreset,
 }: BookingsSectionProps) {
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -146,8 +148,8 @@ export default function BookingsSection({
     sortBy,
   ]);
 
-  const loadBookings = useCallback(async () => {
-    setLoading(true);
+  const loadBookings = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const qs = buildQueryString();
@@ -156,15 +158,21 @@ export default function BookingsSection({
       );
       setBookings(data.bookings || []);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load bookings.');
+      if (!silent) setError(err?.message || 'Failed to load bookings.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [buildQueryString]);
 
   useEffect(() => {
-    loadBookings();
+    loadBookings(false);
   }, [loadBookings]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      loadBookings(true);
+    }
+  }, [refreshTrigger, loadBookings]);
 
   const openBookingDetail = useCallback(async (bookingRef: string) => {
     setDetailLoading(true);

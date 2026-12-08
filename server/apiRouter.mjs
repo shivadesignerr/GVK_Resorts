@@ -354,8 +354,8 @@ export async function handleApiRequest(req, res, next) {
         const bookingAlertMsg = `*🌴 GVK RESORTS - NEW CONFIRMED BOOKING 🌴*\n━━━━━━━━━━━━━━━━━━━━━━\n📋 *Reference:* ${bookingRef}\n🔢 *Txn ID:* ${paymentId}\n👤 *Guest:* ${bookingDoc.guestName} (${bookingDoc.phone})\n✉️ *Email:* ${bookingDoc.email || 'N/A'}\n🏡 *Experience:* ${bookingDoc.experienceTitle}\n📅 *Dates:* ${bookingDoc.formattedDate}\n👥 *Guests:* ${bookingDetails.guestCount || 1}\n💰 *Amount Paid:* ₹${Number(bookingDoc.amountPaid).toLocaleString('en-IN')} (${bookingDoc.paymentOption})\n━━━━━━━━━━━━━━━━━━━━━━`;
         sendWhatsAppAlert(bookingAlertMsg).catch(() => {});
 
-        // Send automated email alert to resort admin
-        sendBookingEmailAlert(bookingDoc).catch((e) => console.error('[Email Error]', e));
+        // Send automated email alert to configured resort admin email (await before serverless response)
+        await sendBookingEmailAlert(bookingDoc).catch((e) => console.error('[Email Error]', e));
 
         if (orderId) {
           const ordersCol = getOrdersCollection();
@@ -475,8 +475,8 @@ export async function handleApiRequest(req, res, next) {
       const alertMsg = `*NEW ENQUIRY - GVK RESORTS* 🌴\n━━━━━━━━━━━━━━━━━━━━\n📋 *Enquiry ID:* ${enquiryRef}\n👤 *Guest Name:* ${fullName}\n📞 *Phone Number:* ${phone}\n✉️ *Email Address:* ${email}\n🏷️ *Type:* ${enquiryType}\n━━━━━━━━━━━━━━━━━━━━\n💬 *Enquiry Message:*\n"${message}"\n━━━━━━━━━━━━━━━━━━━━\n📅 *Date:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
       sendWhatsAppAlert(alertMsg).catch(() => {});
 
-      // Send automated email alert to resort admin
-      sendEnquiryEmailAlert(enquiryDoc).catch((e) => console.error('[Email Error]', e));
+      // Send automated email alert to configured resort admin email (await before serverless response)
+      await sendEnquiryEmailAlert(enquiryDoc).catch((e) => console.error('[Email Error]', e));
 
       console.log(`[MongoDB] Enquiry saved: ${enquiryRef} - ${fullName} (${email}, ${phone})`);
 

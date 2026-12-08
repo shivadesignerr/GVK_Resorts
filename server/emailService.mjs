@@ -1,84 +1,263 @@
 import nodemailer from 'nodemailer';
+import { getSettingsCollection } from './db.mjs';
 
-// Get target recipient email (resort owner / admin)
-export function getAdminEmail() {
-  return process.env.RESORT_ADMIN_EMAIL || process.env.EMAIL_USER || 'shivamudhiraj2610@gmail.com';
+export const DEFAULT_ALERT_EMAIL = 'shivadesignerr@gmail.com';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-// Create Nodemailer Transporter
+export function getAdminEmail() {
+  const fromEnv = (process.env.RESORT_ADMIN_EMAIL || '').trim();
+  const fromUser = (process.env.EMAIL_USER || '').trim();
+  return fromEnv || fromUser || DEFAULT_ALERT_EMAIL;
+}
+
+export function getEmailTransportInfo() {
+  const user = (process.env.EMAIL_USER || '').trim();
+  const pass = (process.env.EMAIL_PASS || '').trim();
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+
+  if (user && pass) {
+    return {
+      mode: process.env.SMTP_HOST ? 'smtp' : 'gmail',
+      label: process.env.SMTP_HOST
+        ? `Custom SMTP (${process.env.SMTP_HOST})`
+        : `Gmail SMTP (${user})`,
+      configured: true,
+    };
+  }
+
+  if (resendKey) {
+    return {
+      mode: 'resend',
+      label: 'Resend HTTPS API',
+      configured: true,
+    };
+  }
+
+  return {
+    mode: 'formsubmit',
+    label: 'Unconfigured (FormSubmit fallback only — configure EMAIL_PASS or RESEND_API_KEY)',
+    configured: false,
+  };
+}
+
+export async function resolveEmailConfig() {
+  let settings = null;
+  try {
+    const col = getSettingsCollection();
+    settings = await col.findOne({ key: 'default' });
+  } catch {
+    settings = null;
+  }
+
+  const alertEmail =
+    (settings?.alertEmail || '').trim() ||
+    (process.env.RESORT_ADMIN_EMAIL || '').trim() ||
+    DEFAULT_ALERT_EMAIL;
+
+  return {
+    alertEmail,
+    enabled: settings?.emailAlertsEnabled !== false,
+    transport: getEmailTransportInfo(),
+  };
+}
+
 function getTransporter() {
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
+  const user = (process.env.EMAIL_USER || '').trim();
+  const pass = (process.env.EMAIL_PASS || '').trim();
 
   if (!user || !pass) {
     return null;
   }
 
-  // If custom SMTP host provided (e.g. Hostinger, cPanel, Zoho)
   if (process.env.SMTP_HOST) {
     return nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT) || 465,
       secure: process.env.SMTP_SECURE === 'false' ? false : true,
+      connectionTimeout: 6000,
+      greetingTimeout: 5000,
+      socketTimeout: 6000,
       auth: { user, pass },
     });
   }
 
-  // Default to standard Gmail service
   return nodemailer.createTransport({
     service: 'gmail',
+    connectionTimeout: 6000,
+    greetingTimeout: 5000,
+    socketTimeout: 6000,
     auth: { user, pass },
   });
 }
 
-/**
- * Fallback direct email delivery via FormSubmit
- * Delivers formatted emails directly to admin email without requiring an SMTP password
- */
-async function sendViaFormSubmit(subject, data) {
-  const adminEmail = getAdminEmail();
+async function sendViaResend({ to, subject, text, html, replyTo }) {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  if (!apiKey) return { ok: false, error: 'RESEND_API_KEY missing' };
+
+  const from = (process.env.RESEND_FROM || '').trim() || 'GVK Resorts <onboarding@resend.dev>';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6500);
+
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${adminEmail}`, {
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Referer': 'https://gvkresorts.com',
-        'Origin': 'https://gvkresorts.com',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject,
+        text,
+        html,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data?.id) {
+      console.log(`[Email Service (Resend)] Delivered to ${to} (ID: ${data.id})`);
+      return { ok: true, channel: 'resend', messageId: data.id };
+    }
+    const errMsg = data?.message || data?.error || `HTTP ${res.status}`;
+    console.warn(`[Email Service (Resend)] Failed for ${to}: ${errMsg}`);
+    return { ok: false, channel: 'resend', error: errMsg };
+  } catch (err) {
+    console.error('[Email Service (Resend)] Error:', err?.message || err);
+    return { ok: false, channel: 'resend', error: err?.message || 'Resend request failed' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function sendViaFormSubmit(toEmail, subject, data, replyTo = '') {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6500);
+
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Referer: 'https://gvkresorts.com/',
+        Origin: 'https://gvkresorts.com',
       },
       body: JSON.stringify({
         _subject: subject,
         _template: 'table',
+        _captcha: 'false',
+        ...(replyTo && replyTo !== 'N/A' ? { _replyto: replyTo } : {}),
         ...data,
       }),
     });
-    const result = await res.json();
-    console.log(`[Email Service (FormSubmit)] Delivery status for ${adminEmail}:`, result);
-    return result.success === 'true' || result.success === true;
+    const result = await res.json().catch(() => ({}));
+    const msg = String(result?.message || result?.detail || '');
+    const needsActivation = /activat/i.test(msg);
+    const ok = res.ok && (result?.success === 'true' || result?.success === true);
+
+    console.log(`[Email Service (FormSubmit)] Delivery status for ${toEmail} (HTTP ${res.status}):`, result);
+    const friendlyError = ok
+      ? undefined
+      : res.status >= 500
+      ? `FormSubmit external relay is down (HTTP ${res.status}). Configure Gmail App Password (EMAIL_PASS) or RESEND_API_KEY in config.env / .env for direct reliable delivery.`
+      : msg || `HTTP ${res.status}`;
+
+    return {
+      ok,
+      channel: 'formsubmit',
+      needsActivation,
+      message: msg,
+      error: friendlyError,
+    };
   } catch (err) {
-    console.error(`[Email Service (FormSubmit)] Error:`, err);
-    return false;
+    console.error(`[Email Service (FormSubmit)] Error:`, err?.message || err);
+    return {
+      ok: false,
+      channel: 'formsubmit',
+      error: err?.message || 'FormSubmit request failed',
+    };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+async function dispatchEmail({ to, subject, text, html, replyTo, formData, force = false }) {
+  const cfg = await resolveEmailConfig();
+  const recipient = (to || cfg.alertEmail || DEFAULT_ALERT_EMAIL).trim();
+
+  if (!force && !cfg.enabled) {
+    console.log(`[Email Service] Skipped "${subject}" — emailAlertsEnabled is false.`);
+    return { ok: true, skipped: true, recipient };
+  }
+
+  const validReplyTo =
+    replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(replyTo).trim())
+      ? String(replyTo).trim()
+      : undefined;
+
+  // 1. Try Nodemailer (Gmail / Custom SMTP) if configured
+  const transporter = getTransporter();
+  if (transporter) {
+    try {
+      const fromAddr = (process.env.EMAIL_USER || recipient).trim();
+      const info = await transporter.sendMail({
+        from: `"GVK Resorts" <${fromAddr}>`,
+        to: recipient,
+        ...(validReplyTo ? { replyTo: validReplyTo } : {}),
+        subject,
+        text,
+        html,
+      });
+      console.log(`[Email Service (SMTP)] Sent "${subject}" to ${recipient} (MsgID: ${info.messageId})`);
+      return { ok: true, channel: 'smtp', recipient, messageId: info.messageId };
+    } catch (err) {
+      console.error(`[Email Service (SMTP)] Failed, checking fallback transports:`, err?.message || err);
+    }
+  }
+
+  // 2. Try Resend HTTPS API if configured
+  if ((process.env.RESEND_API_KEY || '').trim()) {
+    const resendRes = await sendViaResend({ to: recipient, subject, text, html, replyTo: validReplyTo });
+    if (resendRes.ok) {
+      return { ...resendRes, recipient };
+    }
+  }
+
+  // 3. Fallback: FormSubmit direct relay
+  const fsRes = await sendViaFormSubmit(recipient, subject, formData, validReplyTo || '');
+  return { ...fsRes, recipient };
 }
 
 /**
  * Send automated email alert when a guest submits a Contact Enquiry
  */
 export async function sendEnquiryEmailAlert(enquiry) {
-  const adminEmail = getAdminEmail();
   const guestName = enquiry.fullName || 'Guest';
   const phone = enquiry.phone || 'N/A';
   const cleanPhone = phone.replace(/\D/g, '').slice(-10);
   const email = enquiry.email || 'N/A';
+  const enquiryType = enquiry.enquiryType || 'General Enquiry';
+  const enquiryRef = enquiry.enquiryRef || 'ENQUIRY';
   const message = enquiry.message || '';
   const dateStr = enquiry.createdAt
     ? new Date(enquiry.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-    : new Date().toLocaleString('en-IN');
-
-  const transporter = getTransporter();
+    : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
   const plainText = `🌴 NEW RESORT ENQUIRY - GVK RESORTS 🌴
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enquiry ID:    ${enquiryRef}
+Enquiry Type:  ${enquiryType}
 Guest Name:    ${guestName}
 Phone Number:  ${phone}
 Email Address: ${email}
@@ -91,121 +270,87 @@ Click to Call: tel:+91${cleanPhone}
 Click to WhatsApp: https://wa.me/91${cleanPhone}
 `;
 
-  const htmlContent = `
-<!DOCTYPE html>
+  const htmlContent = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f5ef; margin: 0; padding: 24px 12px; color: #20242b; }
-    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e8e4db; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-    .header { background: #20242b; color: #ffffff; padding: 28px 24px; text-align: center; border-bottom: 3px solid #7c510a; }
-    .header h1 { margin: 0 0 6px 0; font-size: 22px; font-weight: 600; letter-spacing: 1px; color: #ffffff; }
-    .header p { margin: 0; font-size: 13px; color: #ffc881; text-transform: uppercase; letter-spacing: 0.1em; }
-    .content { padding: 28px 24px; }
-    .badge { display: inline-block; background: #faf5eb; color: #7c510a; border: 1px solid #7c510a; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; margin-bottom: 16px; }
-    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-    .info-table td { padding: 10px 0; border-bottom: 1px solid #f0ede6; font-size: 14px; }
-    .info-table .label { font-weight: 600; color: #4f5661; width: 140px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 24px 12px; color: #20242b; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
+    .header { background: #253775; color: #ffffff; padding: 24px; text-align: center; }
+    .header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 600; color: #ffffff; }
+    .header p { margin: 0; font-size: 12px; color: #dbeafe; text-transform: uppercase; letter-spacing: 0.08em; }
+    .content { padding: 24px; }
+    .badge { display: inline-block; background: #fffbeb; color: #d97706; border: 1px solid #fde68a; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; }
+    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .info-table td { padding: 9px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
+    .info-table .label { font-weight: 600; color: #737373; width: 145px; }
     .info-table .value { color: #20242b; }
-    .message-box { background: #fbf9f5; border-left: 4px solid #7c510a; padding: 16px; border-radius: 4px; margin-bottom: 24px; font-style: italic; color: #374151; font-size: 15px; line-height: 1.6; }
-    .btn { display: inline-block; padding: 12px 20px; border-radius: 4px; font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
-    .btn-call { background: #20242b; color: #ffffff !important; }
-    .btn-wa { background: #25D366; color: #ffffff !important; }
-    .btn-reply { background: #7c510a; color: #ffffff !important; }
-    .footer { background: #fbf9f5; border-top: 1px solid #e8e4db; padding: 16px 24px; text-align: center; font-size: 12px; color: #6b7280; }
+    .message-box { background: #f5f5f5; border-left: 4px solid #253775; padding: 14px 16px; border-radius: 6px; margin-bottom: 22px; color: #20242b; font-size: 14px; line-height: 1.6; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; margin-right: 8px; margin-bottom: 8px; }
+    .btn-call { background: #253775; color: #ffffff !important; }
+    .btn-wa { background: #16a34a; color: #ffffff !important; }
+    .btn-reply { background: #ffffff; color: #253775 !important; border: 1px solid #253775; }
+    .footer { background: #f5f5f5; border-top: 1px solid #e5e5e5; padding: 14px 24px; text-align: center; font-size: 12px; color: #737373; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>GVK RESORTS</h1>
-      <p>🌴 New Guest Enquiry Received</p>
+      <p>New Guest Enquiry Received</p>
     </div>
     <div class="content">
-      <div class="badge">Contact Form Enquiry</div>
-      <p style="font-size: 16px; margin: 0 0 18px 0; color: #20242b;">A new enquiry has been submitted on the GVK Resorts website:</p>
-      
+      <div class="badge">${escapeHtml(enquiryType)} • ${escapeHtml(enquiryRef)}</div>
       <table class="info-table">
-        <tr>
-          <td class="label">Guest Name:</td>
-          <td class="value"><strong>${guestName}</strong></td>
-        </tr>
-        <tr>
-          <td class="label">Phone Number:</td>
-          <td class="value"><a href="tel:+91${cleanPhone}" style="color: #7c510a; font-weight: 600; text-decoration: none;">+91 ${cleanPhone}</a></td>
-        </tr>
-        <tr>
-          <td class="label">Email Address:</td>
-          <td class="value"><a href="mailto:${email}" style="color: #20242b; text-decoration: none;">${email}</a></td>
-        </tr>
-        <tr>
-          <td class="label">Received Date:</td>
-          <td class="value">${dateStr}</td>
-        </tr>
+        <tr><td class="label">Guest Name</td><td class="value"><strong>${escapeHtml(guestName)}</strong></td></tr>
+        <tr><td class="label">Phone Number</td><td class="value"><a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#253775;font-weight:600;text-decoration:none;">${escapeHtml(phone)}</a></td></tr>
+        <tr><td class="label">Email Address</td><td class="value"><a href="mailto:${escapeHtml(email)}" style="color:#20242b;text-decoration:none;">${escapeHtml(email)}</a></td></tr>
+        <tr><td class="label">Received At (IST)</td><td class="value">${escapeHtml(dateStr)}</td></tr>
       </table>
-
-      <div style="font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #20242b;">Enquiry Message:</div>
-      <div class="message-box">
-        "${message.replace(/\n/g, '<br>')}"
-      </div>
-
-      <div style="margin-top: 20px;">
-        <a href="tel:+91${cleanPhone}" class="btn btn-call" style="margin-right: 8px; margin-bottom: 8px;">📞 Call Guest</a>
-        <a href="https://wa.me/91${cleanPhone}?text=Hello%20${encodeURIComponent(guestName)}%2C%20thank%20you%20for%20contacting%20GVK%20Resorts." class="btn btn-wa" style="margin-right: 8px; margin-bottom: 8px;">💬 Chat on WhatsApp</a>
-        <a href="mailto:${email}?subject=Re%3A%20Enquiry%20at%20GVK%20Resorts" class="btn btn-reply" style="margin-bottom: 8px;">✉️ Reply via Email</a>
+      <div style="font-weight: 600; font-size: 13px; color: #737373; margin-bottom: 6px;">Enquiry Message</div>
+      <div class="message-box">${escapeHtml(message).replace(/\n/g, '<br>')}</div>
+      <div>
+        <a href="tel:+91${escapeHtml(cleanPhone)}" class="btn btn-call">Call Guest</a>
+        <a href="https://wa.me/91${escapeHtml(cleanPhone)}?text=Hello%20${encodeURIComponent(guestName)}%2C%20thank%20you%20for%20contacting%20GVK%20Resorts." class="btn btn-wa">WhatsApp</a>
+        <a href="mailto:${escapeHtml(email)}?subject=Re%3A%20Enquiry%20at%20GVK%20Resorts" class="btn btn-reply">Reply Email</a>
       </div>
     </div>
-    <div class="footer">
-      Recorded automatically in MongoDB (GVKResorts) • Resort Helpline: +91 6302848001
-    </div>
+    <div class="footer">GVK Resorts Automated Notification • Helpline: +91 6302848001</div>
   </div>
 </body>
-</html>
-`;
+</html>`;
 
-  // 1. Try Nodemailer if configured
-  if (transporter) {
-    try {
-      const info = await transporter.sendMail({
-        from: `"GVK Resorts" <${process.env.EMAIL_USER}>`,
-        to: adminEmail,
-        subject: `🌴 New Resort Enquiry: ${guestName} (${phone})`,
-        text: plainText,
-        html: htmlContent,
-      });
-      console.log(`[Email Service] Enquiry email sent to ${adminEmail} (MsgID: ${info.messageId})`);
-      return true;
-    } catch (err) {
-      console.error(`[Email Service] Nodemailer failed, falling back to FormSubmit:`, err);
-    }
-  }
-
-  // 2. Direct serverless email dispatch via FormSubmit
-  return await sendViaFormSubmit(`🌴 New Resort Enquiry: ${guestName} (${phone})`, {
-    Type: 'Website Contact Enquiry',
-    Guest_Name: guestName,
-    Phone_Number: phone,
-    Click_To_Call: `tel:+91${cleanPhone}`,
-    WhatsApp_Link: `https://wa.me/91${cleanPhone}`,
-    Guest_Email: email,
-    Enquiry_Message: message,
-    Received_At: dateStr,
-    Resort: 'GVK Resorts (Warangal)',
+  return await dispatchEmail({
+    subject: `🌴 New Resort Enquiry (${enquiryRef}): ${guestName} (${phone})`,
+    text: plainText,
+    html: htmlContent,
+    replyTo: email,
+    formData: {
+      Type: `Website Enquiry (${enquiryType})`,
+      Enquiry_ID: enquiryRef,
+      Guest_Name: guestName,
+      Phone_Number: phone,
+      Click_To_Call: `tel:+91${cleanPhone}`,
+      WhatsApp_Link: `https://wa.me/91${cleanPhone}`,
+      Guest_Email: email,
+      Enquiry_Message: message,
+      Received_At_IST: dateStr,
+      Resort: 'GVK Resorts (Warangal)',
+    },
   });
 }
 
 /**
- * Send automated email alert when a guest completes a Booking Reservation
+ * Send automated email alert when a booking is created / confirmed
  */
 export async function sendBookingEmailAlert(booking) {
-  const adminEmail = getAdminEmail();
   const guestName = booking.guestName || 'Guest';
   const phone = booking.phone || 'N/A';
   const cleanPhone = phone.replace(/\D/g, '').slice(-10);
   const email = booking.email || 'N/A';
   const bookingRef = booking.bookingRef || 'GVK-RESERVATION';
-  const txnId = booking.transactionId || 'TXN-CONFIRMED';
+  const txnId = booking.transactionId || 'N/A';
   const experienceTitle = booking.experienceTitle || 'Resort Stay';
   const formattedDate = booking.formattedDate || booking.date || 'Scheduled Date';
   const duration = booking.duration || 'Day Visit';
@@ -213,17 +358,24 @@ export async function sendBookingEmailAlert(booking) {
   const totalAmount = Number(booking.totalAmount || 0).toLocaleString('en-IN');
   const amountPaid = Number(booking.amountPaid || 0).toLocaleString('en-IN');
   const remainingAmount = Number(booking.remainingAmount || 0).toLocaleString('en-IN');
-  const paymentOption = booking.paymentOption === 'advance' ? 'Advance Payment' : 'Full Payment';
+  const paymentOption =
+    booking.paymentOption === 'advance'
+      ? 'Advance Payment'
+      : booking.paymentOption === 'unpaid'
+      ? 'Pay at Resort'
+      : 'Full Payment';
   const paymentMethod = (booking.paymentMethod || 'standard').toUpperCase();
+  const bookingStatus = booking.bookingStatus || 'Confirmed';
+  const sourceLabel = booking.source === 'manual' ? 'Admin Manual Booking' : 'Website Online Booking';
   const dateStr = booking.createdAt
     ? new Date(booking.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-    : new Date().toLocaleString('en-IN');
+    : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
-  const transporter = getTransporter();
-
-  const plainText = `🎉 NEW CONFIRMED BOOKING - GVK RESORTS 🎉
+  const plainText = `🎉 NEW RESORT BOOKING (${bookingStatus.toUpperCase()}) - GVK RESORTS 🎉
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Booking Reference: ${bookingRef}
+Source:            ${sourceLabel}
+Status:            ${bookingStatus}
 Transaction ID:    ${txnId}
 Experience:        ${experienceTitle}
 Dates / Stay:      ${formattedDate} (${duration})
@@ -239,153 +391,117 @@ GUEST CONTACT:
 Name:              ${guestName}
 Phone Number:      ${phone}
 Email Address:     ${email}
-Booking Date:      ${dateStr}
+Booking Time (IST):${dateStr}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Click to Call: tel:+91${cleanPhone}
 Click to WhatsApp: https://wa.me/91${cleanPhone}
 `;
 
-  const htmlContent = `
-<!DOCTYPE html>
+  const htmlContent = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f5ef; margin: 0; padding: 24px 12px; color: #20242b; }
-    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e8e4db; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-    .header { background: #166534; color: #ffffff; padding: 28px 24px; text-align: center; border-bottom: 3px solid #7c510a; }
-    .header h1 { margin: 0 0 6px 0; font-size: 22px; font-weight: 600; letter-spacing: 1px; color: #ffffff; }
-    .header p { margin: 0; font-size: 13px; color: #bbf7d0; text-transform: uppercase; letter-spacing: 0.1em; }
-    .content { padding: 28px 24px; }
-    .badge { display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; margin-bottom: 16px; }
-    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    .info-table td { padding: 9px 0; border-bottom: 1px solid #f0ede6; font-size: 14px; }
-    .info-table .label { font-weight: 600; color: #4f5661; width: 160px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 24px 12px; color: #20242b; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
+    .header { background: #253775; color: #ffffff; padding: 24px; text-align: center; }
+    .header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 600; color: #ffffff; }
+    .header p { margin: 0; font-size: 12px; color: #dbeafe; text-transform: uppercase; letter-spacing: 0.08em; }
+    .content { padding: 24px; }
+    .badge { display: inline-block; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; }
+    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+    .info-table td { padding: 9px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
+    .info-table .label { font-weight: 600; color: #737373; width: 155px; }
     .info-table .value { color: #20242b; }
-    .price-box { background: #fbf9f5; border: 1px solid #e8e4db; padding: 16px; border-radius: 6px; margin: 18px 0; }
-    .btn { display: inline-block; padding: 12px 20px; border-radius: 4px; font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
-    .btn-call { background: #20242b; color: #ffffff !important; }
-    .btn-wa { background: #25D366; color: #ffffff !important; }
-    .footer { background: #fbf9f5; border-top: 1px solid #e8e4db; padding: 16px 24px; text-align: center; font-size: 12px; color: #6b7280; }
+    .price-box { background: #f5f5f5; border: 1px solid #e5e5e5; padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; margin-right: 8px; margin-bottom: 8px; }
+    .btn-call { background: #253775; color: #ffffff !important; }
+    .btn-wa { background: #16a34a; color: #ffffff !important; }
+    .footer { background: #f5f5f5; border-top: 1px solid #e5e5e5; padding: 14px 24px; text-align: center; font-size: 12px; color: #737373; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>GVK RESORTS</h1>
-      <p>🎉 New Confirmed Reservation</p>
+      <p>New Full-Resort Reservation Alert</p>
     </div>
     <div class="content">
-      <div class="badge">Payment Verified & Booking Confirmed</div>
-      
+      <div class="badge">${escapeHtml(bookingStatus)} • ${escapeHtml(sourceLabel)}</div>
       <table class="info-table">
-        <tr>
-          <td class="label">Booking Reference:</td>
-          <td class="value"><strong style="color: #7c510a; font-family: monospace; font-size: 15px;">${bookingRef}</strong></td>
-        </tr>
-        <tr>
-          <td class="label">Transaction ID:</td>
-          <td class="value"><code style="font-family: monospace;">${txnId}</code></td>
-        </tr>
-        <tr>
-          <td class="label">Experience Package:</td>
-          <td class="value"><strong>${experienceTitle}</strong></td>
-        </tr>
-        <tr>
-          <td class="label">Stay Dates:</td>
-          <td class="value">${formattedDate} (${duration})</td>
-        </tr>
-        <tr>
-          <td class="label">Total Guests:</td>
-          <td class="value">${guestCount} Guests</td>
-        </tr>
+        <tr><td class="label">Booking Reference</td><td class="value"><strong style="color:#253775;font-family:monospace;">${escapeHtml(bookingRef)}</strong></td></tr>
+        <tr><td class="label">Transaction ID</td><td class="value"><code>${escapeHtml(txnId)}</code></td></tr>
+        <tr><td class="label">Experience</td><td class="value"><strong>${escapeHtml(experienceTitle)}</strong></td></tr>
+        <tr><td class="label">Stay Dates</td><td class="value">${escapeHtml(formattedDate)} (${escapeHtml(duration)})</td></tr>
+        <tr><td class="label">Guests</td><td class="value">${escapeHtml(guestCount)} Guests</td></tr>
       </table>
 
       <div class="price-box">
-        <div style="font-weight: 600; font-size: 13px; color: #7c510a; text-transform: uppercase; margin-bottom: 8px;">Payment Summary</div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
-          <span>Total Package Amount:</span>
-          <strong>₹${totalAmount}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 15px; color: #166534;">
-          <span>Amount Paid (${paymentOption}):</span>
-          <strong>₹${amountPaid}</strong>
-        </div>
-        ${Number(booking.remainingAmount || 0) > 0 ? `
-        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; color: #7c510a; background: #faf5eb; padding: 4px 6px; border-radius: 3px;">
-          <span>Remaining Balance (Pay at Resort):</span>
-          <strong>₹${remainingAmount}</strong>
-        </div>` : ''}
-        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4f5661; margin-top: 6px; border-top: 1px solid #e8e4db; pt: 4px;">
-          <span>Payment Method:</span>
-          <span>${paymentMethod}</span>
-        </div>
+        <div style="font-weight:600;font-size:12px;color:#737373;text-transform:uppercase;margin-bottom:8px;">Payment Summary</div>
+        <div style="font-size:14px;margin-bottom:4px;">Total Package: <strong>₹${escapeHtml(totalAmount)}</strong></div>
+        <div style="font-size:15px;color:#16a34a;margin-bottom:4px;">Amount Paid (${escapeHtml(paymentOption)}): <strong>₹${escapeHtml(amountPaid)}</strong></div>
+        ${Number(booking.remainingAmount || 0) > 0 ? `<div style="font-size:14px;color:#d97706;margin-bottom:4px;">Remaining Balance: <strong>₹${escapeHtml(remainingAmount)}</strong></div>` : ''}
+        <div style="font-size:13px;color:#737373;margin-top:6px;">Method: ${escapeHtml(paymentMethod)}</div>
       </div>
 
-      <div style="font-weight: 600; font-size: 14px; margin: 18px 0 8px 0; color: #20242b;">Guest Contact Details:</div>
       <table class="info-table">
-        <tr>
-          <td class="label">Guest Name:</td>
-          <td class="value"><strong>${guestName}</strong></td>
-        </tr>
-        <tr>
-          <td class="label">Phone:</td>
-          <td class="value"><a href="tel:+91${cleanPhone}" style="color: #7c510a; font-weight: 600; text-decoration: none;">+91 ${cleanPhone}</a></td>
-        </tr>
-        <tr>
-          <td class="label">Email:</td>
-          <td class="value"><a href="mailto:${email}" style="color: #20242b; text-decoration: none;">${email}</a></td>
-        </tr>
+        <tr><td class="label">Guest Name</td><td class="value"><strong>${escapeHtml(guestName)}</strong></td></tr>
+        <tr><td class="label">Phone</td><td class="value"><a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#253775;font-weight:600;text-decoration:none;">${escapeHtml(phone)}</a></td></tr>
+        <tr><td class="label">Email</td><td class="value"><a href="mailto:${escapeHtml(email)}" style="color:#20242b;text-decoration:none;">${escapeHtml(email)}</a></td></tr>
+        <tr><td class="label">Booked At (IST)</td><td class="value">${escapeHtml(dateStr)}</td></tr>
       </table>
 
-      <div style="margin-top: 20px;">
-        <a href="tel:+91${cleanPhone}" class="btn btn-call" style="margin-right: 8px; margin-bottom: 8px;">📞 Call Guest</a>
-        <a href="https://wa.me/91${cleanPhone}?text=Hello%20${encodeURIComponent(guestName)}%2C%20thank%20you%20for%20booking%20at%20GVK%20Resorts.%20Your%20Booking%20Reference%20is%20${encodeURIComponent(bookingRef)}." class="btn btn-wa" style="margin-right: 8px; margin-bottom: 8px;">💬 Chat on WhatsApp</a>
+      <div>
+        <a href="tel:+91${escapeHtml(cleanPhone)}" class="btn btn-call">Call Guest</a>
+        <a href="https://wa.me/91${escapeHtml(cleanPhone)}?text=Hello%20${encodeURIComponent(guestName)}%2C%20thank%20you%20for%20booking%20at%20GVK%20Resorts.%20Your%20Booking%20Reference%20is%20${encodeURIComponent(bookingRef)}." class="btn btn-wa">WhatsApp Guest</a>
       </div>
     </div>
-    <div class="footer">
-      Recorded automatically in MongoDB (GVKResorts) • Resort Helpline: +91 6302848001
-    </div>
+    <div class="footer">GVK Resorts Automated Notification • Helpline: +91 6302848001</div>
   </div>
 </body>
-</html>
-`;
+</html>`;
 
-  // 1. Try Nodemailer if configured
-  if (transporter) {
-    try {
-      const info = await transporter.sendMail({
-        from: `"GVK Resorts" <${process.env.EMAIL_USER}>`,
-        to: adminEmail,
-        subject: `🎉 New Confirmed Booking: ${bookingRef} - ${guestName} (₹${amountPaid})`,
-        text: plainText,
-        html: htmlContent,
-      });
-      console.log(`[Email Service] Booking confirmation email sent to ${adminEmail} (MsgID: ${info.messageId})`);
-      return true;
-    } catch (err) {
-      console.error(`[Email Service] Nodemailer failed, falling back to FormSubmit:`, err);
-    }
-  }
+  return await dispatchEmail({
+    subject: `🎉 New Booking (${bookingRef}): ${guestName} — ${experienceTitle} (₹${amountPaid})`,
+    text: plainText,
+    html: htmlContent,
+    replyTo: email,
+    formData: {
+      Type: `${sourceLabel} (${bookingStatus})`,
+      Booking_Reference: bookingRef,
+      Transaction_ID: txnId,
+      Experience_Package: experienceTitle,
+      Stay_Dates: `${formattedDate} (${duration})`,
+      Guest_Count: `${guestCount} Guests`,
+      Total_Amount: `₹${totalAmount}`,
+      Amount_Paid: `₹${amountPaid} (${paymentOption})`,
+      Remaining_Balance: `₹${remainingAmount}`,
+      Payment_Method: paymentMethod,
+      Guest_Name: guestName,
+      Phone_Number: phone,
+      Click_To_Call: `tel:+91${cleanPhone}`,
+      WhatsApp_Link: `https://wa.me/91${cleanPhone}`,
+      Guest_Email: email,
+      Booking_Time_IST: dateStr,
+      Resort: 'GVK Resorts (Warangal)',
+    },
+  });
+}
 
-  // 2. Direct serverless email dispatch via FormSubmit
-  return await sendViaFormSubmit(`🎉 New Confirmed Booking: ${bookingRef} - ${guestName} (₹${amountPaid})`, {
-    Type: 'Confirmed Resort Booking',
-    Booking_Reference: bookingRef,
-    Transaction_ID: txnId,
-    Experience_Package: experienceTitle,
-    Stay_Dates: `${formattedDate} (${duration})`,
-    Guest_Count: `${guestCount} Guests`,
-    Total_Amount: `₹${totalAmount}`,
-    Amount_Paid: `₹${amountPaid} (${paymentOption})`,
-    Remaining_Balance: `₹${remainingAmount}`,
-    Payment_Method: paymentMethod,
-    Guest_Name: guestName,
-    Phone_Number: phone,
-    Click_To_Call: `tel:+91${cleanPhone}`,
-    WhatsApp_Link: `https://wa.me/91${cleanPhone}`,
-    Guest_Email: email,
-    Booking_Date: dateStr,
-    Resort: 'GVK Resorts (Warangal)',
+export async function sendTestEmailAlert(targetEmail) {
+  const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+  const recipient = (targetEmail || (await resolveEmailConfig()).alertEmail || DEFAULT_ALERT_EMAIL).trim();
+  return await dispatchEmail({
+    to: recipient,
+    force: true,
+    subject: `GVK Resorts Email Alert Test (${nowStr} IST)`,
+    text: `Hello,\n\nThis is a test notification from GVK Resorts Admin Console confirming automatic booking and enquiry alerts are connected to ${recipient}.\n\nSent at: ${nowStr} IST`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;border:1px solid #e5e5e5;border-radius:10px;padding:24px;background:#ffffff;color:#20242b;"><h2 style="margin:0 0 10px 0;color:#253775;">GVK Resorts Email Test</h2><p style="margin:0 0 12px 0;font-size:14px;line-height:1.5;">Automatic email alerts for website bookings and enquiries are connected to <strong>${escapeHtml(recipient)}</strong>.</p><p style="margin:0;font-size:12px;color:#737373;">Sent at: ${escapeHtml(nowStr)} (Asia/Kolkata IST)</p></div>`,
+    formData: {
+      Type: 'Admin Settings Email Connection Test',
+      Target_Recipient: recipient,
+      Sent_At_IST: nowStr,
+      Resort: 'GVK Resorts (Warangal)',
+    },
   });
 }

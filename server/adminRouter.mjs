@@ -46,6 +46,7 @@ import {
   writeActivityLog,
 } from './domainService.mjs';
 import { validateEmail, validatePhoneNumber } from './validation.mjs';
+import { resolveEmailConfig, sendBookingEmailAlert, sendTestEmailAlert } from './emailService.mjs';
 
 function sendJson(res, statusCode, data) {
   res.statusCode = statusCode;
@@ -541,6 +542,8 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       adminUsername: adminName,
       ip,
     });
+
+    await sendBookingEmailAlert(bookingDoc).catch((e) => console.error('[Email Error]', e));
 
     return sendJson(res, 201, {
       ok: true,
@@ -1516,18 +1519,42 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
   }
 
   // =========================================================================
-  // 8. SETTINGS: GET / PATCH
+  // 8. SETTINGS & EMAIL TEST: GET / PATCH / POST
   // =========================================================================
+  if (pathname === '/api/admin/settings/test-email' && req.method === 'POST') {
+    const body = await parseBody(req);
+    const requestedEmail = sanitizeText(body.alertEmail || '', 120).toLowerCase();
+    if (requestedEmail) {
+      const ev = validateEmail(requestedEmail);
+      if (!ev.isValid) {
+        return sendJson(res, 400, { ok: false, error: ev.error });
+      }
+    }
+
+    const result = await sendTestEmailAlert(requestedEmail || undefined);
+    await writeActivityLog({
+      action: 'Sent Test Notification Email',
+      category: 'settings',
+      affectedRecord: result.recipient,
+      newValue: { ok: result.ok, channel: result.channel, needsActivation: Boolean(result.needsActivation) },
+      adminUsername: adminName,
+      ip,
+    });
+
+    return sendJson(res, result.ok ? 200 : 502, result);
+  }
+
   if (pathname === '/api/admin/settings') {
     const settingsCol = getSettingsCollection();
     const packagesCol = getPackagesCollection();
 
     if (req.method === 'GET') {
-      const [settings, packages] = await Promise.all([
+      const [settings, packages, emailConfig] = await Promise.all([
         settingsCol.findOne({ key: 'default' }),
         packagesCol.find({}).toArray(),
+        resolveEmailConfig(),
       ]);
-      return sendJson(res, 200, { ok: true, settings, packages });
+      return sendJson(res, 200, { ok: true, settings, packages, emailConfig });
     }
 
     if (req.method === 'PATCH') {
@@ -1543,20 +1570,37 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       if (body.emailAlertsEnabled !== undefined) {
         patch.emailAlertsEnabled = Boolean(body.emailAlertsEnabled);
       }
+      if (body.alertEmail !== undefined) {
+        const cleanEmail = sanitizeText(body.alertEmail, 120).toLowerCase();
+        const ev = validateEmail(cleanEmail);
+        if (!ev.isValid) {
+          return sendJson(res, 400, { ok: false, error: ev.error || 'Please enter a valid alert email address.' });
+        }
+        patch.alertEmail = cleanEmail;
+      }
 
       await settingsCol.updateOne({ key: 'default' }, { $set: patch }, { upsert: true });
       await writeActivityLog({
         action: 'Resort Settings Updated',
         category: 'settings',
         affectedRecord: 'default',
-        previousValue: prev ? { pendingHoldMinutes: prev.pendingHoldMinutes, emailAlertsEnabled: prev.emailAlertsEnabled } : null,
+        previousValue: prev
+          ? {
+              pendingHoldMinutes: prev.pendingHoldMinutes,
+              emailAlertsEnabled: prev.emailAlertsEnabled,
+              alertEmail: prev.alertEmail || '',
+            }
+          : null,
         newValue: patch,
         adminUsername: adminName,
         ip,
       });
 
-      const updated = await settingsCol.findOne({ key: 'default' });
-      return sendJson(res, 200, { ok: true, settings: updated });
+      const [updated, emailConfig] = await Promise.all([
+        settingsCol.findOne({ key: 'default' }),
+        resolveEmailConfig(),
+      ]);
+      return sendJson(res, 200, { ok: true, settings: updated, emailConfig });
     }
   }
 

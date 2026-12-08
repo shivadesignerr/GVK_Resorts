@@ -249,6 +249,7 @@ async function initDatabase(database) {
     }
 
     // Seed default resort settings
+    const defaultAlertEmail = (process.env.RESORT_ADMIN_EMAIL || 'shivadesignerr@gmail.com').trim();
     await settingsCol.updateOne(
       { key: 'default' },
       {
@@ -259,10 +260,15 @@ async function initDatabase(database) {
           pendingHoldMinutes: 15,
           allowManualBookingOverride: false,
           emailAlertsEnabled: true,
+          alertEmail: defaultAlertEmail,
           updatedAt: new Date().toISOString(),
         },
       },
       { upsert: true }
+    );
+    await settingsCol.updateOne(
+      { key: 'default', $or: [{ alertEmail: { $exists: false } }, { alertEmail: '' }] },
+      { $set: { alertEmail: defaultAlertEmail } }
     );
 
     // Seed existing bookings from data/bookings.json if collection is empty

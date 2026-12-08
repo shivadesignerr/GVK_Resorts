@@ -173,9 +173,9 @@ export default function Footer({ className = "", dataNodeId, id }: FooterProps) 
                   Email:{" "}
                   <a
                     className="cursor-pointer leading-[24px] underline text-white hover:text-[#ffc881] transition-colors break-all sm:break-normal"
-                    href="mailto:hello@gvkresorts.com"
+                    href="mailto:shivadesignerr@gmail.com"
                   >
-                    hello@gvkresorts.com
+                    shivadesignerr@gmail.com
                   </a>
                 </span>
               </div>

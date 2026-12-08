@@ -40,7 +40,6 @@ import {
   getClientIp,
   getMonthCalendarData,
   releaseBookingDates,
-  releaseExpiredPendingHolds,
   sanitizeText,
   upsertCustomer,
   writeActivityLog,
@@ -204,7 +203,6 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
   // 1. OVERVIEW DASHBOARD: GET /api/admin/overview
   // =========================================================================
   if (pathname === '/api/admin/overview' && req.method === 'GET') {
-    await releaseExpiredPendingHolds();
     const todayIST = getTodayIST();
     const bookingsCol = getBookingsCollection();
     const enquiriesCol = getEnquiriesCollection();
@@ -357,7 +355,6 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
   }
 
   if (pathname === '/api/admin/bookings' && req.method === 'GET') {
-    await releaseExpiredPendingHolds();
     const bookingsCol = getBookingsCollection();
     const raw = await bookingsCol.find({}).sort({ createdAt: -1 }).toArray();
     const filtered = filterBookingsList(raw.map(normalizeBookingRecord), query);
@@ -423,21 +420,13 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
 
     let lockResult = null;
     if (bookingStatus === 'Confirmed' || bookingStatus === 'Pending') {
-      const settingsCol = getSettingsCollection();
-      const settings = (await settingsCol.findOne({ key: 'default' })) || {};
-      const holdMins = Number(settings.pendingHoldMinutes) || 15;
-      const holdExpiresAt =
-        bookingStatus === 'Pending'
-          ? new Date(Date.now() + holdMins * 60 * 1000).toISOString()
-          : '';
-
       lockResult = await acquireAtomicDateLocks({
         dateKeys,
         status: bookingStatus === 'Pending' ? 'pending' : 'booked',
-        reason: bookingStatus === 'Pending' ? 'Pending Reservation Hold' : 'Already Booked',
+        reason: bookingStatus === 'Pending' ? 'Pending Reservation' : 'Already Booked',
         note: note || `Manual booking by ${adminName}`,
         bookingRef,
-        holdExpiresAt,
+        holdExpiresAt: '',
         updatedBy: adminName,
       });
 
@@ -1566,9 +1555,6 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       const patch = { updatedAt: nowIso, updatedBy: adminName };
 
       if (body.resortName !== undefined) patch.resortName = sanitizeText(body.resortName, 120);
-      if (body.pendingHoldMinutes !== undefined) {
-        patch.pendingHoldMinutes = Math.max(5, Math.min(120, Number(body.pendingHoldMinutes) || 15));
-      }
       if (body.emailAlertsEnabled !== undefined) {
         patch.emailAlertsEnabled = Boolean(body.emailAlertsEnabled);
       }
@@ -1588,7 +1574,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         affectedRecord: 'default',
         previousValue: prev
           ? {
-              pendingHoldMinutes: prev.pendingHoldMinutes,
+              resortName: prev.resortName || 'GVK Resorts',
               emailAlertsEnabled: prev.emailAlertsEnabled,
               alertEmail: prev.alertEmail || '',
             }

@@ -119,60 +119,7 @@ export async function writeActivityLog({
 }
 
 /**
- * Automatically expires and releases any pending availability holds past holdExpiresAt.
- */
-export async function releaseExpiredPendingHolds() {
-  const nowIso = new Date().toISOString();
-  const availCol = getAvailabilityCollection();
-  const bookingsCol = getBookingsCollection();
-
-  const expiredRows = await availCol
-    .find({ status: 'pending', holdExpiresAt: { $ne: '', $lte: nowIso } })
-    .toArray();
-
-  if (expiredRows.length === 0) return 0;
-
-  const expiredRefs = new Set();
-  for (const row of expiredRows) {
-    if (row.bookingRef) expiredRefs.add(row.bookingRef);
-    await availCol.updateOne(
-      { _id: row._id, status: 'pending', holdExpiresAt: row.holdExpiresAt },
-      {
-        $set: {
-          status: 'available',
-          reason: '',
-          note: '',
-          bookingRef: '',
-          holdOrderId: '',
-          holdExpiresAt: '',
-          lockToken: '',
-          updatedBy: 'system:hold-expiry',
-          updatedAt: nowIso,
-        },
-      }
-    );
-  }
-
-  if (expiredRefs.size > 0) {
-    await bookingsCol.updateMany(
-      { bookingRef: { $in: Array.from(expiredRefs) }, bookingStatus: 'Pending' },
-      {
-        $set: {
-          status: 'Cancelled',
-          bookingStatus: 'Cancelled',
-          cancellationReason: 'Pending reservation hold expired automatically',
-          cancelledAt: nowIso,
-          updatedAt: nowIso,
-        },
-      }
-    );
-  }
-
-  return expiredRows.length;
-}
-
-/**
- * Checks whether any active Confirmed or non-expired Pending booking overlaps dateKeys.
+ * Checks whether any active Confirmed or Pending booking overlaps dateKeys.
  */
 export async function findOverlappingActiveBookings(dateKeys, excludeBookingRef = '') {
   if (!Array.isArray(dateKeys) || dateKeys.length === 0) return [];
@@ -192,13 +139,8 @@ export async function findOverlappingActiveBookings(dateKeys, excludeBookingRef 
     })
     .toArray();
 
-  const nowIso = new Date().toISOString();
   const conflicts = [];
   for (const bkg of activeBookings) {
-    const bStatus = String(bkg.bookingStatus || bkg.status || '').toLowerCase();
-    if (bStatus === 'pending' && bkg.holdExpiresAt && bkg.holdExpiresAt <= nowIso) {
-      continue;
-    }
     if (!isValidDateKey(bkg.date)) continue;
     const bDays = Math.max(1, Number(bkg.daysCount) || 1);
     const bDates = expandDateRange(bkg.date, bDays);
@@ -214,8 +156,6 @@ export async function findOverlappingActiveBookings(dateKeys, excludeBookingRef 
  * Checks full-resort availability for a start date + daysCount in Asia/Kolkata timezone.
  */
 export async function checkDateRangeAvailability(startDateKey, daysCount = 1) {
-  await releaseExpiredPendingHolds();
-
   if (!isValidDateKey(startDateKey)) {
     return {
       available: false,
@@ -238,12 +178,8 @@ export async function checkDateRangeAvailability(startDateKey, daysCount = 1) {
 
   const availCol = getAvailabilityCollection();
   const docs = await availCol.find({ date: { $in: dateKeys } }).toArray();
-  const nowIso = new Date().toISOString();
 
   for (const doc of docs) {
-    if (doc.status === 'pending' && doc.holdExpiresAt && doc.holdExpiresAt <= nowIso) {
-      continue;
-    }
     if (doc.status && doc.status !== 'available' && !unavailableMap.has(doc.date)) {
       unavailableMap.set(doc.date, {
         date: doc.date,
@@ -262,7 +198,7 @@ export async function checkDateRangeAvailability(startDateKey, daysCount = 1) {
         unavailableMap.set(d, {
           date: d,
           status: bStatus === 'pending' ? 'pending' : 'booked',
-          reason: bStatus === 'pending' ? 'Reservation Hold Active' : 'Already Booked',
+          reason: bStatus === 'pending' ? 'Pending Reservation' : 'Already Booked',
         });
       }
     }
@@ -294,8 +230,6 @@ export async function acquireAtomicDateLocks({
   holdExpiresAt = '',
   updatedBy = 'website',
 }) {
-  await releaseExpiredPendingHolds();
-
   if (!Array.isArray(dateKeys) || dateKeys.length === 0) {
     return { ok: false, error: 'No booking dates specified.' };
   }
@@ -323,13 +257,12 @@ export async function acquireAtomicDateLocks({
 
   try {
     for (const d of dateKeys) {
-      // Allow claiming an existing 'available' row, expired 'pending' hold, or a lock already owned by this bookingRef/holdOrderId
+      // Allow claiming an existing 'available' row or a lock already owned by this bookingRef/holdOrderId
       const updateResult = await availCol.findOneAndUpdate(
         {
           date: d,
           $or: [
             { status: 'available' },
-            { status: 'pending', holdExpiresAt: { $ne: '', $lte: nowIso } },
             ...(bookingRef ? [{ bookingRef }] : []),
             ...(holdOrderId ? [{ status: 'pending', holdOrderId }] : []),
           ],
@@ -521,8 +454,6 @@ export async function upsertCustomer({ fullName, phone, email }) {
  * When `includeDetails = false` (public), strictly omits all customer PII.
  */
 export async function getMonthCalendarData(monthStr, { includeDetails = false } = {}) {
-  await releaseExpiredPendingHolds();
-
   const dateKeys = getMonthDateKeys(monthStr);
   if (dateKeys.length === 0) {
     return { month: monthStr, todayIST: getTodayIST(), days: [] };
@@ -562,7 +493,7 @@ export async function getMonthCalendarData(monthStr, { includeDetails = false } 
     } else if (linkedBooking) {
       const bStatus = String(linkedBooking.bookingStatus || linkedBooking.status || '').toLowerCase();
       state = bStatus === 'pending' ? 'pending' : 'booked';
-      reason = state === 'pending' ? 'Pending Reservation Hold' : 'Already Booked';
+      reason = state === 'pending' ? 'Pending Reservation' : 'Already Booked';
       note = availDoc?.note || '';
     } else if (availDoc && availDoc.status === 'blocked') {
       state = 'blocked';

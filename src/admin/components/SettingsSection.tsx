@@ -9,7 +9,6 @@ interface SettingsSectionProps {
 
 export default function SettingsSection({ admin }: SettingsSectionProps) {
   const [resortName, setResortName] = useState('GVK Resorts');
-  const [pendingHoldMinutes, setPendingHoldMinutes] = useState(15);
   const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(true);
   const [alertEmail, setAlertEmail] = useState('myworkspacegvkdigital@gmail.com');
   const [transportInfo, setTransportInfo] = useState<{
@@ -34,7 +33,6 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
       .then((data) => {
         if (data.settings) {
           setResortName(data.settings.resortName || 'GVK Resorts');
-          setPendingHoldMinutes(Number(data.settings.pendingHoldMinutes) || 15);
           setEmailAlertsEnabled(data.settings.emailAlertsEnabled !== false);
           setAlertEmail(data.settings.alertEmail || data.emailConfig?.alertEmail || 'myworkspacegvkdigital@gmail.com');
         }
@@ -57,7 +55,6 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
           method: 'PATCH',
           body: JSON.stringify({
             resortName,
-            pendingHoldMinutes,
             emailAlertsEnabled,
             alertEmail,
           }),
@@ -220,23 +217,6 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
               )}
             </div>
           )}
-        </div>
-
-        <div>
-          <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
-            Pending Hold Auto-Expiry (Minutes)
-          </label>
-          <input
-            type="number"
-            min={5}
-            max={120}
-            value={pendingHoldMinutes}
-            onChange={(e) => setPendingHoldMinutes(Math.max(5, Number(e.target.value) || 15))}
-            className="w-full h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[14px] text-[#20242B] tabular-nums focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
-          />
-          <p className="text-[12px] text-[#737373] mt-1.5">
-            Timezone is enforced strictly as Asia/Kolkata (IST). Expired holds auto-release.
-          </p>
         </div>
 
         <label className="flex items-center justify-between gap-3 p-3.5 rounded-lg border border-[#E5E5E5] bg-[#F5F5F5]/60 cursor-pointer select-none">

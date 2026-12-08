@@ -1013,7 +1013,7 @@ export default function BookingsSection({
                     }
                   >
                     <option value="Confirmed">Confirmed</option>
-                    <option value="Pending">Pending Hold</option>
+                    <option value="Pending">Pending</option>
                   </AdminSelect>
                 </div>
               </div>

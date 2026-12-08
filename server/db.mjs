@@ -258,7 +258,6 @@ async function initDatabase(database) {
           key: 'default',
           resortName: 'GVK Resorts',
           timezone: 'Asia/Kolkata',
-          pendingHoldMinutes: 15,
           allowManualBookingOverride: false,
           emailAlertsEnabled: true,
           alertEmail: defaultAlertEmail,

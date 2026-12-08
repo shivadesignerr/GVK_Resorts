@@ -249,7 +249,7 @@ async function initDatabase(database) {
     }
 
     // Seed default resort settings
-    const defaultAlertEmail = (process.env.RESORT_ADMIN_EMAIL || 'shivadesignerr@gmail.com').trim();
+    const defaultAlertEmail = (process.env.RESORT_ADMIN_EMAIL || 'myworkspacegvkdigital@gmail.com').trim();
     await settingsCol.updateOne(
       { key: 'default' },
       {

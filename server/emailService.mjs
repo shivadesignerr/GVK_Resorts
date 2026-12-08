@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import { getSettingsCollection } from './db.mjs';
 
-export const DEFAULT_ALERT_EMAIL = 'shivadesignerr@gmail.com';
+export const DEFAULT_ALERT_EMAIL = 'myworkspacegvkdigital@gmail.com';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -71,7 +71,8 @@ export async function resolveEmailConfig() {
 
 function getTransporter() {
   const user = (process.env.EMAIL_USER || '').trim();
-  const pass = (process.env.EMAIL_PASS || '').trim();
+  const rawPass = (process.env.EMAIL_PASS || '').trim();
+  const pass = !process.env.SMTP_HOST ? rawPass.replace(/\s+/g, '') : rawPass;
 
   if (!user || !pass) {
     return null;

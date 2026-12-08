@@ -11,7 +11,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
   const [resortName, setResortName] = useState('GVK Resorts');
   const [pendingHoldMinutes, setPendingHoldMinutes] = useState(15);
   const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(true);
-  const [alertEmail, setAlertEmail] = useState('shivadesignerr@gmail.com');
+  const [alertEmail, setAlertEmail] = useState('myworkspacegvkdigital@gmail.com');
   const [transportInfo, setTransportInfo] = useState<{
     mode: string;
     label: string;
@@ -36,7 +36,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
           setResortName(data.settings.resortName || 'GVK Resorts');
           setPendingHoldMinutes(Number(data.settings.pendingHoldMinutes) || 15);
           setEmailAlertsEnabled(data.settings.emailAlertsEnabled !== false);
-          setAlertEmail(data.settings.alertEmail || data.emailConfig?.alertEmail || 'shivadesignerr@gmail.com');
+          setAlertEmail(data.settings.alertEmail || data.emailConfig?.alertEmail || 'myworkspacegvkdigital@gmail.com');
         }
         if (data.emailConfig?.transport) {
           setTransportInfo(data.emailConfig.transport);
@@ -194,7 +194,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
               required
               value={alertEmail}
               onChange={(e) => setAlertEmail(e.target.value)}
-              placeholder="shivadesignerr@gmail.com"
+              placeholder="myworkspacegvkdigital@gmail.com"
               className="w-full h-10 pl-9 pr-3 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg text-[14px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
             />
           </div>
@@ -215,7 +215,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
                   <code className="font-mono font-semibold">RESEND_API_KEY</code>) in your{' '}
                   <code className="font-mono font-semibold">config.env</code> / Vercel Environment
                   Variables to send live inbox emails directly to{' '}
-                  <strong>{alertEmail || 'shivadesignerr@gmail.com'}</strong>.
+                  <strong>{alertEmail || 'myworkspacegvkdigital@gmail.com'}</strong>.
                 </p>
               )}
             </div>

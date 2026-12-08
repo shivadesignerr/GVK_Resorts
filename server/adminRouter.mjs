@@ -543,7 +543,9 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       ip,
     });
 
-    await sendBookingEmailAlert(bookingDoc).catch((e) => console.error('[Email Error]', e));
+    await sendBookingEmailAlert({ ...bookingDoc, staffNote: note }).catch((e) =>
+      console.error('[Email Error]', e)
+    );
 
     return sendJson(res, 201, {
       ok: true,

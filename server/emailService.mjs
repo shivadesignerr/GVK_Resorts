@@ -249,6 +249,8 @@ export async function sendEnquiryEmailAlert(enquiry) {
   const email = enquiry.email || 'N/A';
   const enquiryType = enquiry.enquiryType || 'General Enquiry';
   const enquiryRef = enquiry.enquiryRef || 'ENQUIRY';
+  const status = enquiry.status || 'New';
+  const customerId = enquiry.customerId || 'N/A';
   const message = enquiry.message || '';
   const dateStr = enquiry.createdAt
     ? new Date(enquiry.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
@@ -257,17 +259,20 @@ export async function sendEnquiryEmailAlert(enquiry) {
   const plainText = `🌴 NEW RESORT ENQUIRY - GVK RESORTS 🌴
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Enquiry ID:    ${enquiryRef}
+Status:        ${status}
 Enquiry Type:  ${enquiryType}
+Customer ID:   ${customerId}
 Guest Name:    ${guestName}
 Phone Number:  ${phone}
 Email Address: ${email}
-Received At:   ${dateStr}
+Received At:   ${dateStr} (IST)
 
 Enquiry Message:
 "${message}"
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Click to Call: tel:+91${cleanPhone}
 Click to WhatsApp: https://wa.me/91${cleanPhone}
+Reply Email: ${email}
 `;
 
   const htmlContent = `<!DOCTYPE html>
@@ -276,7 +281,7 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
   <meta charset="utf-8">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 24px 12px; color: #20242b; }
-    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
+    .container { max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
     .header { background: #253775; color: #ffffff; padding: 24px; text-align: center; }
     .header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 600; color: #ffffff; }
     .header p { margin: 0; font-size: 12px; color: #dbeafe; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -284,7 +289,7 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
     .badge { display: inline-block; background: #fffbeb; color: #d97706; border: 1px solid #fde68a; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; }
     .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
     .info-table td { padding: 9px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
-    .info-table .label { font-weight: 600; color: #737373; width: 145px; }
+    .info-table .label { font-weight: 600; color: #737373; width: 155px; }
     .info-table .value { color: #20242b; }
     .message-box { background: #f5f5f5; border-left: 4px solid #253775; padding: 14px 16px; border-radius: 6px; margin-bottom: 22px; color: #20242b; font-size: 14px; line-height: 1.6; }
     .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; margin-right: 8px; margin-bottom: 8px; }
@@ -301,14 +306,18 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
       <p>New Guest Enquiry Received</p>
     </div>
     <div class="content">
-      <div class="badge">${escapeHtml(enquiryType)} • ${escapeHtml(enquiryRef)}</div>
+      <div class="badge">${escapeHtml(enquiryType)} • ${escapeHtml(status)} • ${escapeHtml(enquiryRef)}</div>
       <table class="info-table">
+        <tr><td class="label">Enquiry ID</td><td class="value"><strong style="font-family:monospace;color:#253775;">${escapeHtml(enquiryRef)}</strong></td></tr>
+        <tr><td class="label">Customer ID</td><td class="value"><code style="font-family:monospace;">${escapeHtml(customerId)}</code></td></tr>
+        <tr><td class="label">Enquiry Type</td><td class="value">${escapeHtml(enquiryType)}</td></tr>
+        <tr><td class="label">Status</td><td class="value">${escapeHtml(status)}</td></tr>
         <tr><td class="label">Guest Name</td><td class="value"><strong>${escapeHtml(guestName)}</strong></td></tr>
         <tr><td class="label">Phone Number</td><td class="value"><a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#253775;font-weight:600;text-decoration:none;">${escapeHtml(phone)}</a></td></tr>
         <tr><td class="label">Email Address</td><td class="value"><a href="mailto:${escapeHtml(email)}" style="color:#20242b;text-decoration:none;">${escapeHtml(email)}</a></td></tr>
-        <tr><td class="label">Received At (IST)</td><td class="value">${escapeHtml(dateStr)}</td></tr>
+        <tr><td class="label">Submitted At (IST)</td><td class="value">${escapeHtml(dateStr)}</td></tr>
       </table>
-      <div style="font-weight: 600; font-size: 13px; color: #737373; margin-bottom: 6px;">Enquiry Message</div>
+      <div style="font-weight: 600; font-size: 13px; color: #737373; margin-bottom: 6px;">Full Enquiry Message</div>
       <div class="message-box">${escapeHtml(message).replace(/\n/g, '<br>')}</div>
       <div>
         <a href="tel:+91${escapeHtml(cleanPhone)}" class="btn btn-call">Call Guest</a>
@@ -329,6 +338,8 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
     formData: {
       Type: `Website Enquiry (${enquiryType})`,
       Enquiry_ID: enquiryRef,
+      Status: status,
+      Customer_ID: customerId,
       Guest_Name: guestName,
       Phone_Number: phone,
       Click_To_Call: `tel:+91${cleanPhone}`,
@@ -349,15 +360,22 @@ export async function sendBookingEmailAlert(booking) {
   const phone = booking.phone || 'N/A';
   const cleanPhone = phone.replace(/\D/g, '').slice(-10);
   const email = booking.email || 'N/A';
+  const customerId = booking.customerId || 'N/A';
   const bookingRef = booking.bookingRef || 'GVK-RESERVATION';
+  const orderId = booking.orderId || 'N/A';
   const txnId = booking.transactionId || 'N/A';
   const experienceTitle = booking.experienceTitle || 'Resort Stay';
-  const formattedDate = booking.formattedDate || booking.date || 'Scheduled Date';
+  const experienceId = booking.experienceId || 'N/A';
+  const checkInDate = booking.date || 'N/A';
+  const checkOutDate = booking.endDate || booking.date || 'N/A';
+  const formattedDate = booking.formattedDate || checkInDate || 'Scheduled Date';
+  const daysCount = Number(booking.daysCount || 1);
   const duration = booking.duration || 'Day Visit';
   const guestCount = booking.guestCount || 1;
   const totalAmount = Number(booking.totalAmount || 0).toLocaleString('en-IN');
   const amountPaid = Number(booking.amountPaid || 0).toLocaleString('en-IN');
   const remainingAmount = Number(booking.remainingAmount || 0).toLocaleString('en-IN');
+  const paymentStatus = booking.paymentStatus || 'Confirmed';
   const paymentOption =
     booking.paymentOption === 'advance'
       ? 'Advance Payment'
@@ -366,7 +384,11 @@ export async function sendBookingEmailAlert(booking) {
       : 'Full Payment';
   const paymentMethod = (booking.paymentMethod || 'standard').toUpperCase();
   const bookingStatus = booking.bookingStatus || 'Confirmed';
-  const sourceLabel = booking.source === 'manual' ? 'Admin Manual Booking' : 'Website Online Booking';
+  const sourceLabel =
+    booking.source === 'manual'
+      ? `Admin Manual Booking${booking.createdBy ? ` (by ${booking.createdBy})` : ''}`
+      : 'Website Online Booking';
+  const staffNote = booking.staffNote || booking.note || '';
   const dateStr = booking.createdAt
     ? new Date(booking.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
     : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -375,10 +397,16 @@ export async function sendBookingEmailAlert(booking) {
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Booking Reference: ${bookingRef}
 Source:            ${sourceLabel}
-Status:            ${bookingStatus}
+Booking Status:    ${bookingStatus}
+Payment Status:    ${paymentStatus}
+Order ID:          ${orderId}
 Transaction ID:    ${txnId}
-Experience:        ${experienceTitle}
-Dates / Stay:      ${formattedDate} (${duration})
+
+RESERVATION DETAILS:
+Experience:        ${experienceTitle} (${experienceId})
+Stay Period:       ${formattedDate}
+Check-in Date:     ${checkInDate}
+Check-out Date:    ${checkOutDate} (${daysCount} ${daysCount === 1 ? 'Day' : 'Days'} · ${duration})
 Guest Count:       ${guestCount} Guests
 
 PAYMENT SUMMARY:
@@ -387,14 +415,16 @@ Amount Paid:       ₹${amountPaid} (${paymentOption})
 Remaining Balance: ₹${remainingAmount}
 Payment Method:    ${paymentMethod}
 
-GUEST CONTACT:
-Name:              ${guestName}
+GUEST & CUSTOMER DETAILS:
+Customer ID:       ${customerId}
+Guest Name:        ${guestName}
 Phone Number:      ${phone}
 Email Address:     ${email}
-Booking Time (IST):${dateStr}
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Booked At (IST):   ${dateStr}
+${staffNote ? `Staff Note:        ${staffNote}\n` : ''}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Click to Call: tel:+91${cleanPhone}
 Click to WhatsApp: https://wa.me/91${cleanPhone}
+Reply Email: ${email}
 `;
 
   const htmlContent = `<!DOCTYPE html>
@@ -403,20 +433,21 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
   <meta charset="utf-8">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 24px 12px; color: #20242b; }
-    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
+    .container { max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
     .header { background: #253775; color: #ffffff; padding: 24px; text-align: center; }
     .header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 600; color: #ffffff; }
     .header p { margin: 0; font-size: 12px; color: #dbeafe; text-transform: uppercase; letter-spacing: 0.08em; }
     .content { padding: 24px; }
     .badge { display: inline-block; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; }
     .info-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-    .info-table td { padding: 9px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
-    .info-table .label { font-weight: 600; color: #737373; width: 155px; }
+    .info-table td { padding: 8px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
+    .info-table .label { font-weight: 600; color: #737373; width: 165px; }
     .info-table .value { color: #20242b; }
     .price-box { background: #f5f5f5; border: 1px solid #e5e5e5; padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
     .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; margin-right: 8px; margin-bottom: 8px; }
     .btn-call { background: #253775; color: #ffffff !important; }
     .btn-wa { background: #16a34a; color: #ffffff !important; }
+    .btn-reply { background: #ffffff; color: #253775 !important; border: 1px solid #253775; }
     .footer { background: #f5f5f5; border-top: 1px solid #e5e5e5; padding: 14px 24px; text-align: center; font-size: 12px; color: #737373; }
   </style>
 </head>
@@ -424,36 +455,44 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
   <div class="container">
     <div class="header">
       <h1>GVK RESORTS</h1>
-      <p>New Full-Resort Reservation Alert</p>
+      <p>Complete Full-Resort Reservation Details</p>
     </div>
     <div class="content">
-      <div class="badge">${escapeHtml(bookingStatus)} • ${escapeHtml(sourceLabel)}</div>
+      <div class="badge">${escapeHtml(bookingStatus)} • ${escapeHtml(paymentStatus)} • ${escapeHtml(sourceLabel)}</div>
       <table class="info-table">
         <tr><td class="label">Booking Reference</td><td class="value"><strong style="color:#253775;font-family:monospace;">${escapeHtml(bookingRef)}</strong></td></tr>
+        <tr><td class="label">Booking Source</td><td class="value">${escapeHtml(sourceLabel)}</td></tr>
+        <tr><td class="label">Booking Status</td><td class="value"><strong>${escapeHtml(bookingStatus)}</strong></td></tr>
+        <tr><td class="label">Payment Status</td><td class="value"><strong>${escapeHtml(paymentStatus)}</strong></td></tr>
+        <tr><td class="label">Order ID</td><td class="value"><code>${escapeHtml(orderId)}</code></td></tr>
         <tr><td class="label">Transaction ID</td><td class="value"><code>${escapeHtml(txnId)}</code></td></tr>
         <tr><td class="label">Experience</td><td class="value"><strong>${escapeHtml(experienceTitle)}</strong></td></tr>
-        <tr><td class="label">Stay Dates</td><td class="value">${escapeHtml(formattedDate)} (${escapeHtml(duration)})</td></tr>
-        <tr><td class="label">Guests</td><td class="value">${escapeHtml(guestCount)} Guests</td></tr>
+        <tr><td class="label">Stay Dates</td><td class="value"><strong>${escapeHtml(formattedDate)}</strong> (${escapeHtml(duration)})</td></tr>
+        <tr><td class="label">Check-in / Check-out</td><td class="value">${escapeHtml(checkInDate)} → ${escapeHtml(checkOutDate)} (${escapeHtml(daysCount)} ${daysCount === 1 ? 'Day' : 'Days'})</td></tr>
+        <tr><td class="label">Total Guests</td><td class="value">${escapeHtml(guestCount)} Guests</td></tr>
       </table>
 
       <div class="price-box">
-        <div style="font-weight:600;font-size:12px;color:#737373;text-transform:uppercase;margin-bottom:8px;">Payment Summary</div>
-        <div style="font-size:14px;margin-bottom:4px;">Total Package: <strong>₹${escapeHtml(totalAmount)}</strong></div>
+        <div style="font-weight:600;font-size:12px;color:#737373;text-transform:uppercase;margin-bottom:8px;">Complete Payment Breakdown</div>
+        <div style="font-size:14px;margin-bottom:4px;">Total Package Amount: <strong>₹${escapeHtml(totalAmount)}</strong></div>
         <div style="font-size:15px;color:#16a34a;margin-bottom:4px;">Amount Paid (${escapeHtml(paymentOption)}): <strong>₹${escapeHtml(amountPaid)}</strong></div>
-        ${Number(booking.remainingAmount || 0) > 0 ? `<div style="font-size:14px;color:#d97706;margin-bottom:4px;">Remaining Balance: <strong>₹${escapeHtml(remainingAmount)}</strong></div>` : ''}
-        <div style="font-size:13px;color:#737373;margin-top:6px;">Method: ${escapeHtml(paymentMethod)}</div>
+        <div style="font-size:14px;color:${Number(booking.remainingAmount || 0) > 0 ? '#d97706' : '#737373'};margin-bottom:4px;">Remaining Balance: <strong>₹${escapeHtml(remainingAmount)}</strong></div>
+        <div style="font-size:13px;color:#737373;margin-top:6px;">Payment Method: ${escapeHtml(paymentMethod)}</div>
       </div>
 
       <table class="info-table">
+        <tr><td class="label">Customer ID</td><td class="value"><code style="font-family:monospace;">${escapeHtml(customerId)}</code></td></tr>
         <tr><td class="label">Guest Name</td><td class="value"><strong>${escapeHtml(guestName)}</strong></td></tr>
-        <tr><td class="label">Phone</td><td class="value"><a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#253775;font-weight:600;text-decoration:none;">${escapeHtml(phone)}</a></td></tr>
-        <tr><td class="label">Email</td><td class="value"><a href="mailto:${escapeHtml(email)}" style="color:#20242b;text-decoration:none;">${escapeHtml(email)}</a></td></tr>
+        <tr><td class="label">Phone Number</td><td class="value"><a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#253775;font-weight:600;text-decoration:none;">${escapeHtml(phone)}</a></td></tr>
+        <tr><td class="label">Email Address</td><td class="value"><a href="mailto:${escapeHtml(email)}" style="color:#20242b;text-decoration:none;">${escapeHtml(email)}</a></td></tr>
         <tr><td class="label">Booked At (IST)</td><td class="value">${escapeHtml(dateStr)}</td></tr>
+        ${staffNote ? `<tr><td class="label">Staff Note</td><td class="value">${escapeHtml(staffNote)}</td></tr>` : ''}
       </table>
 
       <div>
         <a href="tel:+91${escapeHtml(cleanPhone)}" class="btn btn-call">Call Guest</a>
         <a href="https://wa.me/91${escapeHtml(cleanPhone)}?text=Hello%20${encodeURIComponent(guestName)}%2C%20thank%20you%20for%20booking%20at%20GVK%20Resorts.%20Your%20Booking%20Reference%20is%20${encodeURIComponent(bookingRef)}." class="btn btn-wa">WhatsApp Guest</a>
+        <a href="mailto:${escapeHtml(email)}?subject=Your%20GVK%20Resorts%20Booking%20(${encodeURIComponent(bookingRef)})" class="btn btn-reply">Email Guest</a>
       </div>
     </div>
     <div class="footer">GVK Resorts Automated Notification • Helpline: +91 6302848001</div>
@@ -469,9 +508,16 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
     formData: {
       Type: `${sourceLabel} (${bookingStatus})`,
       Booking_Reference: bookingRef,
+      Booking_Status: bookingStatus,
+      Payment_Status: paymentStatus,
+      Order_ID: orderId,
       Transaction_ID: txnId,
-      Experience_Package: experienceTitle,
-      Stay_Dates: `${formattedDate} (${duration})`,
+      Customer_ID: customerId,
+      Experience_Package: `${experienceTitle} (${experienceId})`,
+      Stay_Period: formattedDate,
+      Check_In_Date: checkInDate,
+      Check_Out_Date: checkOutDate,
+      Days_And_Duration: `${daysCount} Day(s) • ${duration}`,
       Guest_Count: `${guestCount} Guests`,
       Total_Amount: `₹${totalAmount}`,
       Amount_Paid: `₹${amountPaid} (${paymentOption})`,
@@ -482,6 +528,7 @@ Click to WhatsApp: https://wa.me/91${cleanPhone}
       Click_To_Call: `tel:+91${cleanPhone}`,
       WhatsApp_Link: `https://wa.me/91${cleanPhone}`,
       Guest_Email: email,
+      ...(staffNote ? { Staff_Note: staffNote } : {}),
       Booking_Time_IST: dateStr,
       Resort: 'GVK Resorts (Warangal)',
     },

@@ -211,7 +211,11 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     const availCol = getAvailabilityCollection();
     const logsCol = getActivityLogsCollection();
 
-    const [allBookingsRaw, allEnquiries, totalCustomers, blockedFutureCount, recentLogs] =
+    const next14Keys = expandDateRange(todayIST, 14);
+    const currentMonthKey = todayIST.slice(0, 7);
+    const nextMonthKey = addDaysToDateKey(todayIST, 28).slice(0, 7);
+
+    const [allBookingsRaw, allEnquiries, totalCustomers, blockedFutureCount, recentLogs, cal1, cal2] =
       await Promise.all([
         bookingsCol.find({}).sort({ createdAt: -1 }).toArray(),
         enquiriesCol.find({}).sort({ createdAt: -1 }).toArray(),
@@ -221,6 +225,10 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
           status: { $in: ['booked', 'blocked', 'pending'] },
         }),
         logsCol.find({}).sort({ timestamp: -1 }).limit(12).toArray(),
+        getMonthCalendarData(currentMonthKey, { includeDetails: true }),
+        nextMonthKey !== currentMonthKey
+          ? getMonthCalendarData(nextMonthKey, { includeDetails: true })
+          : Promise.resolve({ days: [] }),
       ]);
 
     const bookings = allBookingsRaw.map(normalizeBookingRecord);
@@ -259,15 +267,6 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     );
 
     // Next 14 days availability summary
-    const next14Keys = expandDateRange(todayIST, 14);
-    const currentMonthKey = todayIST.slice(0, 7);
-    const nextMonthKey = addDaysToDateKey(todayIST, 28).slice(0, 7);
-    const [cal1, cal2] = await Promise.all([
-      getMonthCalendarData(currentMonthKey, { includeDetails: true }),
-      nextMonthKey !== currentMonthKey
-        ? getMonthCalendarData(nextMonthKey, { includeDetails: true })
-        : Promise.resolve({ days: [] }),
-    ]);
     const dayByDate = new Map([...cal1.days, ...cal2.days].map((d) => [d.date, d]));
     const availabilitySummary = next14Keys.map(
       (dk) => dayByDate.get(dk) || { date: dk, state: 'available', available: true, isPast: false }

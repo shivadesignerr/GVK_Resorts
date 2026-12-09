@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, Settings, CheckCircle2, AlertCircle, Mail, Send } from 'lucide-react';
-import { adminFetch } from '../api';
+import { adminFetch, getCachedAdminData } from '../api';
 import type { AdminUser } from '../types';
 
 interface SettingsSectionProps {
@@ -8,14 +8,25 @@ interface SettingsSectionProps {
 }
 
 export default function SettingsSection({ admin }: SettingsSectionProps) {
-  const [resortName, setResortName] = useState('GVK Resorts');
-  const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(true);
-  const [alertEmail, setAlertEmail] = useState('myworkspacegvkdigital@gmail.com');
+  const cachedSettings = getCachedAdminData<{ ok: boolean; settings: any; emailConfig?: any }>(
+    '/api/admin/settings'
+  );
+  const [resortName, setResortName] = useState(
+    cachedSettings?.settings?.resortName || 'GVK Resorts'
+  );
+  const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(
+    cachedSettings?.settings ? cachedSettings.settings.emailAlertsEnabled !== false : true
+  );
+  const [alertEmail, setAlertEmail] = useState(
+    cachedSettings?.settings?.alertEmail ||
+      cachedSettings?.emailConfig?.alertEmail ||
+      'myworkspacegvkdigital@gmail.com'
+  );
   const [transportInfo, setTransportInfo] = useState<{
     mode: string;
     label: string;
     configured: boolean;
-  } | null>(null);
+  } | null>(cachedSettings?.emailConfig?.transport || null);
   const [settingsMsg, setSettingsMsg] = useState('');
   const [settingsErr, setSettingsErr] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);

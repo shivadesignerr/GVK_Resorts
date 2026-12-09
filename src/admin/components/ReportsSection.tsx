@@ -1,39 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Download, IndianRupee, BarChart3, Clock, MessageSquare, CalendarRange } from 'lucide-react';
-import { adminFetch, formatINR } from '../api';
+import { adminFetch, formatINR, getCachedAdminData } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import type { ReportsPayload } from '../types';
 
 export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: number }) {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
-  const [report, setReport] = useState<ReportsPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [report, setReport] = useState<ReportsPayload | null>(() =>
+    getCachedAdminData<ReportsPayload & { ok: boolean }>('/api/admin/reports?')
+  );
 
-  const loadReports = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (fromDate) params.set('from', fromDate);
-      if (toDate) params.set('to', toDate);
-      const data = await adminFetch<ReportsPayload & { ok: boolean }>(
-        `/api/admin/reports?${params.toString()}`
-      );
-      setReport(data);
-    } finally {
-      if (!silent) setLoading(false);
-    }
+  const loadReports = useCallback(async () => {
+    const params = new URLSearchParams();
+    if (fromDate) params.set('from', fromDate);
+    if (toDate) params.set('to', toDate);
+    const url = `/api/admin/reports?${params.toString()}`;
+    const cached = getCachedAdminData<ReportsPayload & { ok: boolean }>(url);
+    if (cached) setReport(cached);
+    const data = await adminFetch<ReportsPayload & { ok: boolean }>(url);
+    setReport(data);
   }, [fromDate, toDate]);
 
   useEffect(() => {
-    loadReports(false);
-  }, [loadReports]);
-
-  useEffect(() => {
-    if (refreshTrigger) {
-      loadReports(true);
-    }
-  }, [refreshTrigger, loadReports]);
+    void loadReports();
+  }, [loadReports, refreshTrigger]);
 
   const exportUrl = `/api/admin/reports/export?${new URLSearchParams({
     ...(fromDate ? { from: fromDate } : {}),
@@ -93,9 +84,7 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
         </a>
       </div>
 
-      {loading && !report ? (
-        <div className="py-12 text-center text-[#737373] text-[14px]">Generating reports...</div>
-      ) : report ? (
+      {report ? (
         <>
           {/* Summary KPI Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

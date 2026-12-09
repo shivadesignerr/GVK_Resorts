@@ -9,7 +9,7 @@ import {
   Layers,
   AlertCircle,
 } from 'lucide-react';
-import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
+import { adminFetch, formatDateTimeIST, formatINR, formatShortDate, getCachedAdminData } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import AdminSelect from './AdminSelect';
 import type { AvailabilityFilterPreset, CalendarDayInfo } from '../types';
@@ -53,14 +53,27 @@ export default function AvailabilitySection({
       month: now.getMonth(),
     };
   });
+  const monthKey = `${monthCursor.year}-${String(monthCursor.month + 1).padStart(2, '0')}`;
+  const initialAvail = getCachedAdminData<{
+    ok: boolean;
+    todayIST: string;
+    days: CalendarDayInfo[];
+    upcomingOccupied: any[];
+  }>(`/api/admin/availability?month=${monthKey}`);
+
   const [viewMode, setViewMode] = useState<'monthly' | 'weekly'>('monthly');
-  const [days, setDays] = useState<CalendarDayInfo[]>([]);
-  const [upcomingOccupied, setUpcomingOccupied] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [days, setDays] = useState<CalendarDayInfo[]>(() => initialAvail?.days || []);
+  const [upcomingOccupied, setUpcomingOccupied] = useState<any[]>(
+    () => initialAvail?.upcomingOccupied || []
+  );
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  const [selectedDateKey, setSelectedDateKey] = useState<string>(filterPreset?.dateKey || '');
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(() => {
+    if (filterPreset?.dateKey) return filterPreset.dateKey;
+    const firstFutureOrToday = initialAvail?.days?.find((d) => !d.isPast) || initialAvail?.days?.[0];
+    return firstFutureOrToday?.date || '';
+  });
   const [highlightUnavailable, setHighlightUnavailable] = useState<boolean>(
     Boolean(filterPreset?.focusUnavailable)
   );
@@ -77,10 +90,19 @@ export default function AvailabilitySection({
   const [showBookingCancelBox, setShowBookingCancelBox] = useState(false);
   const [bookingCancelReason, setBookingCancelReason] = useState('');
 
-  const monthKey = `${monthCursor.year}-${String(monthCursor.month + 1).padStart(2, '0')}`;
-
   const loadAvailability = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
+    if (!silent) {
+      const cached = getCachedAdminData<{
+        ok: boolean;
+        todayIST: string;
+        days: CalendarDayInfo[];
+        upcomingOccupied: any[];
+      }>(`/api/admin/availability?month=${monthKey}`);
+      if (cached?.days) {
+        setDays(cached.days);
+        setUpcomingOccupied(cached.upcomingOccupied || []);
+      }
+    }
     setError('');
     try {
       const data = await adminFetch<{
@@ -97,18 +119,16 @@ export default function AvailabilitySection({
       }
     } catch (err: any) {
       if (!silent) setError(err?.message || 'Failed to load availability calendar.');
-    } finally {
-      if (!silent) setLoading(false);
     }
-  }, [monthKey]);
+  }, [monthKey, selectedDateKey]);
 
   useEffect(() => {
-    loadAvailability(false);
+    void loadAvailability(false);
   }, [loadAvailability]);
 
   useEffect(() => {
     if (refreshTrigger) {
-      loadAvailability(true);
+      void loadAvailability(true);
     }
   }, [refreshTrigger, loadAvailability]);
 
@@ -487,11 +507,8 @@ export default function AvailabilitySection({
             ))}
           </div>
 
-          {loading && days.length === 0 ? (
-            <div className="py-16 text-center text-[#737373] text-[14px]">Loading calendar...</div>
-          ) : (
-            <div className={`space-y-1.5 sm:space-y-2 transition-opacity ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
-              {visibleWeeks.map((week, wIdx) => (
+          <div className="space-y-1.5 sm:space-y-2">
+            {visibleWeeks.map((week, wIdx) => (
                 <div key={wIdx} className="grid grid-cols-7 gap-1 sm:gap-2">
                   {week.map((day, dIdx) => {
                     if (!day) {
@@ -556,7 +573,6 @@ export default function AvailabilitySection({
                 </div>
               ))}
             </div>
-          )}
         </div>
 
         {/* Date Details & Quick Controls */}

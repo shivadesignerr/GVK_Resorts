@@ -1,6 +1,33 @@
 let csrfTokenMemory = '';
 let onUnauthorizedCallback: (() => void) | null = null;
 
+const adminGetCache = new Map<string, any>();
+const inFlightGets = new Map<string, Promise<any>>();
+
+export function getCachedAdminData<T = any>(path: string): T | null {
+  return adminGetCache.has(path) ? (adminGetCache.get(path) as T) : null;
+}
+
+export function setCachedAdminData(path: string, data: any) {
+  adminGetCache.set(path, data);
+}
+
+export function clearAdminCache() {
+  adminGetCache.clear();
+  inFlightGets.clear();
+}
+
+export function getCurrentISTMonthKey(): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(new Date());
+  const y = parts.find((p) => p.type === 'year')?.value || String(new Date().getFullYear());
+  const m = parts.find((p) => p.type === 'month')?.value || String(new Date().getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
 export function setAdminCsrfToken(token: string) {
   csrfTokenMemory = token || '';
 }
@@ -14,6 +41,11 @@ export async function adminFetch<T = any>(
   options: RequestInit = {}
 ): Promise<T> {
   const method = (options.method || 'GET').toUpperCase();
+
+  if (method === 'GET' && inFlightGets.has(path)) {
+    return inFlightGets.get(path) as Promise<T>;
+  }
+
   const headers: Record<string, string> = {
     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers as Record<string, string>),
@@ -23,26 +55,61 @@ export async function adminFetch<T = any>(
     headers['X-CSRF-Token'] = csrfTokenMemory;
   }
 
-  const res = await fetch(path, {
-    ...options,
-    credentials: 'include',
-    headers,
-  });
+  const runRequest = async (): Promise<T> => {
+    const res = await fetch(path, {
+      ...options,
+      credentials: 'include',
+      cache: 'no-store',
+      headers,
+    });
 
-  const data = await res.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
+    const data = await res.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
 
-  if (res.status === 401) {
-    csrfTokenMemory = '';
-    if (onUnauthorizedCallback && !path.includes('/auth/login')) {
-      onUnauthorizedCallback();
+    if (res.status === 401) {
+      csrfTokenMemory = '';
+      clearAdminCache();
+      if (onUnauthorizedCallback && !path.includes('/auth/login')) {
+        onUnauthorizedCallback();
+      }
     }
+
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+
+    if (method === 'GET') {
+      adminGetCache.set(path, data);
+    }
+
+    return data as T;
+  };
+
+  const promise = runRequest();
+  if (method === 'GET') {
+    inFlightGets.set(path, promise);
+    promise.finally(() => {
+      if (inFlightGets.get(path) === promise) {
+        inFlightGets.delete(path);
+      }
+    });
   }
 
-  if (!res.ok || data.ok === false) {
-    throw new Error(data.error || `Request failed (${res.status})`);
-  }
+  return promise;
+}
 
-  return data as T;
+export async function prefetchAdminWorkspace(): Promise<void> {
+  const monthKey = getCurrentISTMonthKey();
+  const endpoints = [
+    '/api/admin/overview',
+    '/api/admin/bookings?sort=created_desc',
+    `/api/admin/availability?month=${monthKey}`,
+    '/api/admin/enquiries?',
+    '/api/admin/customers',
+    '/api/admin/reports?',
+    '/api/admin/activity-logs?limit=150',
+    '/api/admin/settings',
+  ];
+  await Promise.allSettled(endpoints.map((ep) => adminFetch(ep)));
 }
 
 export function formatINR(amount: number): string {

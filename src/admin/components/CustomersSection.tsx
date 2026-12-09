@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   Users,
 } from 'lucide-react';
-import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
+import { adminFetch, formatDateTimeIST, formatINR, formatShortDate, getCachedAdminData } from '../api';
 import type { BookingRecord, CustomerRecord, EnquiryRecord, PaymentRecord } from '../types';
 
 interface CustomersSectionProps {
@@ -18,8 +18,9 @@ interface CustomersSectionProps {
 }
 
 export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: CustomersSectionProps) {
-  const [customers, setCustomers] = useState<CustomerRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [customers, setCustomers] = useState<CustomerRecord[]>(
+    () => getCachedAdminData<{ ok: boolean; customers: CustomerRecord[] }>('/api/admin/customers')?.customers || []
+  );
   const [searchQ, setSearchQ] = useState('');
 
   const [profile, setProfile] = useState<{
@@ -32,38 +33,50 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const loadCustomers = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const qs = searchQ.trim() ? `?q=${encodeURIComponent(searchQ.trim())}` : '';
-      const data = await adminFetch<{ ok: boolean; customers: CustomerRecord[] }>(
-        `/api/admin/customers${qs}`
-      );
-      setCustomers(data.customers || []);
-    } finally {
-      if (!silent) setLoading(false);
+  const loadCustomers = useCallback(async () => {
+    const qs = searchQ.trim() ? `?q=${encodeURIComponent(searchQ.trim())}` : '';
+    const url = `/api/admin/customers${qs}`;
+    const cached = getCachedAdminData<{ ok: boolean; customers: CustomerRecord[] }>(url);
+    if (cached?.customers) {
+      setCustomers(cached.customers);
     }
+    const data = await adminFetch<{ ok: boolean; customers: CustomerRecord[] }>(url);
+    setCustomers(data.customers || []);
   }, [searchQ]);
 
   useEffect(() => {
-    loadCustomers(false);
-  }, [loadCustomers]);
+    void loadCustomers();
+  }, [loadCustomers, refreshTrigger]);
 
-  useEffect(() => {
-    if (refreshTrigger) {
-      loadCustomers(true);
-    }
-  }, [refreshTrigger, loadCustomers]);
-
-  const openProfile = async (customerId: string) => {
+  const openProfile = async (customerId: string, previewCustomer?: CustomerRecord) => {
     setFeedback('');
+    const url = `/api/admin/customers/${encodeURIComponent(customerId)}`;
+    const cached = getCachedAdminData<{
+      ok: boolean;
+      customer: CustomerRecord;
+      bookings: BookingRecord[];
+      enquiries: EnquiryRecord[];
+      payments: PaymentRecord[];
+    }>(url);
+    if (cached) {
+      setProfile(cached);
+      setEditNotes(cached.customer.notes || '');
+    } else if (previewCustomer) {
+      setProfile({
+        customer: previewCustomer,
+        bookings: [],
+        enquiries: [],
+        payments: [],
+      });
+      setEditNotes(previewCustomer.notes || '');
+    }
     const data = await adminFetch<{
       ok: boolean;
       customer: CustomerRecord;
       bookings: BookingRecord[];
       enquiries: EnquiryRecord[];
       payments: PaymentRecord[];
-    }>(`/api/admin/customers/${encodeURIComponent(customerId)}`);
+    }>(url);
     setProfile(data);
     setEditNotes(data.customer.notes || '');
   };
@@ -87,7 +100,7 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
           prev.map((c) => (c.customerId === res.customer!.customerId ? { ...c, notes: res.customer!.notes } : c))
         );
       }
-      void loadCustomers(true);
+      void loadCustomers();
     } finally {
       setSaving(false);
     }
@@ -129,13 +142,7 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
               </tr>
             </thead>
             <tbody>
-              {loading && customers.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#737373]">
-                    Loading customer directory...
-                  </td>
-                </tr>
-              ) : customers.length === 0 ? (
+              {customers.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737373]">
                     No customer records found.
@@ -169,7 +176,7 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
                     <td className="py-3.5 px-4 text-right">
                       <button
                         type="button"
-                        onClick={() => openProfile(c.customerId)}
+                        onClick={() => openProfile(c.customerId, c)}
                         className="px-3 py-1.5 border border-[#E5E5E5] hover:border-[#253775] rounded-lg bg-[#FFFFFF] text-[12.5px] font-medium text-[#20242B] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <Eye className="size-3.5 text-[#253775]" />

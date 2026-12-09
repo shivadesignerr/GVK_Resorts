@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { adminFetch, formatDateTimeIST, formatINR, formatShortDate } from '../api';
+import { adminFetch, formatDateTimeIST, formatINR, formatShortDate, getCachedAdminData } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import AdminDateRangePicker from './AdminDateRangePicker';
 import AdminSelect from './AdminSelect';
@@ -52,6 +52,50 @@ const statusBadge: Record<string, string> = {
   Refunded: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]',
 };
 
+function filterBookingsFromCache(qs: string, filters: {
+  searchQ: string;
+  fromDate: string;
+  toDate: string;
+  exp: string;
+  status: string;
+  upcoming: boolean;
+  pay: string;
+  sort: string;
+}): BookingRecord[] {
+  const exact = getCachedAdminData<{ ok: boolean; bookings: BookingRecord[] }>(
+    `/api/admin/bookings?${qs}`
+  );
+  if (exact?.bookings) return exact.bookings;
+
+  const base = getCachedAdminData<{ ok: boolean; bookings: BookingRecord[] }>(
+    '/api/admin/bookings?sort=created_desc'
+  );
+  if (!base?.bookings) return [];
+  const q = filters.searchQ.trim().toLowerCase();
+  const todayIST = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+
+  const list = base.bookings.filter((b) => {
+    if (filters.status !== 'ALL' && b.bookingStatus !== filters.status) return false;
+    if (filters.pay !== 'ALL' && b.paymentStatus !== filters.pay) return false;
+    if (filters.exp !== 'ALL' && b.experienceId !== filters.exp) return false;
+    if (filters.upcoming && ((b.bookingStatus !== 'Confirmed' && b.bookingStatus !== 'Pending') || (b.endDate || b.date) < todayIST)) {
+      return false;
+    }
+    if (filters.fromDate && b.date < filters.fromDate) return false;
+    if (filters.toDate && b.date > filters.toDate) return false;
+    if (q) {
+      const hay = `${b.bookingRef} ${b.guestName} ${b.phone} ${b.email}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filters.sort === 'date_asc') return [...list].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  if (filters.sort === 'date_desc') return [...list].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (filters.sort === 'created_asc') return [...list].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+  return list;
+}
+
 export default function BookingsSection({
   initialBookingRef,
   onClearInitialBookingRef,
@@ -59,12 +103,6 @@ export default function BookingsSection({
   refreshTrigger,
   filterPreset,
 }: BookingsSectionProps) {
-  const [bookings, setBookings] = useState<BookingRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [rowFeedback, setRowFeedback] = useState('');
-  const [updatingRowRef, setUpdatingRowRef] = useState('');
-
   const [searchQ, setSearchQ] = useState('');
   const [fromDateFilter, setFromDateFilter] = useState('');
   const [toDateFilter, setToDateFilter] = useState('');
@@ -74,10 +112,29 @@ export default function BookingsSection({
   const [payFilter, setPayFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState(filterPreset?.sort || 'created_desc');
 
+  const [bookings, setBookings] = useState<BookingRecord[]>(() => {
+    const p = new URLSearchParams();
+    if (filterPreset?.status && filterPreset.status !== 'ALL') p.set('bookingStatus', filterPreset.status);
+    if (filterPreset?.upcoming) p.set('upcoming', '1');
+    p.set('sort', filterPreset?.sort || 'created_desc');
+    return filterBookingsFromCache(p.toString(), {
+      searchQ: '',
+      fromDate: '',
+      toDate: '',
+      exp: 'ALL',
+      status: filterPreset?.status || 'ALL',
+      upcoming: Boolean(filterPreset?.upcoming),
+      pay: 'ALL',
+      sort: filterPreset?.sort || 'created_desc',
+    });
+  });
+  const [error, setError] = useState('');
+  const [rowFeedback, setRowFeedback] = useState('');
+  const [updatingRowRef, setUpdatingRowRef] = useState('');
+
   const [detailBooking, setDetailBooking] = useState<BookingRecord | null>(null);
   const [detailPayments, setDetailPayments] = useState<PaymentRecord[]>([]);
   const [detailNotes, setDetailNotes] = useState<InternalNoteRecord[]>([]);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
   const [detailFeedback, setDetailFeedback] = useState('');
 
@@ -149,59 +206,109 @@ export default function BookingsSection({
   ]);
 
   const loadBookings = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
     setError('');
+    const qs = buildQueryString();
+    if (!silent) {
+      const cachedList = filterBookingsFromCache(qs, {
+        searchQ,
+        fromDate: fromDateFilter,
+        toDate: toDateFilter,
+        exp: expFilter,
+        status: statusFilter,
+        upcoming: upcomingOnly,
+        pay: payFilter,
+        sort: sortBy,
+      });
+      if (cachedList.length > 0 || getCachedAdminData('/api/admin/bookings?sort=created_desc')) {
+        setBookings(cachedList);
+      }
+    }
     try {
-      const qs = buildQueryString();
       const data = await adminFetch<{ ok: boolean; bookings: BookingRecord[] }>(
         `/api/admin/bookings?${qs}`
       );
       setBookings(data.bookings || []);
     } catch (err: any) {
       if (!silent) setError(err?.message || 'Failed to load bookings.');
-    } finally {
-      if (!silent) setLoading(false);
     }
-  }, [buildQueryString]);
+  }, [
+    buildQueryString,
+    searchQ,
+    fromDateFilter,
+    toDateFilter,
+    expFilter,
+    statusFilter,
+    upcomingOnly,
+    payFilter,
+    sortBy,
+  ]);
 
   useEffect(() => {
-    loadBookings(false);
+    void loadBookings(false);
   }, [loadBookings]);
 
   useEffect(() => {
     if (refreshTrigger) {
-      loadBookings(true);
+      void loadBookings(true);
     }
   }, [refreshTrigger, loadBookings]);
 
-  const openBookingDetail = useCallback(async (bookingRef: string, silent = false) => {
-    if (!silent) setDetailLoading(true);
-    setDetailError('');
-    if (!silent) setDetailFeedback('');
-    setCancelReason('');
-    setRefundAction('retain');
-    setPartialRefundAmt('');
-    setAddPaymentAmt('');
-    setAddPaymentNote('');
-    setNewInternalNote('');
+  const openBookingDetail = useCallback(
+    async (bookingRef: string, silent = false, previewBooking?: BookingRecord) => {
+      setDetailError('');
+      if (!silent) setDetailFeedback('');
+      setCancelReason('');
+      setRefundAction('retain');
+      setPartialRefundAmt('');
+      setAddPaymentAmt('');
+      setAddPaymentNote('');
+      setNewInternalNote('');
 
-    try {
-      const data = await adminFetch<{
+      const url = `/api/admin/bookings/${encodeURIComponent(bookingRef)}`;
+      const cached = getCachedAdminData<{
         ok: boolean;
         booking: BookingRecord;
         payments: PaymentRecord[];
         notes: InternalNoteRecord[];
-      }>(`/api/admin/bookings/${encodeURIComponent(bookingRef)}`);
-      setDetailBooking(data.booking);
-      setNextStatus(data.booking.bookingStatus);
-      setDetailPayments(data.payments || []);
-      setDetailNotes(data.notes || []);
-    } catch (err: any) {
-      setDetailError(err?.message || 'Failed to load booking details.');
-    } finally {
-      if (!silent) setDetailLoading(false);
-    }
-  }, []);
+      }>(url);
+
+      if (cached?.booking) {
+        setDetailBooking(cached.booking);
+        setNextStatus(cached.booking.bookingStatus);
+        setDetailPayments(cached.payments || []);
+        setDetailNotes(cached.notes || []);
+      } else if (previewBooking) {
+        setDetailBooking(previewBooking);
+        setNextStatus(previewBooking.bookingStatus);
+        setDetailPayments([]);
+        setDetailNotes([]);
+      } else {
+        const fromList = bookings.find((b) => b.bookingRef === bookingRef);
+        if (fromList) {
+          setDetailBooking(fromList);
+          setNextStatus(fromList.bookingStatus);
+          setDetailPayments([]);
+          setDetailNotes([]);
+        }
+      }
+
+      try {
+        const data = await adminFetch<{
+          ok: boolean;
+          booking: BookingRecord;
+          payments: PaymentRecord[];
+          notes: InternalNoteRecord[];
+        }>(url);
+        setDetailBooking(data.booking);
+        setNextStatus(data.booking.bookingStatus);
+        setDetailPayments(data.payments || []);
+        setDetailNotes(data.notes || []);
+      } catch (err: any) {
+        setDetailError(err?.message || 'Failed to load booking details.');
+      }
+    },
+    [bookings]
+  );
 
   useEffect(() => {
     if (initialBookingRef) {
@@ -522,13 +629,7 @@ export default function BookingsSection({
               </tr>
             </thead>
             <tbody className="align-middle">
-              {loading && bookings.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="py-10 text-center text-[#737373]">
-                    Loading bookings...
-                  </td>
-                </tr>
-              ) : bookings.length === 0 ? (
+              {bookings.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-[#737373]">
                     No bookings match the selected filters.
@@ -595,7 +696,7 @@ export default function BookingsSection({
                     <td className="py-3 px-2 whitespace-nowrap text-right">
                       <button
                         type="button"
-                        onClick={() => openBookingDetail(b.bookingRef)}
+                        onClick={() => openBookingDetail(b.bookingRef, false, b)}
                         className="px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] rounded-lg text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
                       >
                         <Eye className="size-3.5 text-[#253775]" />
@@ -611,14 +712,14 @@ export default function BookingsSection({
       </div>
 
       {/* Booking Detail Modal */}
-      {(detailBooking || detailLoading) && (
+      {detailBooking && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl max-w-[780px] w-full max-h-[90vh] flex flex-col shadow-2xl">
             <div className="px-6 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
               <div>
                 <p className="text-[12px] font-medium text-[#253775]">Booking Record</p>
                 <h3 className="text-[18px] font-semibold text-[#20242B]">
-                  {detailBooking ? `${detailBooking.bookingRef} · ${detailBooking.guestName}` : 'Loading...'}
+                  {detailBooking.bookingRef} · {detailBooking.guestName}
                 </h3>
               </div>
               <button
@@ -631,10 +732,7 @@ export default function BookingsSection({
               </button>
             </div>
 
-            {detailLoading || !detailBooking ? (
-              <div className="p-8 text-center text-[#737373] text-[14px]">Loading booking details...</div>
-            ) : (
-              <div className="p-6 overflow-y-auto space-y-5 text-[14px]">
+            <div className="p-6 overflow-y-auto space-y-5 text-[14px]">
                 {detailError && (
                   <div className="p-3 bg-[#FFF5F5] border border-[#FF0008]/30 rounded-lg text-[#FF0008] flex items-start gap-2 text-[13px]">
                     <AlertCircle className="size-4 shrink-0 mt-0.5" />
@@ -895,7 +993,6 @@ export default function BookingsSection({
                   </div>
                 </div>
               </div>
-            )}
           </div>
         </div>
       )}

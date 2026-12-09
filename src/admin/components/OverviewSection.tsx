@@ -42,26 +42,27 @@ function StatusChip({ status }: { status: string }) {
   );
 }
 
-export default function OverviewSection({ data, loading, onNavigate }: OverviewSectionProps) {
-  if (loading && !data) {
-    return (
-      <div className="py-16 text-center text-[#737373] text-[14px]">
-        Loading live resort metrics from database...
-      </div>
-    );
-  }
-
-  if (!data) {
-    return (
-      <div className="py-12 text-center text-[#FF0008] text-[14px] font-medium">
-        Unable to load dashboard overview.
-      </div>
-    );
-  }
+export default function OverviewSection({ data, onNavigate }: OverviewSectionProps) {
+  const stats = data?.stats || {
+    totalBookings: 0,
+    upcomingBookings: 0,
+    confirmedBookings: 0,
+    pendingBookings: 0,
+    cancelledBookings: 0,
+    unavailableDates: 0,
+    newEnquiries: 0,
+    totalCustomers: 0,
+  };
+  const bookingChart = data?.bookingChart || [];
+  const availabilitySummary = data?.availabilitySummary || [];
+  const recentBookings = data?.recentBookings || [];
+  const latestEnquiries = data?.latestEnquiries || [];
+  const recentActivity = data?.recentActivity || [];
+  const upcomingReservations = data?.upcomingReservations || [];
 
   const kpis: Array<{
     label: string;
-    value: number;
+    value: number | string;
     icon: React.ComponentType<{ className?: string }>;
     target: AdminNavigationTarget;
     tone: string;
@@ -69,7 +70,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
   }> = [
     {
       label: 'Total Bookings',
-      value: data.stats.totalBookings,
+      value: data ? stats.totalBookings : '—',
       icon: CalendarCheck,
       target: { tab: 'bookings', bookingFilter: { status: 'ALL', upcoming: false, sort: 'created_desc' } },
       tone: 'text-[#20242B]',
@@ -77,7 +78,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'Upcoming Bookings',
-      value: data.stats.upcomingBookings,
+      value: data ? stats.upcomingBookings : '—',
       icon: CalendarClock,
       target: { tab: 'bookings', bookingFilter: { status: 'ALL', upcoming: true, sort: 'date_asc' } },
       tone: 'text-[#253775]',
@@ -85,7 +86,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'Confirmed Bookings',
-      value: data.stats.confirmedBookings,
+      value: data ? stats.confirmedBookings : '—',
       icon: CheckCircle2,
       target: { tab: 'bookings', bookingFilter: { status: 'Confirmed', upcoming: false, sort: 'created_desc' } },
       tone: 'text-[#16A34A]',
@@ -93,7 +94,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'Pending Bookings',
-      value: data.stats.pendingBookings,
+      value: data ? stats.pendingBookings : '—',
       icon: Clock,
       target: { tab: 'bookings', bookingFilter: { status: 'Pending', upcoming: false, sort: 'created_desc' } },
       tone: 'text-[#D97706]',
@@ -101,7 +102,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'Cancelled Bookings',
-      value: data.stats.cancelledBookings,
+      value: data ? stats.cancelledBookings : '—',
       icon: XCircle,
       target: { tab: 'bookings', bookingFilter: { status: 'Cancelled', upcoming: false, sort: 'created_desc' } },
       tone: 'text-[#FF0008]',
@@ -109,7 +110,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'Unavailable Dates',
-      value: data.stats.unavailableDates,
+      value: data ? stats.unavailableDates : '—',
       icon: Ban,
       target: { tab: 'availability', availabilityFilter: { focusUnavailable: true } },
       tone: 'text-[#FF0008]',
@@ -117,7 +118,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'New Enquiries',
-      value: data.stats.newEnquiries,
+      value: data ? stats.newEnquiries : '—',
       icon: MessageSquareDot,
       target: { tab: 'enquiries', enquiryFilter: { status: 'New' } },
       tone: 'text-[#D97706]',
@@ -125,7 +126,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
     {
       label: 'Total Customers',
-      value: data.stats.totalCustomers,
+      value: data ? stats.totalCustomers : '—',
       icon: Users,
       target: { tab: 'customers' },
       tone: 'text-[#20242B]',
@@ -133,7 +134,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
     },
   ];
 
-  const maxChartTotal = Math.max(1, ...data.bookingChart.map((c) => c.total));
+  const maxChartTotal = Math.max(1, ...bookingChart.map((c) => c.total));
 
   return (
     <div className="space-y-6 text-[14px]">
@@ -190,13 +191,13 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             </div>
           </div>
 
-          {data.bookingChart.length === 0 ? (
+          {bookingChart.length === 0 ? (
             <p className="text-[14px] text-[#737373] py-12 text-center">
               No booking records available yet.
             </p>
           ) : (
             <div className="relative flex items-end gap-3 sm:gap-4 h-[196px] pt-6 pb-2 border-t border-dashed border-[#E5E5E5] overflow-x-auto">
-              {data.bookingChart.map((bar) => {
+              {bookingChart.map((bar) => {
                 const confirmedH = Math.round((bar.confirmed / maxChartTotal) * 130);
                 const pendingH = Math.round((bar.pending / maxChartTotal) * 130);
                 const cancelledH = Math.round((bar.cancelled / maxChartTotal) * 130);
@@ -244,7 +245,7 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             </div>
 
             <div className="grid grid-cols-7 gap-1 sm:gap-2">
-              {data.availabilitySummary.map((day) => {
+              {availabilitySummary.map((day) => {
                 const dayNum = day.date.slice(8, 10);
                 const stateStyle =
                   day.state === 'booked'
@@ -343,14 +344,14 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
                 </tr>
               </thead>
               <tbody>
-                {data.recentBookings.length === 0 ? (
+                {recentBookings.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-6 text-center text-[#737373]">
                       No bookings found.
                     </td>
                   </tr>
                 ) : (
-                  data.recentBookings.map((b) => (
+                  recentBookings.map((b) => (
                     <tr
                       key={b.bookingRef}
                       onClick={() =>
@@ -397,10 +398,10 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             </button>
           </div>
           <div className="space-y-2.5">
-            {data.latestEnquiries.length === 0 ? (
+            {latestEnquiries.length === 0 ? (
               <p className="text-[14px] text-[#737373] py-6 text-center">No enquiries yet.</p>
             ) : (
-              data.latestEnquiries.slice(0, 5).map((enq) => (
+              latestEnquiries.slice(0, 5).map((enq) => (
                 <div
                   key={enq._id}
                   className="p-3 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] hover:bg-[#F5F5F5]/70 transition-colors flex items-start justify-between gap-3"
@@ -431,13 +432,13 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
           <h2 className="text-[18px] font-semibold text-[#20242B] mb-4">
             Upcoming Reservations
           </h2>
-          {data.upcomingReservations.length === 0 ? (
+          {upcomingReservations.length === 0 ? (
             <p className="text-[14px] text-[#737373] py-6 text-center">
               No upcoming reservations scheduled.
             </p>
           ) : (
             <div className="space-y-2.5">
-              {data.upcomingReservations.map((b) => (
+              {upcomingReservations.map((b) => (
                 <button
                   key={b.bookingRef}
                   type="button"
@@ -481,10 +482,10 @@ export default function OverviewSection({ data, loading, onNavigate }: OverviewS
             </button>
           </div>
           <div className="space-y-2 max-h-[290px] overflow-y-auto pr-1">
-            {data.recentActivity.length === 0 ? (
+            {recentActivity.length === 0 ? (
               <p className="text-[14px] text-[#737373] py-6 text-center">No recent activity.</p>
             ) : (
-              data.recentActivity.map((log) => (
+              recentActivity.map((log) => (
                 <div
                   key={log.logId}
                   className="py-2.5 border-b border-[#E5E5E5] last:border-b-0 flex items-start justify-between gap-3 text-[13px]"

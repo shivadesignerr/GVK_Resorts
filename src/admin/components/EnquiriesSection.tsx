@@ -10,10 +10,40 @@ import {
   SlidersHorizontal,
   Mail,
 } from 'lucide-react';
-import { adminFetch, formatDateTimeIST, formatShortDate } from '../api';
+import { adminFetch, formatDateTimeIST, formatShortDate, getCachedAdminData } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import AdminSelect from './AdminSelect';
 import type { EnquiriesFilterPreset, EnquiryRecord, EnquiryStatus, EnquiryType } from '../types';
+
+function filterEnquiriesFromCache(
+  statusFilter: string,
+  typeFilter: string,
+  searchQ: string
+): EnquiryRecord[] {
+  const params = new URLSearchParams();
+  if (searchQ.trim()) params.set('q', searchQ.trim());
+  if (typeFilter !== 'ALL') params.set('enquiryType', typeFilter);
+  if (statusFilter !== 'ALL') params.set('status', statusFilter);
+  const exact = getCachedAdminData<{ ok: boolean; enquiries: EnquiryRecord[] }>(
+    `/api/admin/enquiries?${params.toString()}`
+  );
+  if (exact?.enquiries) return exact.enquiries;
+
+  const base = getCachedAdminData<{ ok: boolean; enquiries: EnquiryRecord[] }>(
+    '/api/admin/enquiries?'
+  );
+  if (!base?.enquiries) return [];
+  const q = searchQ.trim().toLowerCase();
+  return base.enquiries.filter((e) => {
+    if (statusFilter !== 'ALL' && e.status !== statusFilter) return false;
+    if (typeFilter !== 'ALL' && (e.enquiryType || 'General Enquiry') !== typeFilter) return false;
+    if (q) {
+      const hay = `${e.fullName || ''} ${e.phone || ''} ${e.email || ''} ${e.enquiryRef || ''} ${e.message || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
 
 interface EnquiriesSectionProps {
   onNewCountChange?: (count: number) => void;
@@ -53,13 +83,13 @@ export default function EnquiriesSection({
   refreshTrigger = 0,
   filterPreset,
 }: EnquiriesSectionProps) {
-  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
   const [searchQ, setSearchQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<string>(filterPreset?.status || 'ALL');
+  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>(() =>
+    filterEnquiriesFromCache(filterPreset?.status || 'ALL', 'ALL', '')
+  );
+  const [error, setError] = useState('');
   const pinnedUpdatedRef = useRef<Map<string, EnquiryRecord>>(new Map());
 
   const [selectedEnq, setSelectedEnq] = useState<EnquiryRecord | null>(null);
@@ -74,6 +104,10 @@ export default function EnquiriesSection({
 
   const loadEnquiries = useCallback(async () => {
     setError('');
+    const cachedList = filterEnquiriesFromCache(statusFilter, typeFilter, searchQ);
+    if (cachedList.length > 0 || getCachedAdminData('/api/admin/enquiries?')) {
+      setEnquiries(cachedList);
+    }
     try {
       const params = new URLSearchParams();
       if (searchQ.trim()) params.set('q', searchQ.trim());
@@ -100,8 +134,6 @@ export default function EnquiriesSection({
       if (onNewCountChange) onNewCountChange(data.newCount || 0);
     } catch (err: any) {
       setError(err?.message || 'Failed to load enquiries.');
-    } finally {
-      setLoading(false);
     }
   }, [searchQ, typeFilter, statusFilter, onNewCountChange]);
 
@@ -297,13 +329,7 @@ export default function EnquiriesSection({
               </tr>
             </thead>
             <tbody>
-              {loading && enquiries.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#737373]">
-                    Loading enquiries...
-                  </td>
-                </tr>
-              ) : enquiries.length === 0 ? (
+              {enquiries.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737373]">
                     No enquiries match the selected filters.

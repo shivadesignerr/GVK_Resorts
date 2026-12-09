@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Shield } from 'lucide-react';
-import { adminFetch, formatDateTimeIST } from '../api';
+import { adminFetch, formatDateTimeIST, getCachedAdminData } from '../api';
 import AdminSelect from './AdminSelect';
 import type { ActivityLogRecord } from '../types';
 
@@ -28,35 +28,29 @@ function summarizeValue(val: any): string {
 }
 
 export default function ActivityLogSection({ refreshTrigger }: { refreshTrigger?: number }) {
-  const [logs, setLogs] = useState<ActivityLogRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedInit = getCachedAdminData<{ ok: boolean; logs: ActivityLogRecord[] }>(
+    '/api/admin/activity-logs?limit=150'
+  );
+  const [logs, setLogs] = useState<ActivityLogRecord[]>(() => cachedInit?.logs || []);
   const [category, setCategory] = useState('ALL');
   const [searchQ, setSearchQ] = useState('');
 
-  const loadLogs = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const params = new URLSearchParams({ limit: '150' });
-      if (category !== 'ALL') params.set('category', category);
-      if (searchQ.trim()) params.set('q', searchQ.trim());
-      const data = await adminFetch<{ ok: boolean; logs: ActivityLogRecord[] }>(
-        `/api/admin/activity-logs?${params.toString()}`
-      );
-      setLogs(data.logs || []);
-    } finally {
-      if (!silent) setLoading(false);
+  const loadLogs = useCallback(async () => {
+    const params = new URLSearchParams({ limit: '150' });
+    if (category !== 'ALL') params.set('category', category);
+    if (searchQ.trim()) params.set('q', searchQ.trim());
+    const url = `/api/admin/activity-logs?${params.toString()}`;
+    const cached = getCachedAdminData<{ ok: boolean; logs: ActivityLogRecord[] }>(url);
+    if (cached?.logs) {
+      setLogs(cached.logs);
     }
+    const data = await adminFetch<{ ok: boolean; logs: ActivityLogRecord[] }>(url);
+    setLogs(data.logs || []);
   }, [category, searchQ]);
 
   useEffect(() => {
-    loadLogs(false);
-  }, [loadLogs]);
-
-  useEffect(() => {
-    if (refreshTrigger) {
-      loadLogs(true);
-    }
-  }, [refreshTrigger, loadLogs]);
+    void loadLogs();
+  }, [loadLogs, refreshTrigger]);
 
   return (
     <div className="space-y-4 text-[14px]">
@@ -108,13 +102,7 @@ export default function ActivityLogSection({ refreshTrigger }: { refreshTrigger?
               </tr>
             </thead>
             <tbody>
-              {loading && logs.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#737373]">
-                    Loading audit logs...
-                  </td>
-                </tr>
-              ) : logs.length === 0 ? (
+              {logs.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737373]">
                     No audit records found.

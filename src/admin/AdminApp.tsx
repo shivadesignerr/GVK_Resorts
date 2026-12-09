@@ -14,7 +14,14 @@ import {
   RefreshCw,
   ArrowLeft,
 } from 'lucide-react';
-import { adminFetch, setAdminCsrfToken, setOnUnauthorizedHandler } from './api';
+import {
+  adminFetch,
+  clearAdminCache,
+  getCachedAdminData,
+  prefetchAdminWorkspace,
+  setAdminCsrfToken,
+  setOnUnauthorizedHandler,
+} from './api';
 import AdminLogin from './AdminLogin';
 import OverviewSection from './components/OverviewSection';
 import BookingsSection from './components/BookingsSection';
@@ -125,7 +132,9 @@ export default function AdminApp() {
   const requestKeyRef = useRef(1);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [overviewData, setOverviewData] = useState<OverviewPayload | null>(null);
+  const [overviewData, setOverviewData] = useState<OverviewPayload | null>(() =>
+    getCachedAdminData<OverviewPayload & { ok: boolean }>('/api/admin/overview')
+  );
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [newEnquiryCount, setNewEnquiryCount] = useState(0);
   const [enquiryRefreshTrigger, setEnquiryRefreshTrigger] = useState(0);
@@ -296,7 +305,8 @@ export default function AdminApp() {
 
   useEffect(() => {
     if (admin) {
-      fetchOverview(false);
+      fetchOverview(Boolean(overviewData));
+      void prefetchAdminWorkspace();
     }
   }, [admin, fetchOverview]);
 
@@ -328,6 +338,7 @@ export default function AdminApp() {
       // Clear local state regardless
     } finally {
       setAdminCsrfToken('');
+      clearAdminCache();
       historySeededRef.current = false;
       window.history.replaceState(null, '', '/admin');
       setAdmin(null);

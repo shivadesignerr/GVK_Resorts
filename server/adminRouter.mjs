@@ -45,7 +45,13 @@ import {
   writeActivityLog,
 } from './domainService.mjs';
 import { validateEmail, validatePhoneNumber } from './validation.mjs';
-import { invalidateEmailConfigCache, resolveEmailConfig, sendBookingEmailAlert, sendTestEmailAlert } from './emailService.mjs';
+import {
+  invalidateEmailConfigCache,
+  resolveEmailConfig,
+  sendBookingEmailAlert,
+  sendCustomerBookingCancellationEmail,
+  sendTestEmailAlert,
+} from './emailService.mjs';
 
 function sendJson(res, statusCode, data) {
   res.statusCode = statusCode;
@@ -581,6 +587,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       const nowIso = new Date().toISOString();
       const patch = { updatedAt: nowIso };
       const logsToWrite = [];
+      let cancellationEmailContext = null;
 
       // 1. Permitted booking status update or cancellation
       if (body.bookingStatus !== undefined) {
@@ -653,6 +660,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
             }
 
             const released = await releaseBookingDates(existing.bookingRef, adminName);
+            cancellationEmailContext = { reason };
             logsToWrite.push({
               action: 'Booking Cancelled',
               category: 'booking',
@@ -844,16 +852,38 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         });
       }
 
-      await bookingsCol.updateOne({ _id: existingRaw._id }, { $set: patch });
+      let cancellationEmail = null;
+      const emailPromise = cancellationEmailContext
+        ? sendCustomerBookingCancellationEmail(
+            { ...existing, ...patch },
+            { reason: cancellationEmailContext.reason, cancelledBy: adminName }
+          )
+            .then((mailRes) => {
+              cancellationEmail = {
+                sent: Boolean(mailRes?.ok),
+                recipient: mailRes?.recipient || existing.email || '',
+                error: mailRes?.ok ? undefined : mailRes?.error || 'Could not send email.',
+              };
+            })
+            .catch((err) => {
+              cancellationEmail = {
+                sent: false,
+                recipient: existing.email || '',
+                error: err?.message || 'Email dispatch error.',
+              };
+            })
+        : Promise.resolve();
 
-      for (const l of logsToWrite) {
-        await writeActivityLog({ ...l, adminUsername: adminName, ip });
-      }
+      await Promise.all([
+        bookingsCol.updateOne({ _id: existingRaw._id }, { $set: patch }),
+        emailPromise,
+        ...logsToWrite.map((l) => writeActivityLog({ ...l, adminUsername: adminName, ip })),
+      ]);
 
-      const updatedRaw = await bookingsCol.findOne({ _id: existingRaw._id });
       return sendJson(res, 200, {
         ok: true,
-        booking: normalizeBookingRecord(updatedRaw),
+        booking: normalizeBookingRecord({ ...existingRaw, ...patch }),
+        ...(cancellationEmail ? { cancellationEmail } : {}),
       });
     }
   }

@@ -209,13 +209,24 @@ export default function AvailabilitySection({
     setError('');
     setFeedback('');
     try {
-      await adminFetch(`/api/admin/bookings/${encodeURIComponent(bookingRef)}`, {
+      const res = await adminFetch<{
+        ok: boolean;
+        cancellationEmail?: { sent?: boolean; recipient?: string; error?: string };
+      }>(`/api/admin/bookings/${encodeURIComponent(bookingRef)}`, {
         method: 'PATCH',
         body: JSON.stringify({ bookingStatus, ...extraPayload }),
       });
       setShowBookingCancelBox(false);
       setBookingCancelReason('');
-      setFeedback(`Booking ${bookingRef} updated to ${bookingStatus}.`);
+      const emailNote =
+        bookingStatus === 'Cancelled'
+          ? res.cancellationEmail?.sent
+            ? ` Cancellation & refund email sent to ${res.cancellationEmail.recipient}.`
+            : res.cancellationEmail?.error
+            ? ` (Customer email skipped: ${res.cancellationEmail.error})`
+            : ''
+          : '';
+      setFeedback(`Booking ${bookingRef} updated to ${bookingStatus}.${emailNote}`);
       // Optimistically update calendar state right away without blanking the grid
       setDays((prev) =>
         prev.map((d) => {

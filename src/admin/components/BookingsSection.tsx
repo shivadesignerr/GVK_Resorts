@@ -323,14 +323,23 @@ export default function BookingsSection({
     setDetailError('');
     setDetailFeedback('');
     try {
-      const res = await adminFetch<{ ok: boolean; booking?: BookingRecord }>(
-        `/api/admin/bookings/${encodeURIComponent(detailBooking.bookingRef)}`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify(payload),
-        }
-      );
-      setDetailFeedback(successMsg);
+      const res = await adminFetch<{
+        ok: boolean;
+        booking?: BookingRecord;
+        cancellationEmail?: { sent?: boolean; recipient?: string; error?: string };
+      }>(`/api/admin/bookings/${encodeURIComponent(detailBooking.bookingRef)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      const emailSuffix =
+        payload.bookingStatus === 'Cancelled'
+          ? res.cancellationEmail?.sent
+            ? ` Refund email sent to ${res.cancellationEmail.recipient}.`
+            : res.cancellationEmail?.error
+            ? ` (Customer email not sent: ${res.cancellationEmail.error})`
+            : ''
+          : '';
+      setDetailFeedback(`${successMsg}${emailSuffix}`);
       if (res.booking) {
         setDetailBooking(res.booking);
         setNextStatus(res.booking.bookingStatus);

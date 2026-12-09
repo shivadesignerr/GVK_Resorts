@@ -570,6 +570,167 @@ Reply Email: ${email}
   });
 }
 
+export async function sendCustomerBookingCancellationEmail(
+  booking,
+  { reason = '', cancelledBy = 'GVK Resorts Team' } = {}
+) {
+  const customerEmail = String(booking.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    return { ok: false, skipped: true, recipient: customerEmail, error: 'No valid customer email address on booking.' };
+  }
+
+  const cfg = await resolveEmailConfig();
+  const resortReplyEmail = (cfg.alertEmail || DEFAULT_ALERT_EMAIL).trim();
+  const guestName = booking.guestName || 'Guest';
+  const bookingRef = booking.bookingRef || 'GVK-BOOKING';
+  const experienceTitle = booking.experienceTitle || booking.experienceId || 'Resort Stay';
+  const formattedDate = booking.formattedDate || booking.date || 'N/A';
+  const duration = booking.duration || 'Full Day';
+  const guestCount = Number(booking.guestCount) || 1;
+  const amountPaidNum = Number(booking.amountPaid) || 0;
+  const amountPaidFormatted = amountPaidNum.toLocaleString('en-IN');
+  const cancelReason = String(reason || booking.cancellationReason || 'Operational / Schedule Change').trim();
+  const cancelledAtStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+  const refundIntroText =
+    amountPaidNum > 0
+      ? `To process your money refund of INR ${amountPaidFormatted}, please reply to this email (or WhatsApp +91 63028 48001) with your bank account details:
+  1. Account Holder Name
+  2. Bank Name & Branch
+  3. Bank Account Number
+  4. IFSC Code
+  5. Optional UPI ID / Registered Mobile Number`
+      : `No online payment was collected for this reservation. If you have any questions, feel free to reply to this email or call +91 63028 48001.`;
+
+  const plainText = `Dear ${guestName},
+
+We regret to inform you that your booking at GVK Resorts (${bookingRef}) has been cancelled.
+
+Cancellation Reason:
+"${cancelReason}"
+
+Booking Details:
+• Booking Reference: ${bookingRef}
+• Experience:        ${experienceTitle}
+• Stay Dates:        ${formattedDate} (${duration})
+• Guests:            ${guestCount}
+• Amount Paid:       ₹${amountPaidFormatted}
+• Cancelled On:      ${cancelledAtStr} (IST)
+
+Refund Instructions:
+${refundIntroText}
+
+Reply Email: ${resortReplyEmail}
+Resort Helpline / WhatsApp: +91 63028 48001
+
+Thank you for understanding,
+${cancelledBy} — GVK Resorts`;
+
+  const mailtoSubject = encodeURIComponent(`Bank Details for Refund - Booking ${bookingRef}`);
+  const mailtoBody = encodeURIComponent(
+    `Hello GVK Resorts,\n\nPlease find my bank account details for the refund of cancelled booking ${bookingRef}:\n\n1. Account Holder Name: \n2. Bank Name & Branch: \n3. Account Number: \n4. IFSC Code: \n5. UPI ID (Optional): \n\nGuest Name: ${guestName}\nPhone: ${booking.phone || ''}`
+  );
+  const waText = encodeURIComponent(
+    `Hello GVK Resorts, sharing my bank account details for the refund of cancelled booking ${bookingRef} (${guestName}).`
+  );
+
+  const refundHtmlBlock =
+    amountPaidNum > 0
+      ? `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:16px;margin:18px 0;">
+          <div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:6px;">Action Required for Money Refund (₹${escapeHtml(amountPaidFormatted)})</div>
+          <p style="margin:0 0 10px 0;font-size:13.5px;color:#4b5563;line-height:1.55;">
+            Please send your bank account details by replying to this email so our accounts team can transfer your refund:
+          </p>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#20242b;line-height:1.7;">
+            <li><strong>Account Holder Name</strong></li>
+            <li><strong>Bank Name &amp; Branch</strong></li>
+            <li><strong>Bank Account Number</strong></li>
+            <li><strong>IFSC Code</strong></li>
+            <li><strong>UPI ID</strong> (Optional)</li>
+          </ul>
+          <div style="margin-top:14px;">
+            <a href="mailto:${escapeHtml(resortReplyEmail)}?subject=${mailtoSubject}&amp;body=${mailtoBody}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#253775;color:#ffffff !important;font-size:13px;font-weight:600;text-decoration:none;margin-right:8px;margin-bottom:8px;">Send Bank Details via Email</a>
+            <a href="https://wa.me/916302848001?text=${waText}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#16a34a;color:#ffffff !important;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:8px;">Send on WhatsApp</a>
+          </div>
+        </div>`
+      : `<div style="background:#f5f5f5;border:1px solid #e5e5e5;border-radius:8px;padding:14px 16px;margin:18px 0;font-size:13.5px;color:#4b5563;line-height:1.5;">
+          No payment was collected for this booking. If you have any questions or would like to reschedule, please contact us at <strong>+91 63028 48001</strong>.
+        </div>`;
+
+  const htmlContent = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 24px 12px; color: #20242b; }
+    .container { max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
+    .header { background: #20242b; color: #ffffff; padding: 24px; text-align: center; border-bottom: 4px solid #dc2626; }
+    .header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 600; color: #ffffff; }
+    .header p { margin: 0; font-size: 12px; color: #fca5a5; text-transform: uppercase; letter-spacing: 0.08em; }
+    .content { padding: 24px; }
+    .reason-box { background: #fff5f5; border-left: 4px solid #dc2626; padding: 14px 16px; border-radius: 6px; margin: 16px 0; }
+    .info-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .info-table td { padding: 8px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
+    .info-table .label { font-weight: 600; color: #737373; width: 165px; }
+    .info-table .value { color: #20242b; }
+    .footer { background: #f5f5f5; border-top: 1px solid #e5e5e5; padding: 14px 24px; text-align: center; font-size: 12px; color: #737373; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>GVK RESORTS</h1>
+      <p>Booking Cancellation &amp; Refund Notice</p>
+    </div>
+    <div class="content">
+      <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">Dear <strong>${escapeHtml(guestName)}</strong>,</p>
+      <p style="margin:0 0 14px 0;font-size:14px;color:#4b5563;line-height:1.6;">
+        We regret to inform you that your reservation (<strong style="color:#20242b;">${escapeHtml(bookingRef)}</strong>) at GVK Resorts has been cancelled due to the reason mentioned below.
+      </p>
+
+      <div class="reason-box">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#dc2626;letter-spacing:0.04em;margin-bottom:4px;">Reason for Cancellation</div>
+        <div style="font-size:14px;color:#20242b;font-weight:500;line-height:1.5;">${escapeHtml(cancelReason)}</div>
+      </div>
+
+      ${refundHtmlBlock}
+
+      <table class="info-table">
+        <tr><td class="label">Booking Reference</td><td class="value"><strong style="font-family:monospace;color:#253775;">${escapeHtml(bookingRef)}</strong></td></tr>
+        <tr><td class="label">Experience</td><td class="value">${escapeHtml(experienceTitle)}</td></tr>
+        <tr><td class="label">Stay Dates</td><td class="value">${escapeHtml(formattedDate)} (${escapeHtml(duration)})</td></tr>
+        <tr><td class="label">Guests</td><td class="value">${escapeHtml(guestCount)} Guests</td></tr>
+        <tr><td class="label">Amount Paid</td><td class="value"><strong>₹${escapeHtml(amountPaidFormatted)}</strong></td></tr>
+        <tr><td class="label">Booking Status</td><td class="value" style="color:#dc2626;font-weight:600;">Cancelled</td></tr>
+        <tr><td class="label">Cancelled At (IST)</td><td class="value">${escapeHtml(cancelledAtStr)}</td></tr>
+      </table>
+    </div>
+    <div class="footer">GVK Resorts • Helpline: +91 63028 48001 • Email: ${escapeHtml(resortReplyEmail)}</div>
+  </div>
+</body>
+</html>`;
+
+  return await dispatchEmail({
+    to: customerEmail,
+    force: true,
+    subject: `Booking Cancelled (${bookingRef}) — Refund & Reason Details | GVK Resorts`,
+    text: plainText,
+    html: htmlContent,
+    replyTo: resortReplyEmail,
+    formData: {
+      Type: 'Booking Cancellation Notice to Customer',
+      Booking_Reference: bookingRef,
+      Guest_Name: guestName,
+      Customer_Email: customerEmail,
+      Cancellation_Reason: cancelReason,
+      Amount_Paid: `₹${amountPaidFormatted}`,
+      Refund_Action_Required: amountPaidNum > 0 ? 'Send Bank Account Details for Money Refund' : 'None',
+      Reply_To_Resort_Email: resortReplyEmail,
+      Cancelled_At_IST: cancelledAtStr,
+    },
+  });
+}
+
 export async function sendTestEmailAlert(targetEmail) {
   const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
   const recipient = (targetEmail || (await resolveEmailConfig()).alertEmail || DEFAULT_ALERT_EMAIL).trim();

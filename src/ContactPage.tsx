@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
@@ -46,6 +46,11 @@ export default function ContactPage() {
     setEmail(e.target.value.trim());
   };
 
+  // Pre-warm API and MongoDB connection as soon as user lands on /contact
+  useEffect(() => {
+    void fetch("/api/health", { method: "GET", cache: "no-store" }).catch(() => {});
+  }, []);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isFormValid || isSubmitting) {
@@ -53,28 +58,56 @@ export default function ContactPage() {
       return;
     }
 
+    const payload = {
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      enquiryType,
+      message: message.trim(),
+    };
+
     setIsSubmitting(true);
     setSubmitError("");
-    try {
+
+    const defaultThankYou = "We've successfully received your enquiry. We'll get back to you shortly.";
+    let shownEarly = false;
+
+    const resetFormToSuccess = (msg?: string) => {
+      setFormStatus(msg || defaultThankYou);
+      setFullName("");
+      setPhone("");
+      setEmail("");
+      setEnquiryType("General Enquiry");
+      setMessage("");
+      setTouched({ fullName: false, phone: false, email: false, message: false });
+      setIsSubmitting(false);
+    };
+
+    const restoreFormOnError = (errMsg: string) => {
+      setFormStatus("");
+      setFullName(payload.fullName);
+      setPhone(payload.phone);
+      setEmail(payload.email);
+      setEnquiryType(payload.enquiryType);
+      setMessage(payload.message);
+      setSubmitError(errMsg);
+      setIsSubmitting(false);
+    };
+
+    const savePromise = (async () => {
       const res = await fetch("/api/contact", {
         method: "POST",
+        keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-          enquiryType,
-          message: message.trim(),
-          deferEmail: true,
-        }),
+        body: JSON.stringify({ ...payload, deferEmail: true }),
       });
       const data = await res.json().catch(() => null);
-
       if (!res.ok || !data?.ok) {
-        setSubmitError(data?.error || "Could not submit your enquiry right now. Please try again or call +91 63028 48001.");
-        return;
+        return {
+          ok: false as const,
+          error: data?.error || "Could not submit your enquiry right now. Please try again or call +91 63028 48001.",
+        };
       }
-
       if (data?.enquiry?.enquiryRef) {
         void fetch("/api/contact/notify", {
           method: "POST",
@@ -83,23 +116,48 @@ export default function ContactPage() {
           body: JSON.stringify({ enquiryRef: data.enquiry.enquiryRef }),
         }).catch(() => {});
       }
+      return { ok: true as const, message: data?.message as string | undefined };
+    })();
 
-      if (data && data.message) {
-        setFormStatus(data.message);
-      } else {
-        setFormStatus("We've successfully received your enquiry. We'll get back to you shortly.");
+    const raceResult = await Promise.race([
+      savePromise
+        .then((result) => ({ done: true as const, result }))
+        .catch(() => ({
+          done: true as const,
+          result: {
+            ok: false as const,
+            error: "Network or server error while saving your enquiry. Please try again or call +91 63028 48001.",
+          },
+        })),
+      new Promise<{ done: false }>((resolve) => window.setTimeout(() => resolve({ done: false }), 200)),
+    ]);
+
+    if (raceResult.done) {
+      if (!raceResult.result.ok) {
+        restoreFormOnError(raceResult.result.error);
+        return;
       }
-      setFullName("");
-      setPhone("");
-      setEmail("");
-      setEnquiryType("General Enquiry");
-      setMessage("");
-      setTouched({ fullName: false, phone: false, email: false, message: false });
-    } catch {
-      setSubmitError("Network or server error while saving your enquiry. Please try again or call +91 63028 48001.");
-    } finally {
-      setIsSubmitting(false);
+      resetFormToSuccess(raceResult.result.message);
+      return;
     }
+
+    // If backend is warming up (>200ms), show Thank You immediately while save + email finish in background
+    shownEarly = true;
+    resetFormToSuccess(defaultThankYou);
+
+    savePromise
+      .then((result) => {
+        if (!result.ok && shownEarly) {
+          restoreFormOnError(result.error);
+        }
+      })
+      .catch(() => {
+        if (shownEarly) {
+          restoreFormOnError(
+            "Network or server error while saving your enquiry. Please try again or call +91 63028 48001."
+          );
+        }
+      });
   }
 
   const contactChannels = [

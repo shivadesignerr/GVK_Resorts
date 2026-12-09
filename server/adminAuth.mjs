@@ -234,6 +234,18 @@ export async function loginAdmin(req, res, { username, password }) {
   };
 }
 
+const AUTH_CACHE_TTL_MS = 10000;
+const LAST_ACTIVE_TOUCH_INTERVAL_MS = 60000;
+const authSessionCache = new Map();
+
+function invalidateAuthCache(tokenHash) {
+  if (tokenHash) {
+    authSessionCache.delete(tokenHash);
+  } else {
+    authSessionCache.clear();
+  }
+}
+
 export async function authenticateAdminRequest(req, res, { requireCsrf = false } = {}) {
   const cookies = parseCookies(req);
   const rawToken = cookies[SESSION_COOKIE_NAME];
@@ -242,19 +254,33 @@ export async function authenticateAdminRequest(req, res, { requireCsrf = false }
   }
 
   const tokenHash = hashToken(rawToken);
-  const sessionsCol = getAdminSessionsCollection();
-  const session = await sessionsCol.findOne({ tokenHash });
-  if (!session) {
-    clearSessionCookie(req, res);
-    return { ok: false, status: 401, error: 'Session invalid or expired.' };
+  const now = Date.now();
+  const cached = authSessionCache.get(tokenHash);
+
+  let session = null;
+  let admin = null;
+  let fromCache = false;
+
+  if (cached && now - cached.cachedAt < AUTH_CACHE_TTL_MS) {
+    session = cached.session;
+    admin = cached.admin;
+    fromCache = true;
+  } else {
+    const sessionsCol = getAdminSessionsCollection();
+    session = await sessionsCol.findOne({ tokenHash });
+    if (!session) {
+      authSessionCache.delete(tokenHash);
+      clearSessionCookie(req, res);
+      return { ok: false, status: 401, error: 'Session invalid or expired.' };
+    }
   }
 
-  const now = Date.now();
   const expiresMs = new Date(session.expiresAt).getTime();
-  const lastActiveMs = new Date(session.lastActiveAt).getTime();
+  const lastActiveMs = fromCache ? cached.lastActiveMs : new Date(session.lastActiveAt).getTime();
 
   if (now > expiresMs || now - lastActiveMs > SESSION_INACTIVITY_MS) {
-    await sessionsCol.deleteOne({ tokenHash });
+    authSessionCache.delete(tokenHash);
+    void getAdminSessionsCollection().deleteOne({ tokenHash }).catch(() => {});
     clearSessionCookie(req, res);
     return { ok: false, status: 401, error: 'Session expired due to inactivity. Please log in again.' };
   }
@@ -269,16 +295,31 @@ export async function authenticateAdminRequest(req, res, { requireCsrf = false }
     }
   }
 
-  const adminUsersCol = getAdminUsersCollection();
-  const admin = await adminUsersCol.findOne({ adminId: session.adminId });
   if (!admin) {
-    await sessionsCol.deleteOne({ tokenHash });
-    clearSessionCookie(req, res);
-    return { ok: false, status: 401, error: 'Administrator account not found.' };
+    const adminUsersCol = getAdminUsersCollection();
+    admin = await adminUsersCol.findOne({ adminId: session.adminId });
+    if (!admin) {
+      authSessionCache.delete(tokenHash);
+      void getAdminSessionsCollection().deleteOne({ tokenHash }).catch(() => {});
+      clearSessionCookie(req, res);
+      return { ok: false, status: 401, error: 'Administrator account not found.' };
+    }
   }
 
   const nowIso = new Date(now).toISOString();
-  await sessionsCol.updateOne({ tokenHash }, { $set: { lastActiveAt: nowIso } });
+  if (now - lastActiveMs >= LAST_ACTIVE_TOUCH_INTERVAL_MS) {
+    void getAdminSessionsCollection()
+      .updateOne({ tokenHash }, { $set: { lastActiveAt: nowIso } })
+      .catch(() => {});
+  }
+
+  if (authSessionCache.size > 30) authSessionCache.clear();
+  authSessionCache.set(tokenHash, {
+    session,
+    admin,
+    lastActiveMs: now,
+    cachedAt: now,
+  });
 
   return {
     ok: true,
@@ -302,6 +343,7 @@ export async function logoutAdmin(req, res) {
   const ip = getClientIp(req);
   if (rawToken) {
     const tokenHash = hashToken(rawToken);
+    invalidateAuthCache(tokenHash);
     const sessionsCol = getAdminSessionsCollection();
     const session = await sessionsCol.findOne({ tokenHash });
     await sessionsCol.deleteOne({ tokenHash });
@@ -347,6 +389,7 @@ export async function changeAdminPassword(req, auth, { currentPassword, newPassw
   );
 
   // Invalidate all other active sessions for this admin
+  invalidateAuthCache();
   const sessionsCol = getAdminSessionsCollection();
   await sessionsCol.deleteMany({ adminId: admin.adminId, tokenHash: { $ne: auth.tokenHash } });
 
@@ -477,6 +520,7 @@ export async function confirmPasswordReset(req, { username, code, newPassword })
   );
 
   // Clear all active sessions on password reset
+  invalidateAuthCache();
   const sessionsCol = getAdminSessionsCollection();
   await sessionsCol.deleteMany({ adminId: admin.adminId });
   await clearLoginAttempts(ip, cleanUser.toLowerCase());

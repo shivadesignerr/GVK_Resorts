@@ -73,13 +73,21 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
     setSaving(true);
     setFeedback('');
     try {
-      await adminFetch(`/api/admin/customers/${encodeURIComponent(profile.customer.customerId)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ notes: editNotes }),
-      });
+      const res = await adminFetch<{ ok: boolean; customer?: CustomerRecord }>(
+        `/api/admin/customers/${encodeURIComponent(profile.customer.customerId)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ notes: editNotes }),
+        }
+      );
       setFeedback('Customer notes updated.');
-      await openProfile(profile.customer.customerId);
-      await loadCustomers();
+      if (res.customer) {
+        setProfile((prev) => (prev ? { ...prev, customer: res.customer! } : prev));
+        setCustomers((prev) =>
+          prev.map((c) => (c.customerId === res.customer!.customerId ? { ...c, notes: res.customer!.notes } : c))
+        );
+      }
+      void loadCustomers(true);
     } finally {
       setSaving(false);
     }
@@ -121,7 +129,7 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {loading && customers.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737373]">
                     Loading customer directory...

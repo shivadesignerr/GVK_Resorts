@@ -174,10 +174,10 @@ export default function BookingsSection({
     }
   }, [refreshTrigger, loadBookings]);
 
-  const openBookingDetail = useCallback(async (bookingRef: string) => {
-    setDetailLoading(true);
+  const openBookingDetail = useCallback(async (bookingRef: string, silent = false) => {
+    if (!silent) setDetailLoading(true);
     setDetailError('');
-    setDetailFeedback('');
+    if (!silent) setDetailFeedback('');
     setCancelReason('');
     setRefundAction('retain');
     setPartialRefundAmt('');
@@ -199,7 +199,7 @@ export default function BookingsSection({
     } catch (err: any) {
       setDetailError(err?.message || 'Failed to load booking details.');
     } finally {
-      setDetailLoading(false);
+      if (!silent) setDetailLoading(false);
     }
   }, []);
 
@@ -216,14 +216,24 @@ export default function BookingsSection({
     setDetailError('');
     setDetailFeedback('');
     try {
-      await adminFetch(`/api/admin/bookings/${encodeURIComponent(detailBooking.bookingRef)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(payload),
-      });
+      const res = await adminFetch<{ ok: boolean; booking?: BookingRecord }>(
+        `/api/admin/bookings/${encodeURIComponent(detailBooking.bookingRef)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        }
+      );
       setDetailFeedback(successMsg);
-      await openBookingDetail(detailBooking.bookingRef);
-      await loadBookings();
-      if (onDataChanged) onDataChanged();
+      if (res.booking) {
+        setDetailBooking(res.booking);
+        setNextStatus(res.booking.bookingStatus);
+        setBookings((prev) =>
+          prev.map((row) => (row.bookingRef === res.booking!.bookingRef ? res.booking! : row))
+        );
+      }
+      void openBookingDetail(detailBooking.bookingRef, true);
+      void loadBookings(true);
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
       setDetailError(err?.message || 'Failed to update booking.');
     } finally {
@@ -242,15 +252,37 @@ export default function BookingsSection({
     setUpdatingRowRef(booking.bookingRef);
     setError('');
     setRowFeedback('');
+    // Optimistically update status in table immediately
+    setBookings((prev) =>
+      prev.map((row) =>
+        row.bookingRef === booking.bookingRef ? { ...row, bookingStatus: targetStatus } : row
+      )
+    );
     try {
-      await adminFetch(`/api/admin/bookings/${encodeURIComponent(booking.bookingRef)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ bookingStatus: targetStatus }),
-      });
+      const res = await adminFetch<{ ok: boolean; booking?: BookingRecord }>(
+        `/api/admin/bookings/${encodeURIComponent(booking.bookingRef)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ bookingStatus: targetStatus }),
+        }
+      );
+      if (res.booking) {
+        setBookings((prev) =>
+          prev.map((row) => (row.bookingRef === booking.bookingRef ? res.booking! : row))
+        );
+      }
       setRowFeedback(`Booking ${booking.bookingRef} status updated to ${targetStatus}.`);
-      await loadBookings();
-      if (onDataChanged) onDataChanged();
+      void loadBookings(true);
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
+      // Roll back optimistic status change on failure
+      setBookings((prev) =>
+        prev.map((row) =>
+          row.bookingRef === booking.bookingRef
+            ? { ...row, bookingStatus: booking.bookingStatus }
+            : row
+        )
+      );
       setError(err?.message || 'Failed to update booking status.');
     } finally {
       setUpdatingRowRef('');
@@ -262,11 +294,15 @@ export default function BookingsSection({
     setManualError('');
     setCreatingManual(true);
     try {
-      await adminFetch('/api/admin/bookings', {
+      const res = await adminFetch<{ ok: boolean; booking?: BookingRecord }>('/api/admin/bookings', {
         method: 'POST',
         body: JSON.stringify(manualForm),
       });
       setShowManualModal(false);
+      if (res.booking) {
+        setBookings((prev) => [res.booking!, ...prev]);
+        setRowFeedback(`Manual booking ${res.booking.bookingRef} created.`);
+      }
       setManualForm({
         guestName: '',
         phone: '',
@@ -281,8 +317,8 @@ export default function BookingsSection({
         paymentMethod: 'cash',
         note: '',
       });
-      await loadBookings();
-      if (onDataChanged) onDataChanged();
+      void loadBookings(true);
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
       setManualError(err?.message || 'Could not create manual booking.');
     } finally {
@@ -486,7 +522,7 @@ export default function BookingsSection({
               </tr>
             </thead>
             <tbody className="align-middle">
-              {loading ? (
+              {loading && bookings.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-[#737373]">
                     Loading bookings...

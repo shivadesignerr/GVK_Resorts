@@ -27,14 +27,14 @@ function summarizeValue(val: any): string {
   }
 }
 
-export default function ActivityLogSection() {
+export default function ActivityLogSection({ refreshTrigger }: { refreshTrigger?: number }) {
   const [logs, setLogs] = useState<ActivityLogRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('ALL');
   const [searchQ, setSearchQ] = useState('');
 
-  const loadLogs = useCallback(async () => {
-    setLoading(true);
+  const loadLogs = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = new URLSearchParams({ limit: '150' });
       if (category !== 'ALL') params.set('category', category);
@@ -44,13 +44,19 @@ export default function ActivityLogSection() {
       );
       setLogs(data.logs || []);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [category, searchQ]);
 
   useEffect(() => {
-    loadLogs();
+    loadLogs(false);
   }, [loadLogs]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      loadLogs(true);
+    }
+  }, [refreshTrigger, loadLogs]);
 
   return (
     <div className="space-y-4 text-[14px]">
@@ -102,7 +108,7 @@ export default function ActivityLogSection() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {loading && logs.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737373]">
                     Loading audit logs...

@@ -262,11 +262,12 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     const next14Keys = expandDateRange(todayIST, 14);
     const currentMonthKey = todayIST.slice(0, 7);
     const nextMonthKey = addDaysToDateKey(todayIST, 28).slice(0, 7);
-    const cal1 = await getMonthCalendarData(currentMonthKey, { includeDetails: true });
-    const cal2 =
+    const [cal1, cal2] = await Promise.all([
+      getMonthCalendarData(currentMonthKey, { includeDetails: true }),
       nextMonthKey !== currentMonthKey
-        ? await getMonthCalendarData(nextMonthKey, { includeDetails: true })
-        : { days: [] };
+        ? getMonthCalendarData(nextMonthKey, { includeDetails: true })
+        : Promise.resolve({ days: [] }),
+    ]);
     const dayByDate = new Map([...cal1.days, ...cal2.days].map((d) => [d.date, d]));
     const availabilitySummary = next14Keys.map(
       (dk) => dayByDate.get(dk) || { date: dk, state: 'available', available: true, isPast: false }
@@ -921,7 +922,10 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
 
     if (targetStatus === 'available') {
       // Section 8 critical safeguard: NEVER mark a date occupied by an active booking as available!
-      const conflicts = await findOverlappingActiveBookings(dates);
+      const [conflicts, prevRows] = await Promise.all([
+        findOverlappingActiveBookings(dates),
+        availCol.find({ date: { $in: dates } }).toArray(),
+      ]);
       if (conflicts.length > 0) {
         const firstConflict = conflicts[0];
         return sendJson(res, 409, {
@@ -930,27 +934,28 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         });
       }
 
-      const prevRows = await availCol.find({ date: { $in: dates } }).toArray();
-      for (const d of dates) {
-        await availCol.updateOne(
-          { date: d },
-          {
-            $set: {
-              date: d,
-              status: 'available',
-              reason: '',
-              note: '',
-              bookingRef: '',
-              holdOrderId: '',
-              holdExpiresAt: '',
-              lockToken: '',
-              updatedBy: adminName,
-              updatedAt: nowIso,
+      await availCol.bulkWrite(
+        dates.map((d) => ({
+          updateOne: {
+            filter: { date: d },
+            update: {
+              $set: {
+                date: d,
+                status: 'available',
+                reason: '',
+                note: '',
+                bookingRef: '',
+                holdOrderId: '',
+                holdExpiresAt: '',
+                lockToken: '',
+                updatedBy: adminName,
+                updatedAt: nowIso,
+              },
             },
+            upsert: true,
           },
-          { upsert: true }
-        );
-      }
+        }))
+      );
 
       await writeActivityLog({
         action: dates.length > 1 ? 'Multiple Dates Restored to Available' : 'Date Marked Available',
@@ -978,7 +983,10 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         });
       }
 
-      const conflicts = await findOverlappingActiveBookings(dates);
+      const [conflicts, prevRows] = await Promise.all([
+        findOverlappingActiveBookings(dates),
+        availCol.find({ date: { $in: dates } }).toArray(),
+      ]);
       if (conflicts.length > 0) {
         return sendJson(res, 409, {
           ok: false,
@@ -986,27 +994,28 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         });
       }
 
-      const prevRows = await availCol.find({ date: { $in: dates } }).toArray();
-      for (const d of dates) {
-        await availCol.updateOne(
-          { date: d },
-          {
-            $set: {
-              date: d,
-              status: 'blocked',
-              reason,
-              note,
-              bookingRef: '',
-              holdOrderId: '',
-              holdExpiresAt: '',
-              lockToken: '',
-              updatedBy: adminName,
-              updatedAt: nowIso,
+      await availCol.bulkWrite(
+        dates.map((d) => ({
+          updateOne: {
+            filter: { date: d },
+            update: {
+              $set: {
+                date: d,
+                status: 'blocked',
+                reason,
+                note,
+                bookingRef: '',
+                holdOrderId: '',
+                holdExpiresAt: '',
+                lockToken: '',
+                updatedBy: adminName,
+                updatedAt: nowIso,
+              },
             },
+            upsert: true,
           },
-          { upsert: true }
-        );
-      }
+        }))
+      );
 
       await writeActivityLog({
         action: dates.length > 1 ? 'Date Range Blocked' : 'Date Marked Unavailable',
@@ -1154,8 +1163,10 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         });
       }
 
+      const notesCol = getInternalNotesCollection();
+      const dbOps = [enquiriesCol.updateOne({ _id: existing._id }, { $set: patch })];
+
       if (body.note && sanitizeText(body.note, 800)) {
-        const notesCol = getInternalNotesCollection();
         const noteDoc = {
           noteId: `NOTE-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
           entityType: 'enquiry',
@@ -1164,7 +1175,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
           authorUsername: adminName,
           createdAt: nowIso,
         };
-        await notesCol.insertOne(noteDoc);
+        dbOps.push(notesCol.insertOne(noteDoc));
         logs.push({
           action: 'Enquiry Internal Note Added',
           category: 'enquiry',
@@ -1174,12 +1185,11 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         });
       }
 
-      await enquiriesCol.updateOne({ _id: existing._id }, { $set: patch });
-      for (const l of logs) {
-        await writeActivityLog({ ...l, adminUsername: adminName, ip });
-      }
+      await Promise.all([
+        ...dbOps,
+        ...logs.map((l) => writeActivityLog({ ...l, adminUsername: adminName, ip })),
+      ]);
 
-      const notesCol = getInternalNotesCollection();
       const [updated, notes] = await Promise.all([
         enquiriesCol.findOne({ _id: existing._id }),
         notesCol.find({ entityType: 'enquiry', entityId: ref }).sort({ createdAt: -1 }).toArray(),
@@ -1315,20 +1325,21 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         patch.notes = sanitizeText(body.notes, 800);
       }
 
-      await customersCol.updateOne({ customerId: custId }, { $set: patch });
-      await writeActivityLog({
-        action: 'Customer Record Updated',
-        category: 'customer',
-        affectedRecord: `${custId} (${patch.fullName || customer.fullName})`,
-        affectedId: custId,
-        previousValue: { fullName: customer.fullName, notes: customer.notes || '' },
-        newValue: { fullName: patch.fullName || customer.fullName, notes: patch.notes ?? customer.notes ?? '' },
-        adminUsername: adminName,
-        ip,
-      });
+      await Promise.all([
+        customersCol.updateOne({ customerId: custId }, { $set: patch }),
+        writeActivityLog({
+          action: 'Customer Record Updated',
+          category: 'customer',
+          affectedRecord: `${custId} (${patch.fullName || customer.fullName})`,
+          affectedId: custId,
+          previousValue: { fullName: customer.fullName, notes: customer.notes || '' },
+          newValue: { fullName: patch.fullName || customer.fullName, notes: patch.notes ?? customer.notes ?? '' },
+          adminUsername: adminName,
+          ip,
+        }),
+      ]);
 
-      const updated = await customersCol.findOne({ customerId: custId });
-      return sendJson(res, 200, { ok: true, customer: updated });
+      return sendJson(res, 200, { ok: true, customer: { ...customer, ...patch } });
     }
   }
 

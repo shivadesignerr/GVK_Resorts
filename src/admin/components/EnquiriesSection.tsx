@@ -141,6 +141,7 @@ export default function EnquiriesSection({
       );
       if (res.enquiry) {
         pinnedUpdatedRef.current.set(ref, res.enquiry);
+        setEnquiries((prev) => prev.map((e) => (e.enquiryRef === ref ? res.enquiry : e)));
       }
       if (selectedEnq && selectedEnq.enquiryRef === ref) {
         setSelectedEnq(res.enquiry);
@@ -151,8 +152,8 @@ export default function EnquiriesSection({
       }
       setFeedback(msg);
       setRowFeedback(`${ref}: ${msg}`);
-      await loadEnquiries();
-      if (onDataChanged) onDataChanged();
+      void loadEnquiries();
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
       setError(err?.message || 'Failed to update enquiry.');
     } finally {
@@ -166,10 +167,11 @@ export default function EnquiriesSection({
     try {
       await adminFetch(`/api/admin/enquiries/${encodeURIComponent(ref)}`, { method: 'DELETE' });
       pinnedUpdatedRef.current.delete(ref);
+      setEnquiries((prev) => prev.filter((e) => e.enquiryRef !== ref));
       setConfirmDeleteRef(null);
       if (selectedEnq?.enquiryRef === ref) setSelectedEnq(null);
-      await loadEnquiries();
-      if (onDataChanged) onDataChanged();
+      void loadEnquiries();
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
       setError(err?.message || 'Could not delete enquiry.');
     } finally {
@@ -295,7 +297,7 @@ export default function EnquiriesSection({
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {loading && enquiries.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737373]">
                     Loading enquiries...

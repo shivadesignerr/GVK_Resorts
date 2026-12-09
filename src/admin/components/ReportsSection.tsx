@@ -4,14 +4,14 @@ import { adminFetch, formatINR } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import type { ReportsPayload } from '../types';
 
-export default function ReportsSection() {
+export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: number }) {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [report, setReport] = useState<ReportsPayload | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadReports = useCallback(async () => {
-    setLoading(true);
+  const loadReports = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = new URLSearchParams();
       if (fromDate) params.set('from', fromDate);
@@ -21,13 +21,19 @@ export default function ReportsSection() {
       );
       setReport(data);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [fromDate, toDate]);
 
   useEffect(() => {
-    loadReports();
+    loadReports(false);
   }, [loadReports]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      loadReports(true);
+    }
+  }, [refreshTrigger, loadReports]);
 
   const exportUrl = `/api/admin/reports/export?${new URLSearchParams({
     ...(fromDate ? { from: fromDate } : {}),

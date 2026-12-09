@@ -280,9 +280,9 @@ export default function AdminApp() {
     };
   }, []);
 
-  const fetchOverview = useCallback(async () => {
+  const fetchOverview = useCallback(async (silent = false) => {
     if (!admin) return;
-    setOverviewLoading(true);
+    if (!silent) setOverviewLoading(true);
     try {
       const res = await adminFetch<OverviewPayload & { ok: boolean }>('/api/admin/overview');
       setOverviewData(res);
@@ -290,20 +290,20 @@ export default function AdminApp() {
     } catch {
       // Handled by 401 handler
     } finally {
-      setOverviewLoading(false);
+      if (!silent) setOverviewLoading(false);
     }
   }, [admin]);
 
   useEffect(() => {
     if (admin) {
-      fetchOverview();
+      fetchOverview(false);
     }
   }, [admin, fetchOverview]);
 
   useEffect(() => {
     if (!admin) return;
     const triggerRefreshAll = () => {
-      fetchOverview();
+      void fetchOverview(true);
       setEnquiryRefreshTrigger((n) => n + 1);
     };
     const handleVisibility = () => {
@@ -590,7 +590,7 @@ export default function AdminApp() {
             <BookingsSection
               initialBookingRef={targetBookingRef}
               onClearInitialBookingRef={() => setTargetBookingRef('')}
-              onDataChanged={fetchOverview}
+              onDataChanged={() => fetchOverview(true)}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={bookingFilterPreset}
             />
@@ -604,7 +604,7 @@ export default function AdminApp() {
                   bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
                 })
               }
-              onDataChanged={fetchOverview}
+              onDataChanged={() => fetchOverview(true)}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={availabilityFilterPreset}
             />
@@ -613,7 +613,7 @@ export default function AdminApp() {
           {activeTab === 'enquiries' && (
             <EnquiriesSection
               onNewCountChange={setNewEnquiryCount}
-              onDataChanged={fetchOverview}
+              onDataChanged={() => fetchOverview(true)}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={enquiryFilterPreset}
             />
@@ -631,9 +631,9 @@ export default function AdminApp() {
             />
           )}
 
-          {activeTab === 'reports' && <ReportsSection />}
+          {activeTab === 'reports' && <ReportsSection refreshTrigger={enquiryRefreshTrigger} />}
 
-          {activeTab === 'activity' && <ActivityLogSection />}
+          {activeTab === 'activity' && <ActivityLogSection refreshTrigger={enquiryRefreshTrigger} />}
 
           {activeTab === 'settings' && <SettingsSection admin={admin} />}
         </main>

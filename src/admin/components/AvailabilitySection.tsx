@@ -196,8 +196,34 @@ export default function AvailabilitySection({
       setShowBookingCancelBox(false);
       setBookingCancelReason('');
       setFeedback(`Booking ${bookingRef} updated to ${bookingStatus}.`);
-      await loadAvailability();
-      if (onDataChanged) onDataChanged();
+      // Optimistically update calendar state right away without blanking the grid
+      setDays((prev) =>
+        prev.map((d) => {
+          if (d.booking?.bookingRef !== bookingRef) return d;
+          if (bookingStatus === 'Cancelled') {
+            return {
+              ...d,
+              state: 'available',
+              available: !d.isPast,
+              reason: '',
+              note: '',
+              booking: undefined,
+            };
+          }
+          if (bookingStatus === 'Confirmed' || bookingStatus === 'Completed') {
+            return { ...d, state: 'booked', available: false, reason: 'Already Booked' };
+          }
+          if (bookingStatus === 'Pending') {
+            return { ...d, state: 'pending', available: false, reason: 'Pending Reservation' };
+          }
+          return d;
+        })
+      );
+      if (bookingStatus === 'Cancelled') {
+        setUpcomingOccupied((prev) => prev.filter((item) => item.bookingRef !== bookingRef));
+      }
+      void loadAvailability(true);
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
       setError(err?.message || 'Failed to update booking status.');
     } finally {
@@ -210,15 +236,41 @@ export default function AvailabilitySection({
     setError('');
     setFeedback('');
     try {
-      await adminFetch('/api/admin/availability/update', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      const res = await adminFetch<{ ok: boolean; updatedDates?: string[]; status?: string; reason?: string }>(
+        '/api/admin/availability/update',
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }
+      );
       setFeedback(successMsg);
       setBlockNote('');
       setSelectedMultiDates([]);
-      await loadAvailability();
-      if (onDataChanged) onDataChanged();
+
+      // Optimistically reflect updated dates in the calendar immediately
+      const affected = new Set(res.updatedDates || payload.dates || (payload.date ? [payload.date] : []));
+      if (affected.size > 0) {
+        const isAvailable = (res.status || payload.status) === 'available';
+        setDays((prev) =>
+          prev.map((d) => {
+            if (!affected.has(d.date)) return d;
+            return {
+              ...d,
+              state: isAvailable ? 'available' : 'blocked',
+              available: isAvailable && !d.isPast,
+              reason: isAvailable ? '' : res.reason || payload.reason || 'Blocked',
+              note: isAvailable ? '' : payload.note || '',
+              booking: undefined,
+            };
+          })
+        );
+        if (isAvailable) {
+          setUpcomingOccupied((prev) => prev.filter((item) => !affected.has(item.date)));
+        }
+      }
+
+      void loadAvailability(true);
+      if (onDataChanged) void onDataChanged();
     } catch (err: any) {
       setError(err?.message || 'Failed to update date availability.');
     } finally {
@@ -435,10 +487,10 @@ export default function AvailabilitySection({
             ))}
           </div>
 
-          {loading ? (
+          {loading && days.length === 0 ? (
             <div className="py-16 text-center text-[#737373] text-[14px]">Loading calendar...</div>
           ) : (
-            <div className="space-y-1.5 sm:space-y-2">
+            <div className={`space-y-1.5 sm:space-y-2 transition-opacity ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
               {visibleWeeks.map((week, wIdx) => (
                 <div key={wIdx} className="grid grid-cols-7 gap-1 sm:gap-2">
                   {week.map((day, dIdx) => {

@@ -461,7 +461,7 @@ export default function BookingPage() {
     setGuestInputStr(String(guestCount));
   }, [guestCount]);
   const [formError, setFormError] = useState("");
-  const [bookingStep, setBookingStep] = useState<1 | 2 | 3 | 4 | 5>(1); // 1 = Plan, 2 = Review, 3 = Complete Payment, 4 = Card Details, 5 = Confirmation
+  const [bookingStep, setBookingStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1); // 1 = Plan, 2 = Review, 3 = Payment Option, 4 = Select Payment Method, 5 = Payment Gateway, 6 = Confirmation
 
   // Guarantee completely unrestricted, free vertical scrolling whenever booking steps change
   useEffect(() => {
@@ -553,7 +553,7 @@ export default function BookingPage() {
 
   // UPI Countdown Timer
   useEffect(() => {
-    if (bookingStep === 4 && paymentMethod === "upi" && upiTimerSeconds > 0) {
+    if (bookingStep === 5 && paymentMethod === "upi" && upiTimerSeconds > 0) {
       const interval = setInterval(() => {
         setUpiTimerSeconds((prev) => (prev > 0 ? prev - 1 : 0));
       }, 1000);
@@ -563,7 +563,7 @@ export default function BookingPage() {
 
   // OTP Resend Timer
   useEffect(() => {
-    if (bookingStep === 4 && (cardStage === "otp" || netBankingStage === "bank-otp") && otpResendSeconds > 0) {
+    if (bookingStep === 5 && (cardStage === "otp" || netBankingStage === "bank-otp") && otpResendSeconds > 0) {
       const interval = setInterval(() => {
         setOtpResendSeconds((prev) => (prev > 0 ? prev - 1 : 0));
       }, 1000);
@@ -757,7 +757,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       return;
     }
 
-    setBookingStep(5);
+    setBookingStep(6);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -1280,6 +1280,125 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       });
   }, [payableAmount, gatewayConfig, currentExperience]);
 
+  // Create backend order and enter Step 5 for the chosen payment method
+  const handleProceedToSelectedGateway = async () => {
+    const createdOrderId = await createOrderBackend();
+    if (!createdOrderId) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setBookingStep(5);
+    if (paymentMethod === "card") {
+      setCardStage("details");
+      setCardOtp(["", "", "", "", "", ""]);
+      setCardOtpError("");
+      setCardError("");
+    } else if (paymentMethod === "upi") {
+      setSelectedUpiApp(null);
+      setIsUpiWaitingModalOpen(false);
+      setUpiTimerSeconds(299);
+    } else if (paymentMethod === "netbanking") {
+      setNetBankingStage("select-bank");
+      setNetBankingOtp(["", "", "", "", "", ""]);
+      setNetBankingOtpError("");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Shared right-column summary box for Step 3 (Payment Option) & Step 4 (Select Payment Method)
+  const renderCompleteDetailsSummary = () => (
+    <div className="lg:col-span-5 bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[28px] flex flex-col gap-[24px]">
+      {/* 1. BOOKING DETAILS */}
+      <div className="border-b border-[#f0ede6] pb-[20px]">
+        <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
+          1. BOOKING DETAILS
+        </h2>
+        <ul className="flex flex-col gap-[10px] text-[14px]">
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Experience:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{currentExperience.displayTitle}</span>
+          </li>
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Dates:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{formattedDateRange || formattedDate}</span>
+          </li>
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Planning For:</span>
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a]">{daysCount} {daysCount === 1 ? "Day" : "Days"}</span>
+          </li>
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Duration:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">
+              {daysCount > 1 ? `${daysCount} Days (${currentExperience.duration})` : currentExperience.duration}
+            </span>
+          </li>
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Number of Guests:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{guestCount} Guests</span>
+          </li>
+        </ul>
+      </div>
+
+      {/* 2. GUEST DETAILS */}
+      <div className="border-b border-[#f0ede6] pb-[20px]">
+        <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
+          2. GUEST DETAILS
+        </h2>
+        <ul className="flex flex-col gap-[10px] text-[14px]">
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Full Name:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{fullName || "Shiva Designer"}</span>
+          </li>
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Phone Number:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{phone || "6302848001"}</span>
+          </li>
+          <li className="flex items-baseline gap-[6px]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
+          </li>
+        </ul>
+      </div>
+
+      {/* 3. PRICE SUMMARY */}
+      <div className={paymentOption === "advance" ? "border-b border-[#f0ede6] pb-[20px]" : "pb-[4px]"}>
+        <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
+          3. PRICE SUMMARY
+        </h2>
+        <ul className="flex flex-col gap-[10px] text-[14px]">
+          <li className="flex items-center justify-between">
+            <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#1e252b]">
+              • {currentExperience.displayTitle} {daysCount > 1 ? `(${daysCount} Days × ₹${currentExperience.price.toLocaleString("en-IN")})` : ""}
+            </span>
+            <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
+          </li>
+          <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
+            <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
+            <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
+          </li>
+        </ul>
+      </div>
+
+      {/* 4. PAYMENT SUMMARY (If advance chosen) */}
+      {paymentOption === "advance" && (
+        <div className="pb-[4px]">
+          <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
+            4. PAYMENT SUMMARY
+          </h2>
+          <ul className="flex flex-col gap-[10px] text-[14px]">
+            <li className="flex items-center justify-between">
+              <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">• Paying Now:</span>
+              <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{advanceAmount.toLocaleString("en-IN")}</span>
+            </li>
+            <li className="flex items-center justify-between">
+              <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">• Remaining Amount:</span>
+              <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{remainingAmount.toLocaleString("en-IN")}</span>
+            </li>
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="booking-page bg-[#fbf9f5] min-h-screen flex flex-col text-[#1e252b]" data-node-id="538:3876">
@@ -2110,7 +2229,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
         </div>
         )}
 
-        {/* STEP 3: COMPLETE YOUR PAYMENT (Matching Figma node 538:4220 / Desktop - 4) */}
+        {/* STEP 3: COMPLETE YOUR PAYMENT (Choose Full vs Advance) */}
         {bookingStep === 3 && (
           <div
             className="bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[40px] lg:p-[48px] shadow-sm animate-in fade-in duration-300"
@@ -2125,206 +2244,70 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                 <span>COMPLETE YOUR PAYMENT</span>
               </h1>
               <p className="font-['Lora:Regular'] font-normal text-[18px] text-[#5c6470] mt-[8px] leading-[1.6]">
-                Review your Complete Details and choose a secure payment method
+                Review your Complete Details and choose your payment option to continue.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-[36px] lg:gap-[48px] items-start">
-              {/* LEFT COLUMN: PAYMENT OPTION & PAYMENT METHODS */}
+              {/* LEFT COLUMN: CHOOSE PAYMENT OPTION ONLY */}
               <div className="lg:col-span-7 flex flex-col">
-                {/* 1. CHOOSE PAYMENT OPTION */}
                 <div>
                   <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.02em] mb-[14px]">
                     CHOOSE PAYMENT OPTION
                   </h2>
                   <div className="flex flex-col gap-[12px]">
-                    {/* Option A: PAY FULL */}
-                    <div
-                      onClick={() => setPaymentOption("full")}
-                      className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
-                        paymentOption === "full"
-                          ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
-                          : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
-                      }`}
-                    >
-                      <div className="shrink-0 flex items-center">
+                    {[
+                      {
+                        key: "full" as const,
+                        title: `PAY FULL ₹${finalTotal.toLocaleString("en-IN")}`,
+                        desc: "Pay the complete booking amount now.",
+                      },
+                      {
+                        key: "advance" as const,
+                        title: `PAY ADVANCE ₹${advanceAmount.toLocaleString("en-IN")}`,
+                        desc: "Pay an advance now and the remaining amount later.",
+                      },
+                    ].map((opt) => {
+                      const active = paymentOption === opt.key;
+                      return (
                         <div
-                          className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
-                            paymentOption === "full"
-                              ? "border-[#7c510a] bg-[#7c510a]"
-                              : "border-[#cbd5e1] bg-white"
+                          key={opt.key}
+                          onClick={() => setPaymentOption(opt.key)}
+                          className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
+                            active
+                              ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
+                              : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
                           }`}
                         >
-                          {paymentOption === "full" && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
+                          <div className="shrink-0 flex items-center">
+                            <div
+                              className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
+                                active
+                                  ? "border-[#7c510a] bg-[#7c510a]"
+                                  : "border-[#cbd5e1] bg-white"
+                              }`}
+                            >
+                              {active && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
+                            </div>
+                          </div>
+                          <div className="w-[34px] h-[34px] rounded-full bg-[#fbf5eb] border border-[#ecd9be] flex items-center justify-center shrink-0 text-[#7c510a] font-['Lora:Medium'] font-medium text-[14px]">
+                            ₹
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-wide">
+                              {opt.title}
+                            </p>
+                            <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
+                              {opt.desc}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="w-[34px] h-[34px] rounded-full bg-[#fbf5eb] border border-[#ecd9be] flex items-center justify-center shrink-0 text-[#7c510a] font-['Lora:Medium'] font-medium text-[14px]">
-                        ₹
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-wide">
-                          PAY FULL ₹{finalTotal.toLocaleString("en-IN")}
-                        </p>
-                        <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
-                          Pay the complete booking amount now.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Option B: PAY ADVANCE */}
-                    <div
-                      onClick={() => setPaymentOption("advance")}
-                      className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
-                        paymentOption === "advance"
-                          ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
-                          : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
-                      }`}
-                    >
-                      <div className="shrink-0 flex items-center">
-                        <div
-                          className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
-                            paymentOption === "advance"
-                              ? "border-[#7c510a] bg-[#7c510a]"
-                              : "border-[#cbd5e1] bg-white"
-                          }`}
-                        >
-                          {paymentOption === "advance" && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
-                        </div>
-                      </div>
-                      <div className="w-[34px] h-[34px] rounded-full bg-[#fbf5eb] border border-[#ecd9be] flex items-center justify-center shrink-0 text-[#7c510a] font-['Lora:Medium'] font-medium text-[14px]">
-                        ₹
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-wide">
-                          PAY ADVANCE ₹{advanceAmount.toLocaleString("en-IN")}
-                        </p>
-                        <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
-                          Pay an advance now and the remaining amount later.
-                        </p>
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* 2. PAYMENT METHODS */}
-                <div className="mt-[28px]">
-                  <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.02em] mb-[14px]">
-                    PAYMENT METHODS:
-                  </h2>
-                  <div className="flex flex-col gap-[12px]">
-                    {/* Method 1: UPI */}
-                    <div
-                      data-payment-method="upi"
-                      onClick={() => setPaymentMethod("upi")}
-                      className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
-                        paymentMethod === "upi"
-                          ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
-                          : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
-                      }`}
-                    >
-                      <div className="shrink-0 flex items-center">
-                        <div
-                          className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
-                            paymentMethod === "upi"
-                              ? "border-[#7c510a] bg-[#7c510a]"
-                              : "border-[#cbd5e1] bg-white"
-                          }`}
-                        >
-                          {paymentMethod === "upi" && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
-                        </div>
-                      </div>
-                      <div className="w-[34px] h-[34px] rounded-[3px] bg-[#fbf5eb] flex items-center justify-center shrink-0 text-[#7c510a]">
-                        <svg className="w-[20px] h-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <rect x="6" y="2" width="12" height="20" rx="2" strokeWidth="1.5" />
-                          <circle cx="12" cy="18" r="1" fill="currentColor" />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b]">
-                          UPI
-                        </p>
-                        <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
-                          Pay using Google Pay, PhonePe, Paytm or another UPI app
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Method 2: Credit / Debit Card */}
-                    <div
-                      data-payment-method="card"
-                      onClick={() => setPaymentMethod("card")}
-                      className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
-                        paymentMethod === "card"
-                          ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
-                          : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
-                      }`}
-                    >
-                      <div className="shrink-0 flex items-center">
-                        <div
-                          className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
-                            paymentMethod === "card"
-                              ? "border-[#7c510a] bg-[#7c510a]"
-                              : "border-[#cbd5e1] bg-white"
-                          }`}
-                        >
-                          {paymentMethod === "card" && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
-                        </div>
-                      </div>
-                      <div className="w-[34px] h-[34px] rounded-[3px] bg-[#fbf5eb] flex items-center justify-center shrink-0 text-[#7c510a]">
-                        <svg className="w-[20px] h-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <rect x="2" y="5" width="20" height="14" rx="2" strokeWidth="1.5" />
-                          <path d="M2 10h20M6 15h4" strokeWidth="1.5" strokeLinecap="round" />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b]">
-                          Credit / Debit Card
-                        </p>
-                        <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
-                          Visa, Mastercard and other supported cards
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Method 3: Net Banking */}
-                    <div
-                      data-payment-method="netbanking"
-                      onClick={() => setPaymentMethod("netbanking")}
-                      className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
-                        paymentMethod === "netbanking"
-                          ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
-                          : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
-                      }`}
-                    >
-                      <div className="shrink-0 flex items-center">
-                        <div
-                          className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
-                            paymentMethod === "netbanking"
-                              ? "border-[#7c510a] bg-[#7c510a]"
-                              : "border-[#cbd5e1] bg-white"
-                          }`}
-                        >
-                          {paymentMethod === "netbanking" && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
-                        </div>
-                      </div>
-                      <div className="w-[34px] h-[34px] rounded-[3px] bg-[#fbf5eb] flex items-center justify-center shrink-0 text-[#7c510a]">
-                        <svg className="w-[20px] h-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 3l9 7H3l9-7z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b]">
-                          Net Banking
-                        </p>
-                        <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
-                          Pay securely through your bank
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* ACTION BUTTONS (Placed inside left column matching Figma Desktop - 4) */}
+                {/* ACTION BUTTONS */}
                 <div className="pt-[24px] mt-[28px] border-t border-[#f0ede6] flex flex-col sm:flex-row items-center gap-[12px] flex-wrap">
                   <button
                     type="button"
@@ -2338,30 +2321,138 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                   </button>
                   <button
                     type="button"
-                    disabled={isOrderCreating}
-                    onClick={async () => {
-                      const createdOrderId = await createOrderBackend();
-                      if (!createdOrderId) {
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                        return;
-                      }
+                    onClick={() => {
                       setBookingStep(4);
-                      if (paymentMethod === "card") {
-                        setCardStage("details");
-                        setCardOtp(["", "", "", "", "", ""]);
-                        setCardOtpError("");
-                        setCardError("");
-                      } else if (paymentMethod === "upi") {
-                        setSelectedUpiApp(null);
-                        setIsUpiWaitingModalOpen(false);
-                        setUpiTimerSeconds(299);
-                      } else if (paymentMethod === "netbanking") {
-                        setNetBankingStage("select-bank");
-                        setNetBankingOtp(["", "", "", "", "", ""]);
-                        setNetBankingOtpError("");
-                      }
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
+                    className="w-full sm:w-auto px-[32px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
+                  >
+                    <span>PAY ₹{payableAmount.toLocaleString("en-IN")} →</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: COMPLETE DETAILS SUMMARY BOX */}
+              {renderCompleteDetailsSummary()}
+            </div>
+          </div>
+        )}
+
+        {/* STEP 4: SELECT PAYMENT METHOD */}
+        {bookingStep === 4 && (
+          <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[40px] lg:p-[48px] shadow-sm animate-in fade-in duration-300">
+            {/* Step 4 Heading & Subtitle */}
+            <div className="mb-[32px]">
+              <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
+                <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
+                  4
+                </span>
+                <span>SELECT PAYMENT METHOD</span>
+              </h1>
+              <p className="font-['Lora:Regular'] font-normal text-[18px] text-[#5c6470] mt-[8px] leading-[1.6]">
+                Choose a secure payment method to pay ₹{payableAmount.toLocaleString("en-IN")} (
+                {paymentOption === "advance" ? "Advance Payment" : "Full Payment"}).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-[36px] lg:gap-[48px] items-start">
+              {/* LEFT COLUMN: PAYMENT METHODS */}
+              <div className="lg:col-span-7 flex flex-col">
+                <div>
+                  <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.02em] mb-[14px]">
+                    PAYMENT METHODS:
+                  </h2>
+                  <div className="flex flex-col gap-[12px]">
+                    {[
+                      {
+                        key: "upi" as const,
+                        title: "UPI",
+                        desc: "Pay using Google Pay, PhonePe, Paytm or another UPI app",
+                        icon: (
+                          <svg className="w-[20px] h-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <rect x="6" y="2" width="12" height="20" rx="2" strokeWidth="1.5" />
+                            <circle cx="12" cy="18" r="1" fill="currentColor" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        key: "card" as const,
+                        title: "Credit / Debit Card",
+                        desc: "Visa, Mastercard and other supported cards",
+                        icon: (
+                          <svg className="w-[20px] h-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <rect x="2" y="5" width="20" height="14" rx="2" strokeWidth="1.5" />
+                            <path d="M2 10h20M6 15h4" strokeWidth="1.5" strokeLinecap="round" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        key: "netbanking" as const,
+                        title: "Net Banking",
+                        desc: "Pay securely through your bank",
+                        icon: (
+                          <svg className="w-[20px] h-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 3l9 7H3l9-7z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        ),
+                      },
+                    ].map((method) => {
+                      const active = paymentMethod === method.key;
+                      return (
+                        <div
+                          key={method.key}
+                          data-payment-method={method.key}
+                          onClick={() => setPaymentMethod(method.key)}
+                          className={`p-[16px] rounded-[3px] border flex items-center gap-[14px] cursor-pointer transition-all ${
+                            active
+                              ? "border-[#7c510a] bg-[#faf8f5] shadow-xs ring-1 ring-[#7c510a]"
+                              : "border-[#d9dde3] bg-white hover:border-[#7c510a]"
+                          }`}
+                        >
+                          <div className="shrink-0 flex items-center">
+                            <div
+                              className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors ${
+                                active
+                                  ? "border-[#7c510a] bg-[#7c510a]"
+                                  : "border-[#cbd5e1] bg-white"
+                              }`}
+                            >
+                              {active && <div className="w-[6px] h-[6px] rounded-full bg-white" />}
+                            </div>
+                          </div>
+                          <div className="w-[34px] h-[34px] rounded-[3px] bg-[#fbf5eb] flex items-center justify-center shrink-0 text-[#7c510a]">
+                            {method.icon}
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b]">
+                              {method.title}
+                            </p>
+                            <p className="font-['Lora:Regular'] font-normal text-[14px] text-[#5c6470] mt-[2px]">
+                              {method.desc}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* ACTION BUTTONS */}
+                <div className="pt-[24px] mt-[28px] border-t border-[#f0ede6] flex flex-col sm:flex-row items-center gap-[12px] flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBookingStep(3);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="w-full sm:w-auto px-[24px] py-[13px] bg-white border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer text-center"
+                  >
+                    ← BACK TO PAYMENT OPTIONS
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isOrderCreating}
+                    onClick={handleProceedToSelectedGateway}
                     className="w-full sm:w-auto px-[32px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-60 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
                   >
                     {isOrderCreating ? (
@@ -2370,119 +2461,29 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                         <span>CREATING SECURE ORDER...</span>
                       </>
                     ) : (
-                      <span>PAY ₹{payableAmount.toLocaleString("en-IN")} →</span>
+                      <span>CONTINUE TO PAY ₹{payableAmount.toLocaleString("en-IN")} →</span>
                     )}
                   </button>
                 </div>
               </div>
 
               {/* RIGHT COLUMN: COMPLETE DETAILS SUMMARY BOX */}
-              <div className="lg:col-span-5 bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[28px] flex flex-col gap-[24px]">
-                {/* 1. BOOKING DETAILS */}
-                <div className="border-b border-[#f0ede6] pb-[20px]">
-                  <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
-                    1. BOOKING DETAILS
-                  </h2>
-                  <ul className="flex flex-col gap-[10px] text-[14px]">
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Experience:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{currentExperience.displayTitle}</span>
-                    </li>
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Dates:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{formattedDateRange || formattedDate}</span>
-                    </li>
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Planning For:</span>
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#7c510a]">{daysCount} {daysCount === 1 ? "Day" : "Days"}</span>
-                    </li>
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Duration:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">
-                        {daysCount > 1 ? `${daysCount} Days (${currentExperience.duration})` : currentExperience.duration}
-                      </span>
-                    </li>
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Number of Guests:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{guestCount} Guests</span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* 2. GUEST DETAILS */}
-                <div className="border-b border-[#f0ede6] pb-[20px]">
-                  <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
-                    2. GUEST DETAILS
-                  </h2>
-                  <ul className="flex flex-col gap-[10px] text-[14px]">
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Full Name:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{fullName || "Shiva Designer"}</span>
-                    </li>
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Phone Number:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{phone || "6302848001"}</span>
-                    </li>
-                    <li className="flex items-baseline gap-[6px]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b] shrink-0">• Email Address:</span>
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#4f5661]">{email || "shivadesignerr@gmail.com"}</span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* 3. PRICE SUMMARY */}
-                <div className={paymentOption === "advance" ? "border-b border-[#f0ede6] pb-[20px]" : "pb-[4px]"}>
-                  <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
-                    3. PRICE SUMMARY
-                  </h2>
-                  <ul className="flex flex-col gap-[10px] text-[14px]">
-                    <li className="flex items-center justify-between">
-                      <span className="font-['Lora:Regular'] font-normal text-[14px] text-[#1e252b]">
-                        • {currentExperience.displayTitle} {daysCount > 1 ? `(${daysCount} Days × ₹${currentExperience.price.toLocaleString("en-IN")})` : ""}
-                      </span>
-                      <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{basePrice.toLocaleString("en-IN")}</span>
-                    </li>
-                    <li className="flex items-center justify-between pt-[10px] border-t border-[#f0ede6] text-[#1e252b]">
-                      <span className="font-['Lora:Medium'] font-medium text-[14px]">• TOTAL</span>
-                      <span className="font-['Lora:Medium'] font-medium text-[14px]">₹{finalTotal.toLocaleString("en-IN")}</span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* 4. PAYMENT SUMMARY (If advance chosen) */}
-                {paymentOption === "advance" && (
-                  <div className="pb-[4px]">
-                    <h2 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] mb-[14px]">
-                      4. PAYMENT SUMMARY
-                    </h2>
-                    <ul className="flex flex-col gap-[10px] text-[14px]">
-                      <li className="flex items-center justify-between">
-                        <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">• Paying Now:</span>
-                        <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{advanceAmount.toLocaleString("en-IN")}</span>
-                      </li>
-                      <li className="flex items-center justify-between">
-                        <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">• Remaining Amount:</span>
-                        <span className="font-['Lora:Medium'] font-medium text-[14px] text-[#1e252b]">₹{remainingAmount.toLocaleString("en-IN")}</span>
-                      </li>
-                    </ul>
-                  </div>
-                )}
-              </div>
+              {renderCompleteDetailsSummary()}
             </div>
           </div>
         )}
 
-        {/* STEP 4: PAYMENT GATEWAY (UPI with QR & Apps, Card with OTP, Net Banking with Account & OTP) */}
-        {bookingStep === 4 && (
+        {/* STEP 5: PAYMENT GATEWAY (UPI with QR & Apps, Card with OTP, Net Banking with Account & OTP) */}
+        {bookingStep === 5 && (
           <div className="bg-white border border-[#e8e4db] rounded-[4px] p-[24px] sm:p-[40px] lg:p-[48px] shadow-sm animate-in fade-in duration-300">
             
-            {/* 4.A: UPI PAYMENT METHOD GATEWAY */}
+            {/* 5.A: UPI PAYMENT METHOD GATEWAY */}
             {paymentMethod === "upi" && (
               <div>
                 <div className="mb-[32px]">
                   <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
                     <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
-                      4
+                      5
                     </span>
                     <span>COMPLETE PAYMENT VIA UPI</span>
                   </h1>
@@ -2657,7 +2658,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                       <button
                         type="button"
                         onClick={() => {
-                          setBookingStep(3);
+                          setBookingStep(4);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         className="px-[28px] py-[12px] bg-white border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer"
@@ -2772,7 +2773,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                     <div className="mb-[32px]">
                       <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
                         <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
-                          4
+                          5
                         </span>
                         <span>ENTER CARD DETAILS</span>
                       </h1>
@@ -2881,7 +2882,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           <button
                             type="button"
                             onClick={() => {
-                              setBookingStep(3);
+                              setBookingStep(4);
                               window.scrollTo({ top: 0, behavior: "smooth" });
                             }}
                             className="w-full sm:w-auto px-[32px] py-[13px] bg-white border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer text-center"
@@ -3047,7 +3048,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                     <div className="mb-[32px]">
                       <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
                         <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
-                          4
+                          5
                         </span>
                         <span>BANK OTP VERIFICATION</span>
                       </h1>
@@ -3299,7 +3300,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                     <div className="mb-[32px]">
                       <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
                         <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
-                          4
+                          5
                         </span>
                         <span>SELECT YOUR BANK FOR NET BANKING</span>
                       </h1>
@@ -3386,7 +3387,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                           <button
                             type="button"
                             onClick={() => {
-                              setBookingStep(3);
+                              setBookingStep(4);
                               window.scrollTo({ top: 0, behavior: "smooth" });
                             }}
                             className="w-full sm:w-auto px-[32px] py-[13px] bg-white border border-[#1e252b] text-[#1e252b] font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] hover:bg-[#fbf9f5] transition-colors cursor-pointer text-center"
@@ -3515,7 +3516,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                       <div className="mb-[32px]">
                         <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
                           <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
-                            4
+                            5
                           </span>
                           <span>NET BANKING GATEWAY — {selectedBank.toUpperCase()}</span>
                         </h1>
@@ -3842,7 +3843,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                     <div className="mb-[32px]">
                       <h1 className="font-['Lora:Medium'] font-medium text-[18px] text-[#1e252b] uppercase tracking-[0.03em] flex items-center gap-[10px]">
                         <span className="w-[26px] h-[26px] rounded-full border border-[#1e252b] inline-flex items-center justify-center text-[13px] font-normal shrink-0">
-                          4
+                          5
                         </span>
                         <span>HIGH SECURITY OTP VERIFICATION</span>
                       </h1>
@@ -4148,8 +4149,8 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
         </div>
       )}
 
-      {/* CONFIRMATION / PAYMENT RECEIPT MODAL (Step 5) */}
-      {bookingStep === 5 && (
+      {/* CONFIRMATION / PAYMENT RECEIPT MODAL (Step 6) */}
+      {bookingStep === 6 && (
         <div
           className="fixed inset-0 z-[20000] bg-[#121519]/75 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 overflow-y-auto"
           role="dialog"

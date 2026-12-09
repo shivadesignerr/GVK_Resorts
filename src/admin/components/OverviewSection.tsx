@@ -178,15 +178,18 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
                 Database reservations grouped by stay month
               </p>
             </div>
-            <div className="flex items-center gap-3 text-[12px] text-[#737373] bg-[#F5F5F5] px-3 py-1.5 rounded-full">
+            <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#737373] bg-[#F5F5F5] px-3 py-1.5 rounded-full">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#253775]" /> Confirmed
+                <span className="w-2 h-2 rounded-full bg-[#253775]" /> Confirmed ({stats.confirmedBookings})
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#16A34A]" /> Completed
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#D97706]" /> Pending
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#FF0008]" /> Cancelled
+                <span className="w-2 h-2 rounded-full bg-[#FF0008]" /> Cancelled ({stats.cancelledBookings})
               </span>
             </div>
           </div>
@@ -196,26 +199,96 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
               No booking records available yet.
             </p>
           ) : (
-            <div className="relative flex items-end gap-3 sm:gap-4 h-[196px] pt-6 pb-2 border-t border-dashed border-[#E5E5E5] overflow-x-auto">
+            <div className="relative flex items-start gap-4 sm:gap-6 pt-5 pb-2 border-t border-dashed border-[#E5E5E5] overflow-x-auto">
               {bookingChart.map((bar) => {
-                const confirmedH = Math.round((bar.confirmed / maxChartTotal) * 130);
-                const pendingH = Math.round((bar.pending / maxChartTotal) * 130);
-                const cancelledH = Math.round((bar.cancelled / maxChartTotal) * 130);
+                const segments = [
+                  {
+                    status: 'Confirmed' as const,
+                    count: bar.confirmed,
+                    dot: 'bg-[#253775]',
+                    text: 'text-[#253775]',
+                    hover: 'hover:bg-[#EEF2FF]',
+                    alwaysShow: true,
+                  },
+                  {
+                    status: 'Completed' as const,
+                    count: bar.completed,
+                    dot: 'bg-[#16A34A]',
+                    text: 'text-[#15803D]',
+                    hover: 'hover:bg-[#F0FDF4]',
+                    alwaysShow: false,
+                  },
+                  {
+                    status: 'Pending' as const,
+                    count: bar.pending,
+                    dot: 'bg-[#D97706]',
+                    text: 'text-[#B45309]',
+                    hover: 'hover:bg-[#FFFBEB]',
+                    alwaysShow: false,
+                  },
+                  {
+                    status: 'Cancelled' as const,
+                    count: bar.cancelled,
+                    dot: 'bg-[#FF0008]',
+                    text: 'text-[#B91C1C]',
+                    hover: 'hover:bg-[#FEF2F2]',
+                    alwaysShow: true,
+                  },
+                ];
                 return (
-                  <div key={bar.month} className="flex-1 min-w-[54px] flex flex-col items-center gap-2">
-                    <span className="text-[12px] font-semibold text-[#20242B] tabular-nums">{bar.total}</span>
-                    <div className="w-9 sm:w-11 flex flex-col-reverse items-stretch justify-start bg-[#F5F5F5] rounded-t-md overflow-hidden min-h-[10px] border border-[#E5E5E5]">
-                      {bar.confirmed > 0 && (
-                        <div style={{ height: `${Math.max(4, confirmedH)}px` }} className="bg-[#253775]" />
-                      )}
-                      {bar.pending > 0 && (
-                        <div style={{ height: `${Math.max(4, pendingH)}px` }} className="bg-[#D97706]" />
-                      )}
-                      {bar.cancelled > 0 && (
-                        <div style={{ height: `${Math.max(4, cancelledH)}px` }} className="bg-[#FF0008]" />
-                      )}
+                  <div key={bar.month} className="flex-1 min-w-[116px] flex flex-col items-center gap-2">
+                    <div className="h-[152px] flex flex-col items-center justify-end gap-1.5">
+                      <span className="text-[12px] font-semibold text-[#20242B] tabular-nums">
+                        {bar.total} Total
+                      </span>
+                      <div
+                        title={`${bar.month}: ${bar.confirmed} Confirmed, ${bar.completed} Completed, ${bar.pending} Pending, ${bar.cancelled} Cancelled`}
+                        className="w-10 sm:w-12 flex flex-col-reverse items-stretch justify-start bg-[#F5F5F5] rounded-t-md overflow-hidden min-h-[10px] border border-[#E5E5E5]"
+                      >
+                        {segments
+                          .filter((seg) => seg.count > 0)
+                          .map((seg) => {
+                            const heightPx = Math.max(8, Math.round((seg.count / maxChartTotal) * 124));
+                            return (
+                              <div
+                                key={seg.status}
+                                style={{ height: `${heightPx}px` }}
+                                className={`${seg.dot} flex items-center justify-center text-[10px] font-semibold text-white tabular-nums leading-none`}
+                              >
+                                {heightPx >= 18 ? seg.count : ''}
+                              </div>
+                            );
+                          })}
+                      </div>
                     </div>
-                    <span className="text-[12px] font-medium text-[#737373] whitespace-nowrap">{bar.month}</span>
+
+                    <span className="text-[12px] font-semibold text-[#20242B] whitespace-nowrap">
+                      {bar.month}
+                    </span>
+
+                    <div className="w-full max-w-[146px] flex flex-col gap-1 text-[11px] bg-[#FAFAFA] border border-[#EBEBEB] rounded-lg px-2 py-1.5">
+                      {segments
+                        .filter((seg) => seg.alwaysShow || seg.count > 0)
+                        .map((seg) => (
+                          <button
+                            key={seg.status}
+                            type="button"
+                            onClick={() =>
+                              onNavigate({
+                                tab: 'bookings',
+                                bookingFilter: { status: seg.status, upcoming: false, sort: 'created_desc' },
+                              })
+                            }
+                            className={`flex items-center justify-between gap-2 text-left ${seg.hover} rounded px-1 py-0.5 transition-colors cursor-pointer`}
+                          >
+                            <span className="flex items-center gap-1.5 text-[#525252]">
+                              <span className={`w-1.5 h-1.5 rounded-full ${seg.dot} shrink-0`} />
+                              {seg.status}
+                            </span>
+                            <span className={`font-semibold ${seg.text} tabular-nums`}>{seg.count}</span>
+                          </button>
+                        ))}
+                    </div>
                   </div>
                 );
               })}

@@ -21,9 +21,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
-// Load environment variables from config.env or .env
+// Load environment variables from .env.local, .env, or config.env
 function loadEnv() {
-  const envFiles = [path.join(rootDir, 'config.env'), path.join(rootDir, '.env')];
+  const envFiles = [
+    path.join(rootDir, '.env.local'),
+    path.join(rootDir, '.env'),
+    path.join(rootDir, 'config.env'),
+  ];
   for (const envPath of envFiles) {
     if (fs.existsSync(envPath)) {
       const lines = fs.readFileSync(envPath, 'utf8').split('\n');

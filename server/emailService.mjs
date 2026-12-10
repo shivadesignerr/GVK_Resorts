@@ -626,14 +626,14 @@ export async function sendCustomerBookingCancellationEmail(
 
   const refundIntroText =
     amountPaidNum > 0
-      ? `Option 1 — Send Your Bank Account Details for Money Refund (₹${amountPaidFormatted}):
+      ? `Option 2 — Send Your Bank Account Details for Money Refund (₹${amountPaidFormatted}):
 Please reply to this email (or WhatsApp +91 63028 48001) with your bank account details so we can transfer your refund:
   1. Account Holder Name
   2. Bank Name & Branch
   3. Bank Account Number
   4. IFSC Code
   5. Optional UPI ID / Registered Mobile Number`
-      : `Option 1 — Money Refund Assistance:
+      : `Option 2 — Send Bank Account Details for Money Refund:
 If you made any payment/advance for this booking, please reply to this email (or WhatsApp +91 63028 48001) with your bank account details (Account Holder Name, Bank Name & Branch, Account Number, IFSC Code) so we can process your refund.`;
 
   const plainText = `Dear ${guestName},
@@ -643,11 +643,11 @@ We regret to inform you that your booking at GVK Resorts (${bookingRef}) has bee
 Cancellation Reason:
 "${cancelReason}"
 
-${refundIntroText}
-
-Option 2 — Choose Another Date & Book the Resort:
-You can also select another available date and re-book the resort directly online using the Book Now link below:
+Option 1 — Choose Another Date & Book the Resort:
+You can select another available date and book the resort directly online using the Book Now link below:
 Book Now: ${targetBookingUrl}
+
+${refundIntroText}
 
 Booking Details:
 • Booking Reference: ${bookingRef}
@@ -671,11 +671,19 @@ ${cancelledBy} — GVK Resorts`;
     `Hello GVK Resorts, sharing my bank account details for the refund of cancelled booking ${bookingRef} (${guestName}).`
   );
 
-  const refundHtmlBlock = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:16px;margin:18px 0;">
+  const rebookHtmlBlock = `<div style="background:#faf8f5;border:1px solid #e6dcc8;border-radius:8px;padding:18px;margin:18px 0;text-align:center;">
+          <div style="font-size:14px;font-weight:700;color:#7c510a;margin-bottom:6px;">Option 1: Choose Another Date &amp; Book the Resort</div>
+          <p style="margin:0 0 14px 0;font-size:13.5px;color:#4b5563;line-height:1.55;">
+            Want to reschedule your getaway instead? Pick another available date and reserve GVK Resorts directly online:
+          </p>
+          <a href="${escapeHtml(targetBookingUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 26px;border-radius:8px;background:#7c510a;color:#ffffff !important;font-size:14px;font-weight:700;letter-spacing:0.04em;text-decoration:none;text-transform:uppercase;">Book Now &rarr;</a>
+        </div>`;
+
+  const refundHtmlBlock = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:16px;margin:16px 0;">
           <div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:6px;">${
             amountPaidNum > 0
-              ? `Option 1: Send Bank Account Details for Money Refund (₹${escapeHtml(amountPaidFormatted)})`
-              : 'Option 1: Send Bank Account Details for Money Refund'
+              ? `Option 2: Send Bank Account Details for Money Refund (₹${escapeHtml(amountPaidFormatted)})`
+              : 'Option 2: Send Bank Account Details for Money Refund'
           }</div>
           <p style="margin:0 0 10px 0;font-size:13.5px;color:#4b5563;line-height:1.55;">
             ${
@@ -695,14 +703,6 @@ ${cancelledBy} — GVK Resorts`;
             <a href="mailto:${escapeHtml(resortReplyEmail)}?subject=${mailtoSubject}&amp;body=${mailtoBody}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#253775;color:#ffffff !important;font-size:13px;font-weight:600;text-decoration:none;margin-right:8px;margin-bottom:8px;">Send Bank Details via Email</a>
             <a href="https://wa.me/916302848001?text=${waText}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#16a34a;color:#ffffff !important;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:8px;">Send on WhatsApp</a>
           </div>
-        </div>`;
-
-  const rebookHtmlBlock = `<div style="background:#faf8f5;border:1px solid #e6dcc8;border-radius:8px;padding:18px;margin:16px 0;text-align:center;">
-          <div style="font-size:14px;font-weight:700;color:#7c510a;margin-bottom:6px;">Option 2: Choose Another Date &amp; Book the Resort</div>
-          <p style="margin:0 0 14px 0;font-size:13.5px;color:#4b5563;line-height:1.55;">
-            Want to reschedule your getaway instead? Pick another available date and reserve GVK Resorts directly online:
-          </p>
-          <a href="${escapeHtml(targetBookingUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 26px;border-radius:8px;background:#7c510a;color:#ffffff !important;font-size:14px;font-weight:700;letter-spacing:0.04em;text-decoration:none;text-transform:uppercase;">Book Now &rarr;</a>
         </div>`;
 
   const htmlContent = `<!DOCTYPE html>
@@ -733,7 +733,7 @@ ${cancelledBy} — GVK Resorts`;
     <div class="content">
       <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">Dear <strong>${escapeHtml(guestName)}</strong>,</p>
       <p style="margin:0 0 14px 0;font-size:14px;color:#4b5563;line-height:1.6;">
-        We regret to inform you that your reservation (<strong style="color:#20242b;">${escapeHtml(bookingRef)}</strong>) at GVK Resorts has been cancelled due to the reason mentioned below. You may either send us your bank account details for a money refund or choose another available date and book the resort.
+        We regret to inform you that your reservation (<strong style="color:#20242b;">${escapeHtml(bookingRef)}</strong>) at GVK Resorts has been cancelled due to the reason mentioned below. You may either choose another available date and book the resort or send us your bank account details for a money refund.
       </p>
 
       <div class="reason-box">
@@ -741,8 +741,8 @@ ${cancelledBy} — GVK Resorts`;
         <div style="font-size:14px;color:#20242b;font-weight:500;line-height:1.5;">${escapeHtml(cancelReason)}</div>
       </div>
 
-      ${refundHtmlBlock}
       ${rebookHtmlBlock}
+      ${refundHtmlBlock}
 
       <table class="info-table">
         <tr><td class="label">Booking Reference</td><td class="value"><strong style="font-family:monospace;color:#253775;">${escapeHtml(bookingRef)}</strong></td></tr>

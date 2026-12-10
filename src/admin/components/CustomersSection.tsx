@@ -38,6 +38,7 @@ export default function CustomersSection({
   } | null>(null);
   const [editNotes, setEditNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loadingProfileHistory, setLoadingProfileHistory] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [noteError, setNoteError] = useState('');
   const [listError, setListError] = useState('');
@@ -78,14 +79,29 @@ export default function CustomersSection({
       if (cached) {
         setProfile(cached);
         setEditNotes(cached.customer.notes || '');
+        setLoadingProfileHistory(false);
       } else if (previewCustomer) {
+        const cachedBookings = getCachedAdminData<{ ok: boolean; bookings: BookingRecord[] }>(
+          '/api/admin/bookings?sort=created_desc'
+        )?.bookings;
+        const cachedEnquiries = getCachedAdminData<{ ok: boolean; enquiries: EnquiryRecord[] }>(
+          '/api/admin/enquiries?'
+        )?.enquiries;
+        const matchedBookings = (cachedBookings || []).filter((b) => b.customerId === customerId);
+        const matchedEnquiries = (cachedEnquiries || []).filter((e) => e.customerId === customerId);
         setProfile({
           customer: previewCustomer,
-          bookings: [],
-          enquiries: [],
+          bookings: matchedBookings,
+          enquiries: matchedEnquiries,
           payments: [],
         });
         setEditNotes(previewCustomer.notes || '');
+        setLoadingProfileHistory(
+          matchedBookings.length < (previewCustomer.totalBookings || 0) ||
+            matchedEnquiries.length < (previewCustomer.totalEnquiries || 0)
+        );
+      } else {
+        setLoadingProfileHistory(true);
       }
       try {
         const data = await adminFetch<{
@@ -101,6 +117,8 @@ export default function CustomersSection({
         const msg = err?.message || 'Failed to load customer profile.';
         setNoteError(msg);
         setListError(msg);
+      } finally {
+        setLoadingProfileHistory(false);
       }
     },
     []
@@ -352,10 +370,18 @@ export default function CustomersSection({
 
               <div>
                 <h4 className="text-[16px] font-semibold text-[#20242B] mb-2.5">
-                  Booking History ({profile.bookings.length})
+                  Booking History (
+                  {loadingProfileHistory && profile.bookings.length === 0
+                    ? profile.customer.totalBookings
+                    : profile.bookings.length}
+                  )
                 </h4>
                 {profile.bookings.length === 0 ? (
-                  <p className="text-[#737373] text-[13px]">No bookings linked to this customer.</p>
+                  loadingProfileHistory && profile.customer.totalBookings > 0 ? (
+                    <p className="text-[#737373] text-[13px]">Loading booking history...</p>
+                  ) : (
+                    <p className="text-[#737373] text-[13px]">No bookings linked to this customer.</p>
+                  )
                 ) : (
                   <div className="space-y-2">
                     {profile.bookings.map((b) => (
@@ -397,12 +423,20 @@ export default function CustomersSection({
 
               <div>
                 <h4 className="text-[16px] font-semibold text-[#20242B] mb-2.5">
-                  Enquiry History ({profile.enquiries.length})
+                  Enquiry History (
+                  {loadingProfileHistory && profile.enquiries.length === 0
+                    ? profile.customer.totalEnquiries
+                    : profile.enquiries.length}
+                  )
                 </h4>
                 {profile.enquiries.length === 0 ? (
-                  <p className="text-[#737373] text-[13px]">
-                    No enquiries linked to this customer.
-                  </p>
+                  loadingProfileHistory && profile.customer.totalEnquiries > 0 ? (
+                    <p className="text-[#737373] text-[13px]">Loading enquiry history...</p>
+                  ) : (
+                    <p className="text-[#737373] text-[13px]">
+                      No enquiries linked to this customer.
+                    </p>
+                  )
                 ) : (
                   <div className="space-y-2">
                     {profile.enquiries.map((e) => (

@@ -227,6 +227,7 @@ export async function handleApiRequest(req, res, next) {
       const signature = sanitizeText(body.signature || '', 240);
       const paymentMethod = sanitizeText(body.paymentMethod || 'standard', 40);
       const paymentOption = body.paymentOption === 'advance' ? 'advance' : 'full';
+      const deferEmail = Boolean(body.deferEmail);
       const bookingDetails = body.bookingDetails || {};
 
       const selectedDate = sanitizeText(bookingDetails.date || '', 16);
@@ -321,52 +322,67 @@ export async function handleApiRequest(req, res, next) {
         };
 
         const bookingsCol = getBookingsCollection();
-        await bookingsCol.insertOne(bookingDoc);
+        const ordersCol = getOrdersCollection();
+        const paymentsCol = getPaymentsCollection();
 
-        if (amountPaid > 0) {
-          const paymentsCol = getPaymentsCollection();
-          await paymentsCol.insertOne({
-            paymentId: `PAY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
-            transactionId: paymentId,
-            orderId,
-            bookingRef,
-            customerId,
-            amount: amountPaid,
-            type: 'payment',
-            method: paymentMethod,
-            paymentOption,
-            status: 'Completed',
-            note: 'Online booking payment',
-            recordedBy: 'website',
-            createdAt: nowIso,
+        await Promise.all([
+          bookingsCol.insertOne(bookingDoc),
+          amountPaid > 0
+            ? paymentsCol.insertOne({
+                paymentId: `PAY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
+                transactionId: paymentId,
+                orderId,
+                bookingRef,
+                customerId,
+                amount: amountPaid,
+                type: 'payment',
+                method: paymentMethod,
+                paymentOption,
+                status: 'Completed',
+                note: 'Online booking payment',
+                recordedBy: 'website',
+                createdAt: nowIso,
+              })
+            : Promise.resolve(),
+          writeActivityLog({
+            action: 'Website Booking Confirmed',
+            category: 'booking',
+            affectedRecord: `${bookingRef} (${guestName} • ${selectedDate})`,
+            affectedId: bookingRef,
+            newValue: { date: selectedDate, daysCount, amountPaid, paymentStatus },
+            adminUsername: 'website',
+            ip: getClientIp(req),
+          }),
+          orderId
+            ? ordersCol
+                .updateOne(
+                  { orderId },
+                  { $set: { status: 'paid', bookingRef, paymentId, updatedAt: nowIso } }
+                )
+                .catch(() => {})
+            : Promise.resolve(),
+        ]);
+
+        const dispatchBookingAlerts = async () => {
+          const bookingAlertMsg = `*🌴 GVK RESORTS - NEW CONFIRMED BOOKING 🌴*\n━━━━━━━━━━━━━━━━━━━━━━\n📋 *Reference:* ${bookingRef}\n🔢 *Txn ID:* ${paymentId}\n👤 *Guest:* ${bookingDoc.guestName} (${bookingDoc.phone})\n✉️ *Email:* ${bookingDoc.email || 'N/A'}\n🏡 *Experience:* ${bookingDoc.experienceTitle}\n📅 *Dates:* ${bookingDoc.formattedDate}\n👥 *Guests:* ${bookingDetails.guestCount || 1}\n💰 *Amount Paid:* ₹${Number(bookingDoc.amountPaid).toLocaleString('en-IN')} (${bookingDoc.paymentOption})\n━━━━━━━━━━━━━━━━━━━━━━`;
+          sendWhatsAppAlert(bookingAlertMsg).catch(() => {});
+          const mailRes = await sendBookingEmailAlert(bookingDoc).catch((e) => {
+            console.error('[Email Error]', e);
+            return { ok: false };
           });
-        }
-
-        await writeActivityLog({
-          action: 'Website Booking Confirmed',
-          category: 'booking',
-          affectedRecord: `${bookingRef} (${guestName} • ${selectedDate})`,
-          affectedId: bookingRef,
-          newValue: { date: selectedDate, daysCount, amountPaid, paymentStatus },
-          adminUsername: 'website',
-          ip: getClientIp(req),
-        });
-
-        // Send automated WhatsApp alert from backend to resort phone (+91 6302848001)
-        const bookingAlertMsg = `*🌴 GVK RESORTS - NEW CONFIRMED BOOKING 🌴*\n━━━━━━━━━━━━━━━━━━━━━━\n📋 *Reference:* ${bookingRef}\n🔢 *Txn ID:* ${paymentId}\n👤 *Guest:* ${bookingDoc.guestName} (${bookingDoc.phone})\n✉️ *Email:* ${bookingDoc.email || 'N/A'}\n🏡 *Experience:* ${bookingDoc.experienceTitle}\n📅 *Dates:* ${bookingDoc.formattedDate}\n👥 *Guests:* ${bookingDetails.guestCount || 1}\n💰 *Amount Paid:* ₹${Number(bookingDoc.amountPaid).toLocaleString('en-IN')} (${bookingDoc.paymentOption})\n━━━━━━━━━━━━━━━━━━━━━━`;
-        sendWhatsAppAlert(bookingAlertMsg).catch(() => {});
-
-        // Send automated email alert to configured resort admin email (await before serverless response)
-        await sendBookingEmailAlert(bookingDoc).catch((e) => console.error('[Email Error]', e));
-
-        if (orderId) {
-          const ordersCol = getOrdersCollection();
-          await ordersCol
-            .updateOne(
-              { orderId },
-              { $set: { status: 'paid', bookingRef, paymentId, updatedAt: nowIso } }
-            )
+          await bookingsCol
+            .updateOne({ bookingRef }, { $set: { emailAlertSent: Boolean(mailRes?.ok) } })
             .catch(() => {});
+        };
+
+        // When deferEmail is true, return immediately after DB saves; client triggers
+        // POST /api/payment/notify with keepalive:true so UI never waits on SMTP.
+        if (!deferEmail) {
+          if (process.env.VERCEL) {
+            await dispatchBookingAlerts();
+          } else {
+            void dispatchBookingAlerts();
+          }
         }
 
         console.log(
@@ -383,6 +399,57 @@ export async function handleApiRequest(req, res, next) {
         await releaseAtomicDateLocks(lock.lockToken);
         throw saveErr;
       }
+    }
+
+    // 4b. Deferred Booking Confirmation Notification: POST /api/payment/notify
+    if (pathname === '/api/payment/notify' && req.method === 'POST') {
+      const body = await parseBody(req);
+      const bookingRef = sanitizeText(body.bookingRef || '', 40);
+      if (!/^GVK-\d{4}-\d+$/.test(bookingRef)) {
+        return sendJson(res, 400, { ok: false, error: 'Valid booking reference is required.' });
+      }
+
+      const bookingsCol = getBookingsCollection();
+      const claimResult = await bookingsCol.findOneAndUpdate(
+        {
+          bookingRef,
+          emailAlertSent: { $ne: true },
+          emailAlertClaimed: { $ne: true },
+        },
+        {
+          $set: {
+            emailAlertClaimed: true,
+            emailAlertAttemptedAt: new Date().toISOString(),
+          },
+        },
+        { returnDocument: 'after' }
+      );
+      const bookingDoc = claimResult?.value ?? claimResult;
+      if (!bookingDoc) {
+        return sendJson(res, 200, { ok: true, alreadyDispatched: true });
+      }
+
+      const bookingAlertMsg = `*🌴 GVK RESORTS - NEW CONFIRMED BOOKING 🌴*\n━━━━━━━━━━━━━━━━━━━━━━\n📋 *Reference:* ${bookingDoc.bookingRef}\n🔢 *Txn ID:* ${bookingDoc.transactionId || 'N/A'}\n👤 *Guest:* ${bookingDoc.guestName} (${bookingDoc.phone})\n✉️ *Email:* ${bookingDoc.email || 'N/A'}\n🏡 *Experience:* ${bookingDoc.experienceTitle}\n📅 *Dates:* ${bookingDoc.formattedDate}\n👥 *Guests:* ${bookingDoc.guestCount || 1}\n💰 *Amount Paid:* ₹${Number(bookingDoc.amountPaid || 0).toLocaleString('en-IN')} (${bookingDoc.paymentOption || 'full'})\n━━━━━━━━━━━━━━━━━━━━━━`;
+      sendWhatsAppAlert(bookingAlertMsg).catch(() => {});
+
+      const mailRes = await sendBookingEmailAlert(bookingDoc).catch((e) => {
+        console.error('[Email Error]', e);
+        return { ok: false };
+      });
+
+      await bookingsCol
+        .updateOne(
+          { bookingRef },
+          {
+            $set: {
+              emailAlertSent: Boolean(mailRes?.ok),
+              emailAlertClaimed: Boolean(mailRes?.ok),
+            },
+          }
+        )
+        .catch(() => {});
+
+      return sendJson(res, 200, { ok: true, emailSent: Boolean(mailRes?.ok) });
     }
 
     // 5. Protected Bookings List: GET /api/bookings (Requires Admin Authentication!)

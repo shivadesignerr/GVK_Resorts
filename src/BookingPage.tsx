@@ -542,7 +542,11 @@ export default function BookingPage() {
 
   // Live Payment Gateway Integration States
   const [activeOrderId, setActiveOrderId] = useState<string>("");
+  const activeOrderKeyRef = useRef<string>("");
+  const inFlightOrderRef = useRef<{ key: string; promise: Promise<string | null> } | null>(null);
   const [isOrderCreating, setIsOrderCreating] = useState(false);
+  const [isCompletingBooking, setIsCompletingBooking] = useState(false);
+  const isCompletingBookingRef = useRef(false);
   const [isRazorpayLoading, setIsRazorpayLoading] = useState(false);
   const [gatewayConfig, setGatewayConfig] = useState<{
     keyId: string;
@@ -590,54 +594,84 @@ export default function BookingPage() {
     }
   }, [bookingStep, cardStage, netBankingStage, otpResendSeconds]);
 
-  // Backend Order Creator (validates live availability on server before creating order)
-  const createOrderBackend = async (optionOverride?: "full" | "advance"): Promise<string | null> => {
+  // Backend Order Creator (validates live availability on server and deduplicates background pre-warm)
+  const createOrderBackend = async (
+    optionOverride?: "full" | "advance",
+    silent = false
+  ): Promise<string | null> => {
     const opt = optionOverride || paymentOption;
     const amount = opt === "full" ? finalTotal : advanceAmount;
-    try {
-      setIsOrderCreating(true);
-      const res = await fetch("/api/payment/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount,
-          currency: "INR",
-          paymentOption: opt,
-          bookingDetails: {
-            guestName: fullName || "Guest",
-            email: email || "",
-            phone: phone || "",
-            experienceId: selectedExpKey,
-            experienceTitle: currentExperience.displayTitle,
-            guestCount,
-            date: selectedDate,
-            formattedDate: formattedDateRange || formattedDate,
-            daysCount,
-            duration: daysCount > 1 ? `${daysCount} Days (${currentExperience.duration})` : currentExperience.duration,
-            totalAmount: finalTotal,
-            payableAmount: amount,
-            remainingAmount: opt === "full" ? 0 : Math.max(0, finalTotal - advanceAmount)
-          }
-        })
-      });
-      const data = await res.json();
-      if (res.status === 409 || data.code === "DATE_UNAVAILABLE") {
-        setLiveDateAvailable(false);
-        setUnavailableDatesList(data.unavailableDates || [{ date: selectedDate, reason: "Unavailable" }]);
-        setFormError("The resort is not available on your selected date. Please choose another date.");
-        setBookingStep(1);
-        return null;
-      }
-      if (data.ok && data.orderId) {
-        setActiveOrderId(data.orderId);
-        return data.orderId;
-      }
-    } catch (err) {
-      console.error("Order creation network error:", err);
-    } finally {
-      setIsOrderCreating(false);
+    const orderKey = `${selectedDate}|${daysCount}|${amount}`;
+
+    if (activeOrderId && activeOrderKeyRef.current === orderKey) {
+      return activeOrderId;
     }
-    return null;
+
+    if (inFlightOrderRef.current?.key === orderKey) {
+      if (!silent) setIsOrderCreating(true);
+      try {
+        return await inFlightOrderRef.current.promise;
+      } finally {
+        if (!silent) setIsOrderCreating(false);
+      }
+    }
+
+    if (!silent) setIsOrderCreating(true);
+    const run = async (): Promise<string | null> => {
+      try {
+        const res = await fetch("/api/payment/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount,
+            currency: "INR",
+            paymentOption: opt,
+            bookingDetails: {
+              guestName: fullName || "Guest",
+              email: email || "",
+              phone: phone || "",
+              experienceId: selectedExpKey,
+              experienceTitle: currentExperience.displayTitle,
+              guestCount,
+              date: selectedDate,
+              formattedDate: formattedDateRange || formattedDate,
+              daysCount,
+              duration: daysCount > 1 ? `${daysCount} Days (${currentExperience.duration})` : currentExperience.duration,
+              totalAmount: finalTotal,
+              payableAmount: amount,
+              remainingAmount: opt === "full" ? 0 : Math.max(0, finalTotal - advanceAmount)
+            }
+          })
+        });
+        const data = await res.json();
+        if (res.status === 409 || data.code === "DATE_UNAVAILABLE") {
+          setLiveDateAvailable(false);
+          setUnavailableDatesList(data.unavailableDates || [{ date: selectedDate, reason: "Unavailable" }]);
+          setFormError("The resort is not available on your selected date. Please choose another date.");
+          setBookingStep(1);
+          return null;
+        }
+        if (data.ok && data.orderId) {
+          activeOrderKeyRef.current = orderKey;
+          setActiveOrderId(data.orderId);
+          return data.orderId;
+        }
+      } catch (err) {
+        console.error("Order creation network error:", err);
+      }
+      return null;
+    };
+
+    const promise = run();
+    inFlightOrderRef.current = { key: orderKey, promise };
+    try {
+      return await promise;
+    } finally {
+      if (inFlightOrderRef.current?.promise === promise) {
+        inFlightOrderRef.current = null;
+      }
+      if (!silent) setIsOrderCreating(false);
+    }
   };
 
   // Helper to construct complete booking reservation details for WhatsApp (+91 6302848001)
@@ -698,7 +732,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     return `https://wa.me/916302848001?text=${encodeURIComponent(msg)}`;
   };
 
-  // Complete Booking Helper (persists verified booking to backend and transitions to Step 5)
+  // Complete Booking Helper (persists verified booking to backend and transitions immediately to Step 6)
   const completeBooking = async (
     optionsOrPrefix?:
       | string
@@ -710,6 +744,10 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
           customMethod?: string;
         }
   ) => {
+    if (isCompletingBookingRef.current) return;
+    isCompletingBookingRef.current = true;
+    setIsCompletingBooking(true);
+
     const opts =
       typeof optionsOrPrefix === "string"
         ? { customTxnPrefix: optionsOrPrefix }
@@ -732,6 +770,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
           signature: opts.signature || undefined,
           paymentMethod: method,
           paymentOption,
+          deferEmail: true,
           bookingDetails: {
             payableAmount: calculatedPayable,
             totalAmount: finalTotal,
@@ -755,6 +794,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
         setLiveDateAvailable(false);
         setUnavailableDatesList([{ date: data.conflictDate || selectedDate, reason: "Already Booked / Unavailable" }]);
         setFormError(data.error || "The resort is not available on your selected date. Please choose another date.");
+        setIsUpiWaitingModalOpen(false);
         setBookingStep(1);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -768,17 +808,29 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       const waUrl = getBookingWhatsAppUrl(refToUse, txnToUse);
       setBookingWhatsAppUrl(waUrl);
       setAvailabilityRefreshKey((k) => k + 1);
+      setIsUpiWaitingModalOpen(false);
+      setBookingStep(6);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (refToUse) {
+        void fetch("/api/payment/notify", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bookingRef: refToUse }),
+        }).catch(() => {});
+      }
       notifyAdminDataUpdated("website-booking");
     } catch (err) {
       console.warn("Backend verification error:", err);
       setFormError("Unable to verify booking with server right now. Please try again.");
+      setIsUpiWaitingModalOpen(false);
       setBookingStep(1);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
+    } finally {
+      isCompletingBookingRef.current = false;
+      setIsCompletingBooking(false);
     }
-
-    setBookingStep(6);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Launch Official Razorpay Standard Checkout Popup Modal
@@ -1466,6 +1518,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     }
 
     setFormError("");
+    activeOrderKeyRef.current = "";
     setActiveOrderId("");
     setBookingStep(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1488,6 +1541,13 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
   const payableAmount = paymentOption === "full" ? finalTotal : advanceAmount;
   const remainingAmount = Math.max(0, finalTotal - payableAmount);
+
+  // Pre-create payment order in background as soon as the user reaches Step 4
+  useEffect(() => {
+    if (bookingStep === 4 && selectedDate) {
+      void createOrderBackend(paymentOption, true);
+    }
+  }, [bookingStep, selectedDate, daysCount, paymentOption, finalTotal, advanceAmount]);
 
   // Generate real, 100% compliant scannable UPI QR code (NPCI standard)
   useEffect(() => {
@@ -3407,14 +3467,13 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               }
                               setCardOtpError("");
                               setIsVerifyingCardOtp(true);
-                              setTimeout(() => {
+                              void completeBooking("CARD").finally(() => {
                                 setIsVerifyingCardOtp(false);
-                                completeBooking("CARD");
-                              }, 1000);
+                              });
                             }}
                             className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-50 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
                           >
-                            {isVerifyingCardOtp ? (
+                            {isVerifyingCardOtp || isCompletingBooking ? (
                               <>
                                 <span className="animate-spin">⏳</span>
                                 <span>VERIFYING OTP WITH BANK...</span>
@@ -4202,14 +4261,13 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
                               }
                               setNetBankingOtpError("");
                               setIsVerifyingNetBankingOtp(true);
-                              setTimeout(() => {
+                              void completeBooking(`NB-${selectedBank.replace(/\s+/g, "").slice(0, 8).toUpperCase()}`).finally(() => {
                                 setIsVerifyingNetBankingOtp(false);
-                                completeBooking(`NB-${selectedBank.replace(/\s+/g, "").slice(0, 8).toUpperCase()}`);
-                              }, 1000);
+                              });
                             }}
                             className="w-full sm:w-auto px-[36px] py-[13px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-50 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer text-center flex items-center justify-center gap-[8px]"
                           >
-                            {isVerifyingNetBankingOtp ? (
+                            {isVerifyingNetBankingOtp || isCompletingBooking ? (
                               <>
                                 <span className="animate-spin">⏳</span>
                                 <span>AUTHORIZING WITH {selectedBank.toUpperCase()}...</span>
@@ -4361,13 +4419,15 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
             <div className="flex flex-col gap-[10px]">
               <button
                 type="button"
+                disabled={isCompletingBooking}
                 onClick={() => {
-                  setIsUpiWaitingModalOpen(false);
-                  completeBooking(`UPI-${(selectedUpiApp || "APP").toUpperCase()}`);
+                  void completeBooking(`UPI-${(selectedUpiApp || "APP").toUpperCase()}`);
                 }}
-                className="w-full py-[12px] bg-[#20242b] hover:bg-[#7c510a] text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all cursor-pointer shadow-sm"
+                className="w-full py-[12px] bg-[#20242b] hover:bg-[#7c510a] disabled:opacity-60 text-white font-['Lora:Medium'] font-medium text-[14px] uppercase tracking-wide rounded-[3px] transition-all cursor-pointer shadow-sm"
               >
-                I HAVE APPROVED IN {selectedUpiApp === "phonepe" ? "PHONEPE" : selectedUpiApp === "gpay" ? "GOOGLE PAY" : "PAYTM"} →
+                {isCompletingBooking
+                  ? "CONFIRMING BOOKING..."
+                  : `I HAVE APPROVED IN ${selectedUpiApp === "phonepe" ? "PHONEPE" : selectedUpiApp === "gpay" ? "GOOGLE PAY" : "PAYTM"} →`}
               </button>
 
               <button

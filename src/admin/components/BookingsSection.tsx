@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Search,
   Download,
@@ -184,6 +184,13 @@ export default function BookingsSection({
   const [newInternalNote, setNewInternalNote] = useState('');
   const [savingDetail, setSavingDetail] = useState(false);
 
+  const detailBookingRef = useRef<BookingRecord | null>(null);
+  detailBookingRef.current = detailBooking;
+  const nextStatusRef = useRef<BookingStatus>('Confirmed');
+  nextStatusRef.current = nextStatus;
+  const savingDetailRef = useRef(false);
+  savingDetailRef.current = savingDetail;
+
   const [showManualModal, setShowManualModal] = useState(false);
   const [manualForm, setManualForm] = useState({
     guestName: '',
@@ -285,12 +292,6 @@ export default function BookingsSection({
     void loadBookings(false);
   }, [loadBookings]);
 
-  useEffect(() => {
-    if (refreshTrigger) {
-      void loadBookings(true);
-    }
-  }, [refreshTrigger, loadBookings]);
-
   const openBookingDetail = useCallback(
     async (
       bookingRef: string,
@@ -298,38 +299,42 @@ export default function BookingsSection({
       previewBooking?: BookingRecord,
       overrideNextStatus?: BookingStatus
     ) => {
-      setDetailError('');
-      if (!silent) setDetailFeedback('');
-      setCancelReason('');
-      setAddPaymentAmt('');
-      setAddPaymentNote('');
-      setNewInternalNote('');
+      if (!silent) {
+        setDetailError('');
+        setDetailFeedback('');
+        setCancelReason('');
+        setAddPaymentAmt('');
+        setAddPaymentNote('');
+        setNewInternalNote('');
+      }
 
       const url = `/api/admin/bookings/${encodeURIComponent(bookingRef)}`;
-      const cached = getCachedAdminData<{
-        ok: boolean;
-        booking: BookingRecord;
-        payments: PaymentRecord[];
-        notes: InternalNoteRecord[];
-      }>(url);
+      if (!silent) {
+        const cached = getCachedAdminData<{
+          ok: boolean;
+          booking: BookingRecord;
+          payments: PaymentRecord[];
+          notes: InternalNoteRecord[];
+        }>(url);
 
-      if (cached?.booking) {
-        setDetailBooking(cached.booking);
-        setNextStatus(overrideNextStatus || cached.booking.bookingStatus);
-        setDetailPayments(cached.payments || []);
-        setDetailNotes(cached.notes || []);
-      } else if (previewBooking) {
-        setDetailBooking(previewBooking);
-        setNextStatus(overrideNextStatus || previewBooking.bookingStatus);
-        setDetailPayments([]);
-        setDetailNotes([]);
-      } else {
-        const fromList = bookings.find((b) => b.bookingRef === bookingRef);
-        if (fromList) {
-          setDetailBooking(fromList);
-          setNextStatus(overrideNextStatus || fromList.bookingStatus);
+        if (cached?.booking) {
+          setDetailBooking(cached.booking);
+          setNextStatus(overrideNextStatus || cached.booking.bookingStatus);
+          setDetailPayments(cached.payments || []);
+          setDetailNotes(cached.notes || []);
+        } else if (previewBooking) {
+          setDetailBooking(previewBooking);
+          setNextStatus(overrideNextStatus || previewBooking.bookingStatus);
           setDetailPayments([]);
           setDetailNotes([]);
+        } else {
+          const fromList = bookings.find((b) => b.bookingRef === bookingRef);
+          if (fromList) {
+            setDetailBooking(fromList);
+            setNextStatus(overrideNextStatus || fromList.bookingStatus);
+            setDetailPayments([]);
+            setDetailNotes([]);
+          }
         }
       }
 
@@ -340,16 +345,37 @@ export default function BookingsSection({
           payments: PaymentRecord[];
           notes: InternalNoteRecord[];
         }>(url);
+        const prevOpen = detailBookingRef.current;
+        const userEditedDropdown =
+          silent &&
+          prevOpen &&
+          prevOpen.bookingRef === bookingRef &&
+          nextStatusRef.current !== prevOpen.bookingStatus;
         setDetailBooking(data.booking);
-        setNextStatus(overrideNextStatus || data.booking.bookingStatus);
+        if (overrideNextStatus) {
+          setNextStatus(overrideNextStatus);
+        } else if (!userEditedDropdown && !savingDetailRef.current) {
+          setNextStatus(data.booking.bookingStatus);
+        }
         setDetailPayments(data.payments || []);
         setDetailNotes(data.notes || []);
       } catch (err: any) {
-        setDetailError(err?.message || 'Failed to load booking details.');
+        if (!silent) {
+          setDetailError(err?.message || 'Failed to load booking details.');
+        }
       }
     },
     [bookings]
   );
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      void loadBookings(true);
+      if (detailBookingRef.current?.bookingRef && !savingDetailRef.current) {
+        void openBookingDetail(detailBookingRef.current.bookingRef, true);
+      }
+    }
+  }, [refreshTrigger, loadBookings, openBookingDetail]);
 
   useEffect(() => {
     if (initialBookingRef) {

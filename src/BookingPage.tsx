@@ -4,6 +4,7 @@ import Footer from "./Footer";
 import QRCode from "qrcode";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
 import { downloadBookingReceiptPdf } from "./utils/receiptPdf";
+import { notifyAdminDataUpdated } from "./admin/api";
 import { Compass, Calendar, User, Phone, Mail, Users, Receipt, CheckCircle2, Check, MessageCircle, Download, Home, Plus } from "lucide-react";
 
 // Bank IFSC and Branch lookup directory
@@ -226,9 +227,20 @@ export default function BookingPage() {
   >({});
   monthAvailabilityMapRef.current = monthAvailabilityMap;
   const lastVerifiedAvailRef = useRef<{ key: string; available: boolean; at: number } | null>(null);
+  const monthLastLoadedAtRef = useRef<Record<string, number>>({});
+  const inFlightDateCheckRef = useRef<{
+    key: string;
+    promise: Promise<{
+      ok: boolean;
+      available: boolean;
+      unavailableDates: Array<{ date: string; reason: string }>;
+    }>;
+  } | null>(null);
   const selectedSelectionRef = useRef({ selectedDate: "", daysCount: 1 });
   const [liveDateAvailable, setLiveDateAvailable] = useState<boolean | null>(null);
   const [isCheckingAvailability, setIsCheckingAvailability] = useState<boolean>(false);
+  const isCheckingAvailRef = useRef(false);
+  isCheckingAvailRef.current = isCheckingAvailability;
   const [unavailableDatesList, setUnavailableDatesList] = useState<Array<{ date: string; reason: string }>>([]);
 
   // Calendar navigation state (year & month index 0-11)
@@ -756,6 +768,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       const waUrl = getBookingWhatsAppUrl(refToUse, txnToUse);
       setBookingWhatsAppUrl(waUrl);
       setAvailabilityRefreshKey((k) => k + 1);
+      notifyAdminDataUpdated("website-booking");
     } catch (err) {
       console.warn("Backend verification error:", err);
       setFormError("Unable to verify booking with server right now. Please try again.");
@@ -1016,9 +1029,71 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       : { allKnown: false, available: null as boolean | null, unavailableDates: [] };
   };
 
-  // Re-sync live availability silently whenever returning to /booking tab
+  const fetchAvailabilityJson = async (
+    url: string,
+    {
+      timeoutMs = 15000,
+      retries = 1,
+      externalSignal,
+    }: { timeoutMs?: number; retries?: number; externalSignal?: AbortSignal } = {}
+  ) => {
+    let lastErr: any = null;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      if (externalSignal?.aborted) {
+        const abortErr = new Error("Aborted");
+        abortErr.name = "AbortError";
+        throw abortErr;
+      }
+
+      const controller = new AbortController();
+      let timedOut = false;
+      const onExternalAbort = () => controller.abort();
+      if (externalSignal) {
+        externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+      }
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+
+      try {
+        const res = await fetch(url, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || data.ok === false) {
+          throw new Error(data?.error || `Availability service returned ${res.status}`);
+        }
+        return data;
+      } catch (err: any) {
+        lastErr = err;
+        if (externalSignal?.aborted) {
+          throw err;
+        }
+        if (attempt < retries && (timedOut || err?.name !== "AbortError")) {
+          await new Promise((r) => window.setTimeout(r, 250));
+          continue;
+        }
+        throw err;
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (externalSignal) {
+          externalSignal.removeEventListener("abort", onExternalAbort);
+        }
+      }
+    }
+    throw lastErr || new Error("Could not verify availability.");
+  };
+
+  // Re-sync live availability silently when returning to /booking tab without interrupting active checks
   useEffect(() => {
-    const syncAvailability = () => setAvailabilityRefreshKey((k) => k + 1);
+    const syncAvailability = () => {
+      if (isCheckingAvailRef.current) return;
+      const lastAt = lastVerifiedAvailRef.current?.at || 0;
+      if (Date.now() - lastAt < 8000) return;
+      setAvailabilityRefreshKey((k) => k + 1);
+    };
     const onVisibility = () => {
       if (document.visibilityState === "visible") syncAvailability();
     };
@@ -1035,13 +1110,12 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
     const monthKey = `${calendarView.year}-${String(calendarView.month + 1).padStart(2, "0")}`;
     let cancelled = false;
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
 
-    fetch(`/api/availability?month=${encodeURIComponent(monthKey)}`, {
-      cache: "no-store",
-      signal: controller.signal,
+    fetchAvailabilityJson(`/api/availability?month=${encodeURIComponent(monthKey)}`, {
+      timeoutMs: 15000,
+      retries: 1,
+      externalSignal: controller.signal,
     })
-      .then((res) => res.json())
       .then((data) => {
         if (!cancelled && data.ok && Array.isArray(data.days)) {
           const mergedNext: Record<string, { available: boolean; state: string; reason?: string }> = {
@@ -1055,6 +1129,7 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
             };
           }
           monthAvailabilityMapRef.current = mergedNext;
+          monthLastLoadedAtRef.current[monthKey] = Date.now();
           setMonthAvailabilityMap(mergedNext);
 
           // Immediately resolve latest selectedDate availability if covered by the loaded month
@@ -1078,18 +1153,15 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
         if (err?.name !== "AbortError") {
           console.warn("Availability calendar sync notice:", err);
         }
-      })
-      .finally(() => {
-        window.clearTimeout(timeoutId);
       });
+
     return () => {
       cancelled = true;
-      window.clearTimeout(timeoutId);
       controller.abort();
     };
   }, [calendarView.year, calendarView.month, bookingStep, availabilityRefreshKey]);
 
-  // Check exact date range availability: instant via cached month map, plus non-blocking live server sync
+  // Check exact date range availability: instant via cached month map, plus deduplicated live server sync
   useEffect(() => {
     if (!selectedDate) {
       setLiveDateAvailable(null);
@@ -1111,50 +1183,61 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       setIsCheckingAvailability(true);
     }
 
-    // If month calendar just verified this exact range in the last 2s and this wasn't an explicit refresh, skip redundant call
+    // If month calendar just verified this exact range in the last 3s, skip redundant call
     if (
       instant.allKnown &&
       lastVerifiedAvailRef.current?.key === verKey &&
-      Date.now() - lastVerifiedAvailRef.current.at < 2000
+      Date.now() - lastVerifiedAvailRef.current.at < 3000
     ) {
       return;
     }
 
     let cancelled = false;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
+    const promise = (
+      inFlightDateCheckRef.current?.key === verKey
+        ? inFlightDateCheckRef.current.promise
+        : (() => {
+            const p = fetchAvailabilityJson(
+              `/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`,
+              { timeoutMs: 15000, retries: 1 }
+            ).then((data) => ({
+              ok: Boolean(data.ok),
+              available: Boolean(data.available),
+              unavailableDates: Array.isArray(data.unavailableDates) ? data.unavailableDates : [],
+            }));
+            inFlightDateCheckRef.current = { key: verKey, promise: p };
+            p.finally(() => {
+              if (inFlightDateCheckRef.current?.promise === p) {
+                inFlightDateCheckRef.current = null;
+              }
+            });
+            return p;
+          })()
+    );
 
-    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`, {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((res) => res.json())
+    promise
       .then((data) => {
         if (!cancelled && data.ok) {
-          const isAvail = Boolean(data.available);
-          setLiveDateAvailable(isAvail);
-          setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);
+          setLiveDateAvailable(data.available);
+          setUnavailableDatesList(data.unavailableDates);
           lastVerifiedAvailRef.current = {
             key: verKey,
-            available: isAvail,
+            available: data.available,
             at: Date.now(),
           };
         }
       })
       .catch((err) => {
-        if (err?.name !== "AbortError") {
+        if (!cancelled && err?.name !== "AbortError") {
           console.warn("Availability check notice:", err);
         }
       })
       .finally(() => {
-        window.clearTimeout(timeoutId);
         if (!cancelled) setIsCheckingAvailability(false);
       });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timeoutId);
-      controller.abort();
     };
   }, [selectedDate, daysCount, bookingStep, availabilityRefreshKey]);
 
@@ -1347,25 +1430,24 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       return;
     }
 
-    // Re-verify live availability against database only if not freshly confirmed within 15s
+    // Re-verify live availability against database only if not freshly confirmed within 30s
     const verKey = `${selectedDate}|${daysCount}`;
     const recentlyVerified =
       lastVerifiedAvailRef.current &&
       lastVerifiedAvailRef.current.key === verKey &&
       lastVerifiedAvailRef.current.available &&
-      Date.now() - lastVerifiedAvailRef.current.at < 15000;
+      Date.now() - lastVerifiedAvailRef.current.at < 30000;
 
     if (!recentlyVerified) {
       try {
         if (liveDateAvailable === null) setIsCheckingAvailability(true);
-        const controller = new AbortController();
-        const tid = window.setTimeout(() => controller.abort(), 7000);
-        const res = await fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        window.clearTimeout(tid);
-        const data = await res.json();
+        const data =
+          inFlightDateCheckRef.current?.key === verKey
+            ? await inFlightDateCheckRef.current.promise
+            : await fetchAvailabilityJson(
+                `/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`,
+                { timeoutMs: 15000, retries: 1 }
+              );
         if (!data.ok || !data.available) {
           setLiveDateAvailable(false);
           setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);

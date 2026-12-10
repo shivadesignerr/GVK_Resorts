@@ -60,9 +60,19 @@ const mongoState = globalThis.__gvkMongoState || (globalThis.__gvkMongoState = {
 
 function ensureInitializedInBackground(database) {
   if (!mongoState.initPromise) {
-    mongoState.initPromise = initDatabase(database).catch((err) => {
-      mongoState.initPromise = null;
-      console.warn('[MongoDB] Background init notice:', err?.message || err);
+    mongoState.initPromise = new Promise((resolve) => {
+      // Defer background index/seed work briefly so the first public API query uses the fresh pool immediately
+      const timer = setTimeout(() => {
+        initDatabase(database)
+          .catch((err) => {
+            mongoState.initPromise = null;
+            console.warn('[MongoDB] Background init notice:', err?.message || err);
+          })
+          .finally(resolve);
+      }, 200);
+      if (typeof timer.unref === 'function') {
+        timer.unref();
+      }
     });
   }
   return mongoState.initPromise;
@@ -81,7 +91,9 @@ export async function connectDB() {
       if (!mongoState.client) {
         mongoState.client = new MongoClient(mongoUri, {
           maxPoolSize: 10,
+          connectTimeoutMS: 8000,
           serverSelectionTimeoutMS: 8000,
+          socketTimeoutMS: 12000,
         });
       }
       await mongoState.client.connect();

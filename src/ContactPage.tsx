@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { validatePhoneNumber, validateEmail } from "./utils/validation";
+import { notifyAdminDataUpdated } from "./admin/api";
 import { MapPin, Compass, User, Phone, Mail, MessageSquare, MessageCircle, Send } from "lucide-react";
 
 const imgFrame254 = "https://ik.imagekit.io/shiva789/Resorts_website/assets/gallery-sunny-lawn.jpg?updatedAt=1796280973734";
@@ -116,6 +117,7 @@ export default function ContactPage() {
           body: JSON.stringify({ enquiryRef: data.enquiry.enquiryRef }),
         }).catch(() => {});
       }
+      notifyAdminDataUpdated("website-enquiry");
       return { ok: true as const, message: data?.message as string | undefined };
     })();
 

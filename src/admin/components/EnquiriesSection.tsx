@@ -107,11 +107,16 @@ export default function EnquiriesSection({
   const [rowFeedback, setRowFeedback] = useState('');
   const [confirmDeleteRef, setConfirmDeleteRef] = useState<string | null>(null);
 
-  const loadEnquiries = useCallback(async () => {
-    setError('');
-    const cachedList = filterEnquiriesFromCache(statusFilter, typeFilter, searchQ);
-    if (cachedList.length > 0 || getCachedAdminData('/api/admin/enquiries?')) {
-      setEnquiries(cachedList);
+  const selectedEnqRef = useRef<EnquiryRecord | null>(null);
+  selectedEnqRef.current = selectedEnq;
+
+  const loadEnquiries = useCallback(async (silent = false) => {
+    if (!silent) {
+      setError('');
+      const cachedList = filterEnquiriesFromCache(statusFilter, typeFilter, searchQ);
+      if (cachedList.length > 0 || getCachedAdminData('/api/admin/enquiries?')) {
+        setEnquiries(cachedList);
+      }
     }
     try {
       const params = new URLSearchParams();
@@ -136,9 +141,15 @@ export default function EnquiriesSection({
         .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
       setEnquiries(merged);
+      if (selectedEnqRef.current) {
+        const refreshedOpen = merged.find((e) => e.enquiryRef === selectedEnqRef.current?.enquiryRef);
+        if (refreshedOpen) {
+          setSelectedEnq(refreshedOpen);
+        }
+      }
       if (onNewCountChange) onNewCountChange(data.newCount || 0);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load enquiries.');
+      if (!silent) setError(err?.message || 'Failed to load enquiries.');
     }
   }, [searchQ, typeFilter, statusFilter, onNewCountChange]);
 
@@ -152,11 +163,15 @@ export default function EnquiriesSection({
   }, [filterPreset?.requestKey, filterPreset?.status]);
 
   useEffect(() => {
+    void loadEnquiries(false);
+  }, [loadEnquiries]);
+
+  useEffect(() => {
     if (refreshTrigger > 0) {
       pinnedUpdatedRef.current.clear();
+      void loadEnquiries(true);
     }
-    loadEnquiries();
-  }, [loadEnquiries, refreshTrigger]);
+  }, [refreshTrigger, loadEnquiries]);
 
   const openModal = (enq: EnquiryRecord) => {
     setSelectedEnq(enq);

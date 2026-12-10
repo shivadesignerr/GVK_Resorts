@@ -37,27 +37,35 @@ export default function ActivityLogSection({ refreshTrigger }: { refreshTrigger?
   const [error, setError] = useState('');
   const [selectedLog, setSelectedLog] = useState<ActivityLogRecord | null>(null);
 
-  const loadLogs = useCallback(async () => {
-    setError('');
+  const loadLogs = useCallback(async (silent = false) => {
     const params = new URLSearchParams({ limit: '150' });
     if (category !== 'ALL') params.set('category', category);
     if (searchQ.trim()) params.set('q', searchQ.trim());
     const url = `/api/admin/activity-logs?${params.toString()}`;
-    const cached = getCachedAdminData<{ ok: boolean; logs: ActivityLogRecord[] }>(url);
-    if (cached?.logs) {
-      setLogs(cached.logs);
+    if (!silent) {
+      setError('');
+      const cached = getCachedAdminData<{ ok: boolean; logs: ActivityLogRecord[] }>(url);
+      if (cached?.logs) {
+        setLogs(cached.logs);
+      }
     }
     try {
       const data = await adminFetch<{ ok: boolean; logs: ActivityLogRecord[] }>(url);
       setLogs(data.logs || []);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load activity logs.');
+      if (!silent) setError(err?.message || 'Failed to load activity logs.');
     }
   }, [category, searchQ]);
 
   useEffect(() => {
-    void loadLogs();
-  }, [loadLogs, refreshTrigger]);
+    void loadLogs(false);
+  }, [loadLogs]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      void loadLogs(true);
+    }
+  }, [refreshTrigger, loadLogs]);
 
   return (
     <div className="space-y-4 text-[14px]">

@@ -15,6 +15,8 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import {
+  ADMIN_SYNC_CHANNEL,
+  ADMIN_SYNC_STORAGE_KEY,
   adminFetch,
   clearAdminCache,
   getCachedAdminData,
@@ -352,6 +354,9 @@ export default function AdminApp() {
     };
   }, []);
 
+  const lastSyncStampRef = useRef('');
+  const syncCheckInFlightRef = useRef(false);
+
   const fetchOverview = useCallback(async (silent = false) => {
     if (!admin) return;
     if (!silent) setOverviewLoading(true);
@@ -366,33 +371,108 @@ export default function AdminApp() {
     }
   }, [admin]);
 
+  const checkForLiveUpdates = useCallback(
+    async ({ forceRefresh = false, skipSectionTrigger = false } = {}) => {
+      if (!admin) return;
+      if (!forceRefresh && document.visibilityState !== 'visible') return;
+      if (syncCheckInFlightRef.current) return;
+
+      syncCheckInFlightRef.current = true;
+      try {
+        const res = await adminFetch<{ ok: boolean; stamp: string; newEnquiries: number }>(
+          '/api/admin/sync-stamp'
+        );
+        if (typeof res.newEnquiries === 'number') {
+          setNewEnquiryCount(res.newEnquiries);
+        }
+        const prevStamp = lastSyncStampRef.current;
+        const nextStamp = res.stamp || '';
+        const hasRemoteChanges = Boolean(prevStamp && nextStamp && prevStamp !== nextStamp);
+        if (nextStamp) {
+          lastSyncStampRef.current = nextStamp;
+        }
+
+        if (forceRefresh || hasRemoteChanges) {
+          void fetchOverview(true);
+          if (!skipSectionTrigger) {
+            setEnquiryRefreshTrigger((n) => n + 1);
+          }
+          void prefetchAdminWorkspace();
+        }
+      } catch {
+        // Fallback silently on transient network hiccups
+      } finally {
+        syncCheckInFlightRef.current = false;
+      }
+    },
+    [admin, fetchOverview]
+  );
+
+  const handleLocalDataChanged = useCallback(() => {
+    void fetchOverview(true);
+    void prefetchAdminWorkspace();
+    void checkForLiveUpdates({ skipSectionTrigger: true });
+  }, [fetchOverview, checkForLiveUpdates]);
+
   useEffect(() => {
     if (admin) {
       fetchOverview(Boolean(overviewData));
       void prefetchAdminWorkspace();
+      void checkForLiveUpdates();
+    } else {
+      lastSyncStampRef.current = '';
     }
-  }, [admin, fetchOverview]);
+  }, [admin, fetchOverview, checkForLiveUpdates]);
 
   useEffect(() => {
     if (!admin) return;
-    const triggerRefreshAll = () => {
-      void fetchOverview(true);
-      setEnquiryRefreshTrigger((n) => n + 1);
-    };
+
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        triggerRefreshAll();
+        void checkForLiveUpdates();
       }
     };
-    const timer = setInterval(triggerRefreshAll, 15000);
-    window.addEventListener('focus', triggerRefreshAll);
+    const handleFocus = () => {
+      void checkForLiveUpdates();
+    };
+    const handleOnline = () => {
+      void checkForLiveUpdates({ forceRefresh: true });
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === ADMIN_SYNC_STORAGE_KEY) {
+        void checkForLiveUpdates({ forceRefresh: true });
+      }
+    };
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      if ('BroadcastChannel' in window) {
+        channel = new BroadcastChannel(ADMIN_SYNC_CHANNEL);
+        channel.onmessage = () => {
+          void checkForLiveUpdates({ forceRefresh: true });
+        };
+      }
+    } catch {
+      channel = null;
+    }
+
+    const timer = window.setInterval(() => {
+      void checkForLiveUpdates();
+    }, 4000);
+
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('storage', handleStorage);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
-      clearInterval(timer);
-      window.removeEventListener('focus', triggerRefreshAll);
+      window.clearInterval(timer);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('storage', handleStorage);
       document.removeEventListener('visibilitychange', handleVisibility);
+      if (channel) channel.close();
     };
-  }, [admin, fetchOverview]);
+  }, [admin, checkForLiveUpdates]);
 
   const handleLogout = async () => {
     try {
@@ -636,8 +716,7 @@ export default function AdminApp() {
             <button
               type="button"
               onClick={() => {
-                fetchOverview();
-                setEnquiryRefreshTrigger((n) => n + 1);
+                void checkForLiveUpdates({ forceRefresh: true });
               }}
               className="h-9 inline-flex items-center gap-1.5 px-3 border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] rounded-lg text-[#20242B] text-[13px] font-medium cursor-pointer transition-colors"
               title="Refresh data"
@@ -681,7 +760,7 @@ export default function AdminApp() {
                   navigateTo(ret);
                 }
               }}
-              onDataChanged={() => fetchOverview(true)}
+              onDataChanged={handleLocalDataChanged}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={bookingFilterPreset}
             />
@@ -695,7 +774,7 @@ export default function AdminApp() {
                   availabilityFilter: dateKey ? { dateKey } : undefined,
                 })
               }
-              onDataChanged={() => fetchOverview(true)}
+              onDataChanged={handleLocalDataChanged}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={availabilityFilterPreset}
             />
@@ -706,7 +785,7 @@ export default function AdminApp() {
               initialEnquiryRef={targetEnquiryRef}
               onClearInitialEnquiryRef={() => setTargetEnquiryRef('')}
               onNewCountChange={setNewEnquiryCount}
-              onDataChanged={() => fetchOverview(true)}
+              onDataChanged={handleLocalDataChanged}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={enquiryFilterPreset}
             />

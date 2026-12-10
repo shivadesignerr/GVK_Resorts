@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Search,
   Eye,
@@ -43,65 +43,74 @@ export default function CustomersSection({
   const [noteError, setNoteError] = useState('');
   const [listError, setListError] = useState('');
 
-  const loadCustomers = useCallback(async () => {
-    setListError('');
+  const profileIdRef = useRef<string>('');
+  profileIdRef.current = profile?.customer?.customerId || '';
+  const editNotesRef = useRef<string>('');
+  editNotesRef.current = editNotes;
+  const savingRef = useRef(false);
+  savingRef.current = saving;
+
+  const loadCustomers = useCallback(async (silent = false) => {
     const qs = searchQ.trim() ? `?q=${encodeURIComponent(searchQ.trim())}` : '';
     const url = `/api/admin/customers${qs}`;
-    const cached = getCachedAdminData<{ ok: boolean; customers: CustomerRecord[] }>(url);
-    if (cached?.customers) {
-      setCustomers(cached.customers);
+    if (!silent) {
+      setListError('');
+      const cached = getCachedAdminData<{ ok: boolean; customers: CustomerRecord[] }>(url);
+      if (cached?.customers) {
+        setCustomers(cached.customers);
+      }
     }
     try {
       const data = await adminFetch<{ ok: boolean; customers: CustomerRecord[] }>(url);
       setCustomers(data.customers || []);
     } catch (err: any) {
-      setListError(err?.message || 'Failed to load customers.');
+      if (!silent) setListError(err?.message || 'Failed to load customers.');
     }
   }, [searchQ]);
 
-  useEffect(() => {
-    void loadCustomers();
-  }, [loadCustomers, refreshTrigger]);
-
   const openProfile = useCallback(
-    async (customerId: string, previewCustomer?: CustomerRecord) => {
-      setFeedback('');
-      setNoteError('');
-      setListError('');
+    async (customerId: string, previewCustomer?: CustomerRecord, silent = false) => {
+      if (!silent) {
+        setFeedback('');
+        setNoteError('');
+        setListError('');
+      }
       const url = `/api/admin/customers/${encodeURIComponent(customerId)}`;
-      const cached = getCachedAdminData<{
-        ok: boolean;
-        customer: CustomerRecord;
-        bookings: BookingRecord[];
-        enquiries: EnquiryRecord[];
-        payments: PaymentRecord[];
-      }>(url);
-      if (cached) {
-        setProfile(cached);
-        setEditNotes(cached.customer.notes || '');
-        setLoadingProfileHistory(false);
-      } else if (previewCustomer) {
-        const cachedBookings = getCachedAdminData<{ ok: boolean; bookings: BookingRecord[] }>(
-          '/api/admin/bookings?sort=created_desc'
-        )?.bookings;
-        const cachedEnquiries = getCachedAdminData<{ ok: boolean; enquiries: EnquiryRecord[] }>(
-          '/api/admin/enquiries?'
-        )?.enquiries;
-        const matchedBookings = (cachedBookings || []).filter((b) => b.customerId === customerId);
-        const matchedEnquiries = (cachedEnquiries || []).filter((e) => e.customerId === customerId);
-        setProfile({
-          customer: previewCustomer,
-          bookings: matchedBookings,
-          enquiries: matchedEnquiries,
-          payments: [],
-        });
-        setEditNotes(previewCustomer.notes || '');
-        setLoadingProfileHistory(
-          matchedBookings.length < (previewCustomer.totalBookings || 0) ||
-            matchedEnquiries.length < (previewCustomer.totalEnquiries || 0)
-        );
-      } else {
-        setLoadingProfileHistory(true);
+      if (!silent) {
+        const cached = getCachedAdminData<{
+          ok: boolean;
+          customer: CustomerRecord;
+          bookings: BookingRecord[];
+          enquiries: EnquiryRecord[];
+          payments: PaymentRecord[];
+        }>(url);
+        if (cached) {
+          setProfile(cached);
+          setEditNotes(cached.customer.notes || '');
+          setLoadingProfileHistory(false);
+        } else if (previewCustomer) {
+          const cachedBookings = getCachedAdminData<{ ok: boolean; bookings: BookingRecord[] }>(
+            '/api/admin/bookings?sort=created_desc'
+          )?.bookings;
+          const cachedEnquiries = getCachedAdminData<{ ok: boolean; enquiries: EnquiryRecord[] }>(
+            '/api/admin/enquiries?'
+          )?.enquiries;
+          const matchedBookings = (cachedBookings || []).filter((b) => b.customerId === customerId);
+          const matchedEnquiries = (cachedEnquiries || []).filter((e) => e.customerId === customerId);
+          setProfile({
+            customer: previewCustomer,
+            bookings: matchedBookings,
+            enquiries: matchedEnquiries,
+            payments: [],
+          });
+          setEditNotes(previewCustomer.notes || '');
+          setLoadingProfileHistory(
+            matchedBookings.length < (previewCustomer.totalBookings || 0) ||
+              matchedEnquiries.length < (previewCustomer.totalEnquiries || 0)
+          );
+        } else {
+          setLoadingProfileHistory(true);
+        }
       }
       try {
         const data = await adminFetch<{
@@ -111,18 +120,37 @@ export default function CustomersSection({
           enquiries: EnquiryRecord[];
           payments: PaymentRecord[];
         }>(url);
+        const prevNoteVal = profile?.customer?.notes || '';
+        const userEditedNote = silent && editNotesRef.current !== prevNoteVal;
         setProfile(data);
-        setEditNotes(data.customer.notes || '');
+        if (!silent || (!userEditedNote && !savingRef.current)) {
+          setEditNotes(data.customer.notes || '');
+        }
       } catch (err: any) {
-        const msg = err?.message || 'Failed to load customer profile.';
-        setNoteError(msg);
-        setListError(msg);
+        if (!silent) {
+          const msg = err?.message || 'Failed to load customer profile.';
+          setNoteError(msg);
+          setListError(msg);
+        }
       } finally {
-        setLoadingProfileHistory(false);
+        if (!silent) setLoadingProfileHistory(false);
       }
     },
-    []
+    [profile?.customer?.notes]
   );
+
+  useEffect(() => {
+    void loadCustomers(false);
+  }, [loadCustomers]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      void loadCustomers(true);
+      if (profileIdRef.current && !savingRef.current) {
+        void openProfile(profileIdRef.current, undefined, true);
+      }
+    }
+  }, [refreshTrigger, loadCustomers, openProfile]);
 
   useEffect(() => {
     if (initialCustomerId) {

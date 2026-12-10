@@ -13,29 +13,37 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
   const [reportError, setReportError] = useState('');
   const [exporting, setExporting] = useState(false);
 
-  const loadReports = useCallback(async () => {
+  const loadReports = useCallback(async (silent = false) => {
     if (fromDate && toDate && fromDate > toDate) {
-      setReportError('End date must be on or after From Date.');
+      if (!silent) setReportError('End date must be on or after From Date.');
       return;
     }
-    setReportError('');
     const params = new URLSearchParams();
     if (fromDate) params.set('from', fromDate);
     if (toDate) params.set('to', toDate);
     const url = `/api/admin/reports?${params.toString()}`;
-    const cached = getCachedAdminData<ReportsPayload & { ok: boolean }>(url);
-    if (cached) setReport(cached);
+    if (!silent) {
+      setReportError('');
+      const cached = getCachedAdminData<ReportsPayload & { ok: boolean }>(url);
+      if (cached) setReport(cached);
+    }
     try {
       const data = await adminFetch<ReportsPayload & { ok: boolean }>(url);
       setReport(data);
     } catch (err: any) {
-      setReportError(err?.message || 'Failed to load reports.');
+      if (!silent) setReportError(err?.message || 'Failed to load reports.');
     }
   }, [fromDate, toDate]);
 
   useEffect(() => {
-    void loadReports();
-  }, [loadReports, refreshTrigger]);
+    void loadReports(false);
+  }, [loadReports]);
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      void loadReports(true);
+    }
+  }, [refreshTrigger, loadReports]);
 
   const exportUrl = `/api/admin/reports/export?${new URLSearchParams({
     ...(fromDate ? { from: fromDate } : {}),

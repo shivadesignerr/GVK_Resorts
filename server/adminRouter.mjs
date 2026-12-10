@@ -208,6 +208,75 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     return sendJson(res, result.ok ? 200 : result.status || 400, result);
   }
 
+  // Lightweight live-sync fingerprint for automatic background refresh
+  if (pathname === '/api/admin/sync-stamp' && req.method === 'GET') {
+    const bookingsCol = getBookingsCollection();
+    const enquiriesCol = getEnquiriesCollection();
+    const availCol = getAvailabilityCollection();
+    const customersCol = getCustomersCollection();
+    const logsCol = getActivityLogsCollection();
+
+    const [
+      bookingCount,
+      latestBooking,
+      enquiryCount,
+      newEnquiries,
+      latestEnquiry,
+      availCount,
+      latestAvail,
+      customerCount,
+      latestCustomer,
+      latestLog,
+    ] = await Promise.all([
+      bookingsCol.countDocuments({}),
+      bookingsCol
+        .find({}, { projection: { _id: 1, updatedAt: 1, createdAt: 1, bookingStatus: 1, paymentStatus: 1 } })
+        .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+        .limit(1)
+        .toArray(),
+      enquiriesCol.countDocuments({}),
+      enquiriesCol.countDocuments({ $or: [{ status: 'New' }, { status: { $exists: false } }] }),
+      enquiriesCol
+        .find({}, { projection: { _id: 1, updatedAt: 1, createdAt: 1, status: 1 } })
+        .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+        .limit(1)
+        .toArray(),
+      availCol.countDocuments({ status: { $in: ['booked', 'blocked', 'pending'] } }),
+      availCol
+        .find({}, { projection: { _id: 1, updatedAt: 1, createdAt: 1, status: 1 } })
+        .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+        .limit(1)
+        .toArray(),
+      customersCol.countDocuments({}),
+      customersCol
+        .find({}, { projection: { _id: 1, updatedAt: 1, createdAt: 1 } })
+        .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+        .limit(1)
+        .toArray(),
+      logsCol
+        .find({}, { projection: { _id: 1, timestamp: 1 } })
+        .sort({ timestamp: -1, _id: -1 })
+        .limit(1)
+        .toArray(),
+    ]);
+
+    const keyOf = (arr, extra = '') => {
+      const doc = arr?.[0];
+      if (!doc) return '0';
+      return `${String(doc._id)}:${doc.updatedAt || doc.timestamp || doc.createdAt || ''}${extra ? `:${doc[extra] || ''}` : ''}`;
+    };
+
+    const stamp = [
+      `${bookingCount}:${keyOf(latestBooking, 'bookingStatus')}`,
+      `${enquiryCount}:${newEnquiries}:${keyOf(latestEnquiry, 'status')}`,
+      `${availCount}:${keyOf(latestAvail, 'status')}`,
+      `${customerCount}:${keyOf(latestCustomer)}`,
+      `${keyOf(latestLog)}`,
+    ].join('|');
+
+    return sendJson(res, 200, { ok: true, stamp, newEnquiries });
+  }
+
   // =========================================================================
   // 1. OVERVIEW DASHBOARD: GET /api/admin/overview
   // =========================================================================

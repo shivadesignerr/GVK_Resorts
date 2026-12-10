@@ -1,6 +1,27 @@
 let csrfTokenMemory = '';
 let onUnauthorizedCallback: (() => void) | null = null;
 
+export const ADMIN_SYNC_CHANNEL = 'gvk_admin_sync';
+export const ADMIN_SYNC_STORAGE_KEY = 'gvk_admin_sync_ts';
+
+export function notifyAdminDataUpdated(source = 'app') {
+  if (typeof window === 'undefined') return;
+  try {
+    if ('BroadcastChannel' in window) {
+      const ch = new BroadcastChannel(ADMIN_SYNC_CHANNEL);
+      ch.postMessage({ type: 'updated', source, at: Date.now() });
+      ch.close();
+    }
+  } catch {
+    // Ignore BroadcastChannel errors in restricted browsers
+  }
+  try {
+    window.localStorage.setItem(ADMIN_SYNC_STORAGE_KEY, `${Date.now()}:${source}`);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 const adminGetCache = new Map<string, any>();
 const inFlightGets = new Map<string, Promise<any>>();
 
@@ -79,6 +100,8 @@ export async function adminFetch<T = any>(
 
     if (method === 'GET') {
       adminGetCache.set(path, data);
+    } else if (method !== 'HEAD' && !path.includes('/auth/')) {
+      notifyAdminDataUpdated('admin');
     }
 
     return data as T;

@@ -10,10 +10,10 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { adminFetch, formatDateTimeIST, formatINR, formatShortDate, getCachedAdminData } from '../api';
+import { adminFetch, downloadAdminCsv, formatDateTimeIST, formatINR, formatShortDate, getCachedAdminData } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import AdminDateRangePicker from './AdminDateRangePicker';
-import AdminSelect from './AdminSelect';
+import AdminSelect, { type AdminSelectOptionStyle } from './AdminSelect';
 import type {
   BookingRecord,
   BookingsFilterPreset,
@@ -26,6 +26,7 @@ import type {
 interface BookingsSectionProps {
   initialBookingRef?: string;
   onClearInitialBookingRef?: () => void;
+  onCloseInitialBookingModal?: () => void;
   onDataChanged?: () => void;
   refreshTrigger?: number;
   filterPreset?: BookingsFilterPreset;
@@ -40,15 +41,42 @@ const PAYMENT_STATUS_OPTIONS: PaymentStatus[] = [
   'Refunded',
 ];
 
+const BOOKING_STATUS_SELECT_STYLES: Record<string, AdminSelectOptionStyle> = {
+  Pending: {
+    dot: 'bg-[#F59E0B]',
+    text: 'text-[#D97706]',
+    trigger: 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/40 hover:border-[#D97706]',
+    hoverBg: 'hover:bg-[#FFFBEB]',
+  },
+  Confirmed: {
+    dot: 'bg-[#16A34A]',
+    text: 'text-[#16A34A]',
+    trigger: 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/40 hover:border-[#15803D]',
+    hoverBg: 'hover:bg-[#F0FDF4]',
+  },
+  Cancelled: {
+    dot: 'bg-[#FF0008]',
+    text: 'text-[#FF0008]',
+    trigger: 'bg-[#FEF2F2] text-[#FF0008] border-[#FF0008]/40 hover:border-[#DC2626]',
+    hoverBg: 'hover:bg-[#FEF2F2]',
+  },
+  Completed: {
+    dot: 'bg-[#253775]',
+    text: 'text-[#253775]',
+    trigger: 'bg-[#EEF2FF] text-[#253775] border-[#253775]/40 hover:border-[#1D2B5C]',
+    hoverBg: 'hover:bg-[#EEF2FF]',
+  },
+};
+
 const statusBadge: Record<string, string> = {
-  Confirmed: 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40',
-  Pending: 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40',
-  Cancelled: 'bg-[#FFFFFF] text-[#FF0008] border-[#FF0008]/40',
-  Completed: 'bg-[#FFFFFF] text-[#253775] border-[#253775]/40',
-  Unpaid: 'bg-[#FFFFFF] text-[#FF0008] border-[#FF0008]/40',
-  'Advance Paid': 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40',
-  'Fully Paid': 'bg-[#FFFFFF] text-[#16A34A] border-[#16A34A]/40',
-  'Partially Refunded': 'bg-[#FFFFFF] text-[#D97706] border-[#D97706]/40',
+  Confirmed: 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/40',
+  Pending: 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/40',
+  Cancelled: 'bg-[#FEF2F2] text-[#FF0008] border-[#FF0008]/40',
+  Completed: 'bg-[#EEF2FF] text-[#253775] border-[#253775]/40',
+  Unpaid: 'bg-[#FEF2F2] text-[#FF0008] border-[#FF0008]/40',
+  'Advance Paid': 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/40',
+  'Fully Paid': 'bg-[#F0FDF4] text-[#16A34A] border-[#16A34A]/40',
+  'Partially Refunded': 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/40',
   Refunded: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]',
 };
 
@@ -81,8 +109,9 @@ function filterBookingsFromCache(qs: string, filters: {
     if (filters.upcoming && ((b.bookingStatus !== 'Confirmed' && b.bookingStatus !== 'Pending') || (b.endDate || b.date) < todayIST)) {
       return false;
     }
-    if (filters.fromDate && b.date < filters.fromDate) return false;
-    if (filters.toDate && b.date > filters.toDate) return false;
+    const endDk = b.endDate || b.date || '';
+    if (filters.fromDate && endDk < filters.fromDate) return false;
+    if (filters.toDate && (b.date || '') > filters.toDate) return false;
     if (q) {
       const hay = `${b.bookingRef} ${b.guestName} ${b.phone} ${b.email}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -99,13 +128,14 @@ function filterBookingsFromCache(qs: string, filters: {
 export default function BookingsSection({
   initialBookingRef,
   onClearInitialBookingRef,
+  onCloseInitialBookingModal,
   onDataChanged,
   refreshTrigger,
   filterPreset,
 }: BookingsSectionProps) {
   const [searchQ, setSearchQ] = useState('');
-  const [fromDateFilter, setFromDateFilter] = useState('');
-  const [toDateFilter, setToDateFilter] = useState('');
+  const [fromDateFilter, setFromDateFilter] = useState(filterPreset?.fromDate || '');
+  const [toDateFilter, setToDateFilter] = useState(filterPreset?.toDate || '');
   const [expFilter, setExpFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<string>(filterPreset?.status || 'ALL');
   const [upcomingOnly, setUpcomingOnly] = useState<boolean>(Boolean(filterPreset?.upcoming));
@@ -114,13 +144,15 @@ export default function BookingsSection({
 
   const [bookings, setBookings] = useState<BookingRecord[]>(() => {
     const p = new URLSearchParams();
+    if (filterPreset?.fromDate) p.set('fromDate', filterPreset.fromDate);
+    if (filterPreset?.toDate) p.set('toDate', filterPreset.toDate);
     if (filterPreset?.status && filterPreset.status !== 'ALL') p.set('bookingStatus', filterPreset.status);
     if (filterPreset?.upcoming) p.set('upcoming', '1');
     p.set('sort', filterPreset?.sort || 'created_desc');
     return filterBookingsFromCache(p.toString(), {
       searchQ: '',
-      fromDate: '',
-      toDate: '',
+      fromDate: filterPreset?.fromDate || '',
+      toDate: filterPreset?.toDate || '',
       exp: 'ALL',
       status: filterPreset?.status || 'ALL',
       upcoming: Boolean(filterPreset?.upcoming),
@@ -128,11 +160,17 @@ export default function BookingsSection({
       sort: filterPreset?.sort || 'created_desc',
     });
   });
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const todayIST = React.useMemo(
+    () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+    []
+  );
   const [error, setError] = useState('');
   const [rowFeedback, setRowFeedback] = useState('');
   const [updatingRowRef, setUpdatingRowRef] = useState('');
 
   const [detailBooking, setDetailBooking] = useState<BookingRecord | null>(null);
+  const [openedViaExternalRef, setOpenedViaExternalRef] = useState(false);
   const [detailPayments, setDetailPayments] = useState<PaymentRecord[]>([]);
   const [detailNotes, setDetailNotes] = useState<InternalNoteRecord[]>([]);
   const [detailError, setDetailError] = useState('');
@@ -140,8 +178,6 @@ export default function BookingsSection({
 
   const [nextStatus, setNextStatus] = useState<BookingStatus>('Confirmed');
   const [cancelReason, setCancelReason] = useState('');
-  const [refundAction, setRefundAction] = useState<'retain' | 'full_refund' | 'partial_refund'>('retain');
-  const [partialRefundAmt, setPartialRefundAmt] = useState('');
   const [addPaymentAmt, setAddPaymentAmt] = useState('');
   const [addPaymentMethod, setAddPaymentMethod] = useState('upi');
   const [addPaymentNote, setAddPaymentNote] = useState('');
@@ -169,8 +205,8 @@ export default function BookingsSection({
   useEffect(() => {
     if (filterPreset?.requestKey === undefined) return;
     setSearchQ('');
-    setFromDateFilter('');
-    setToDateFilter('');
+    setFromDateFilter(filterPreset.fromDate || '');
+    setToDateFilter(filterPreset.toDate || '');
     setExpFilter('ALL');
     setPayFilter('ALL');
     setStatusFilter(filterPreset.status || 'ALL');
@@ -180,6 +216,8 @@ export default function BookingsSection({
     filterPreset?.requestKey,
     filterPreset?.status,
     filterPreset?.upcoming,
+    filterPreset?.fromDate,
+    filterPreset?.toDate,
     filterPreset?.sort,
   ]);
 
@@ -254,12 +292,15 @@ export default function BookingsSection({
   }, [refreshTrigger, loadBookings]);
 
   const openBookingDetail = useCallback(
-    async (bookingRef: string, silent = false, previewBooking?: BookingRecord) => {
+    async (
+      bookingRef: string,
+      silent = false,
+      previewBooking?: BookingRecord,
+      overrideNextStatus?: BookingStatus
+    ) => {
       setDetailError('');
       if (!silent) setDetailFeedback('');
       setCancelReason('');
-      setRefundAction('retain');
-      setPartialRefundAmt('');
       setAddPaymentAmt('');
       setAddPaymentNote('');
       setNewInternalNote('');
@@ -274,19 +315,19 @@ export default function BookingsSection({
 
       if (cached?.booking) {
         setDetailBooking(cached.booking);
-        setNextStatus(cached.booking.bookingStatus);
+        setNextStatus(overrideNextStatus || cached.booking.bookingStatus);
         setDetailPayments(cached.payments || []);
         setDetailNotes(cached.notes || []);
       } else if (previewBooking) {
         setDetailBooking(previewBooking);
-        setNextStatus(previewBooking.bookingStatus);
+        setNextStatus(overrideNextStatus || previewBooking.bookingStatus);
         setDetailPayments([]);
         setDetailNotes([]);
       } else {
         const fromList = bookings.find((b) => b.bookingRef === bookingRef);
         if (fromList) {
           setDetailBooking(fromList);
-          setNextStatus(fromList.bookingStatus);
+          setNextStatus(overrideNextStatus || fromList.bookingStatus);
           setDetailPayments([]);
           setDetailNotes([]);
         }
@@ -300,7 +341,7 @@ export default function BookingsSection({
           notes: InternalNoteRecord[];
         }>(url);
         setDetailBooking(data.booking);
-        setNextStatus(data.booking.bookingStatus);
+        setNextStatus(overrideNextStatus || data.booking.bookingStatus);
         setDetailPayments(data.payments || []);
         setDetailNotes(data.notes || []);
       } catch (err: any) {
@@ -312,6 +353,7 @@ export default function BookingsSection({
 
   useEffect(() => {
     if (initialBookingRef) {
+      setOpenedViaExternalRef(true);
       openBookingDetail(initialBookingRef);
       if (onClearInitialBookingRef) onClearInitialBookingRef();
     }
@@ -334,7 +376,7 @@ export default function BookingsSection({
       const emailSuffix =
         payload.bookingStatus === 'Cancelled'
           ? res.cancellationEmail?.sent
-            ? ` Refund email sent to ${res.cancellationEmail.recipient}.`
+            ? ` Cancellation & refund instructions email sent to ${res.cancellationEmail.recipient}.`
             : res.cancellationEmail?.error
             ? ` (Customer email not sent: ${res.cancellationEmail.error})`
             : ''
@@ -360,8 +402,8 @@ export default function BookingsSection({
   const handleQuickRowStatus = async (booking: BookingRecord, targetStatus: BookingStatus) => {
     if (targetStatus === booking.bookingStatus) return;
     if (targetStatus === 'Cancelled') {
-      await openBookingDetail(booking.bookingRef);
-      setNextStatus('Cancelled');
+      setOpenedViaExternalRef(false);
+      await openBookingDetail(booking.bookingRef, false, booking, 'Cancelled');
       return;
     }
 
@@ -408,6 +450,18 @@ export default function BookingsSection({
   const handleCreateManualBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     setManualError('');
+    if (!manualForm.date) {
+      setManualError('Please select a check-in date.');
+      return;
+    }
+    if (manualForm.date < todayIST) {
+      setManualError('Check-in date cannot be in the past.');
+      return;
+    }
+    if (manualForm.amountPaid > manualForm.totalAmount) {
+      setManualError('Amount Paid cannot exceed Total Amount.');
+      return;
+    }
     setCreatingManual(true);
     try {
       const res = await adminFetch<{ ok: boolean; booking?: BookingRecord }>('/api/admin/bookings', {
@@ -465,13 +519,28 @@ export default function BookingsSection({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
-            <a
-              href={`/api/admin/bookings/export?${buildQueryString()}`}
-              className="w-full sm:w-auto h-11 sm:h-10 px-4 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[14px] sm:text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center justify-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
+            <button
+              type="button"
+              disabled={exportingCsv}
+              onClick={async () => {
+                setError('');
+                setExportingCsv(true);
+                try {
+                  await downloadAdminCsv(
+                    `/api/admin/bookings/export?${buildQueryString()}`,
+                    `gvk-bookings-${todayIST}.csv`
+                  );
+                } catch (err: any) {
+                  setError(err?.message || 'Failed to export bookings CSV.');
+                } finally {
+                  setExportingCsv(false);
+                }
+              }}
+              className="w-full sm:w-auto h-11 sm:h-10 px-4 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] text-[14px] sm:text-[13.5px] font-medium rounded-lg inline-flex items-center justify-center gap-1.5 bg-[#FFFFFF] hover:bg-[#F5F5F5] disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Download className="size-4 text-[#253775]" />
-              <span>Export CSV</span>
-            </a>
+              <span>{exportingCsv ? 'Exporting...' : 'Export CSV'}</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -553,6 +622,7 @@ export default function BookingsSection({
           expFilter !== 'ALL' ||
           fromDateFilter ||
           toDateFilter ||
+          sortBy !== 'created_desc' ||
           searchQ.trim()) && (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E5E5E5]">
             <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
@@ -573,6 +643,16 @@ export default function BookingsSection({
                     : fromDateFilter
                     ? `From ${formatShortDate(fromDateFilter)}`
                     : `Until ${formatShortDate(toDateFilter)}`}
+                </span>
+              )}
+              {expFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#253775]/35 bg-[#FFFFFF] text-[#253775] font-medium">
+                  Experience: {expFilter}
+                </span>
+              )}
+              {searchQ.trim() && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#20242B] font-medium">
+                  Search: &ldquo;{searchQ.trim()}&rdquo;
                 </span>
               )}
               {statusFilter !== 'ALL' && (
@@ -686,26 +766,28 @@ export default function BookingsSection({
                       </span>
                     </td>
                     <td className="py-3 px-2">
-                      <select
+                      <AdminSelect
                         aria-label={`Change status for ${b.bookingRef}`}
                         value={b.bookingStatus}
                         disabled={updatingRowRef === b.bookingRef}
                         onChange={(e) => handleQuickRowStatus(b, e.target.value as BookingStatus)}
-                        className={`px-2 py-1 rounded-full text-[11.5px] font-medium border cursor-pointer outline-none ${
-                          statusBadge[b.bookingStatus] || 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5]'
-                        }`}
+                        triggerVariant="pill"
+                        optionStyles={BOOKING_STATUS_SELECT_STYLES}
                       >
                         {BOOKING_STATUS_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
                           </option>
                         ))}
-                      </select>
+                      </AdminSelect>
                     </td>
                     <td className="py-3 px-2 whitespace-nowrap text-right">
                       <button
                         type="button"
-                        onClick={() => openBookingDetail(b.bookingRef, false, b)}
+                        onClick={() => {
+                          setOpenedViaExternalRef(false);
+                          openBookingDetail(b.bookingRef, false, b);
+                        }}
                         className="px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#253775] text-[#20242B] rounded-lg text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer bg-[#FFFFFF] hover:bg-[#F5F5F5] transition-colors"
                       >
                         <Eye className="size-3.5 text-[#253775]" />
@@ -733,7 +815,14 @@ export default function BookingsSection({
               </div>
               <button
                 type="button"
-                onClick={() => setDetailBooking(null)}
+                onClick={() => {
+                  const shouldReturn = openedViaExternalRef;
+                  setOpenedViaExternalRef(false);
+                  setDetailBooking(null);
+                  if (shouldReturn && onCloseInitialBookingModal) {
+                    onCloseInitialBookingModal();
+                  }
+                }}
                 className="p-1.5 text-[#737373] hover:text-[#20242B] rounded-lg hover:bg-[#F5F5F5] cursor-pointer"
                 aria-label="Close booking details"
               >
@@ -799,17 +888,19 @@ export default function BookingsSection({
                     Update Booking Status
                   </h4>
                   <div className="flex flex-wrap items-center gap-2">
-                    <select
+                    <AdminSelect
+                      aria-label="Update booking status"
                       value={nextStatus}
                       onChange={(e) => setNextStatus(e.target.value as BookingStatus)}
-                      className="border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
+                      wrapperClassName="w-44"
+                      optionStyles={BOOKING_STATUS_SELECT_STYLES}
                     >
                       {BOOKING_STATUS_OPTIONS.map((s) => (
                         <option key={s} value={s}>
                           {s}
                         </option>
                       ))}
-                    </select>
+                    </AdminSelect>
 
                     {nextStatus !== 'Cancelled' ? (
                       <button
@@ -825,6 +916,10 @@ export default function BookingsSection({
                       >
                         Save Status
                       </button>
+                    ) : detailBooking.bookingStatus === 'Cancelled' ? (
+                      <p className="w-full text-[13px] text-[#737373] pt-1">
+                        This booking is already cancelled. Select another status above to update it.
+                      </p>
                     ) : (
                       <div className="w-full space-y-2.5 pt-2 border-t border-[#E5E5E5]">
                         <input
@@ -834,33 +929,6 @@ export default function BookingsSection({
                           placeholder="Required cancellation reason (e.g. Customer requested reschedule)"
                           className="w-full border border-[#E5E5E5] focus:border-[#FF0008] rounded-lg px-3 py-2 text-[14px] bg-[#F5F5F5] outline-none"
                         />
-                        {detailBooking.amountPaid > 0 && (
-                          <div className="flex flex-wrap items-center gap-3 text-[13px]">
-                            <span className="font-medium text-[#20242B]">Payment / Refund Action:</span>
-                            <select
-                              value={refundAction}
-                              onChange={(e) => setRefundAction(e.target.value as any)}
-                              className="border border-[#E5E5E5] rounded-lg px-2.5 py-1.5 bg-[#FFFFFF]"
-                            >
-                              <option value="retain">Retain Paid Amount (Non-refundable)</option>
-                              <option value="full_refund">
-                                Issue Full Refund ({formatINR(detailBooking.amountPaid)})
-                              </option>
-                              <option value="partial_refund">Issue Partial Refund</option>
-                            </select>
-                            {refundAction === 'partial_refund' && (
-                              <input
-                                type="number"
-                                min={1}
-                                max={detailBooking.amountPaid}
-                                value={partialRefundAmt}
-                                onChange={(e) => setPartialRefundAmt(e.target.value)}
-                                placeholder="Refund ₹"
-                                className="w-28 border border-[#E5E5E5] rounded-lg px-2.5 py-1.5"
-                              />
-                            )}
-                          </div>
-                        )}
                         <button
                           type="button"
                           disabled={savingDetail || cancelReason.trim().length < 3}
@@ -869,9 +937,6 @@ export default function BookingsSection({
                               {
                                 bookingStatus: 'Cancelled',
                                 cancellationReason: cancelReason.trim(),
-                                refundAction: detailBooking.amountPaid > 0 ? refundAction : undefined,
-                                refundAmount:
-                                  refundAction === 'partial_refund' ? Number(partialRefundAmt) : undefined,
                               },
                               'Booking cancelled cleanly and future dates released.'
                             )
@@ -920,20 +985,34 @@ export default function BookingsSection({
                       />
                       <button
                         type="button"
-                        disabled={savingDetail || !Number(addPaymentAmt)}
-                        onClick={() =>
-                          handleUpdateBooking(
+                        disabled={
+                          savingDetail ||
+                          !Number.isFinite(Number(addPaymentAmt)) ||
+                          Number(addPaymentAmt) <= 0 ||
+                          Number(addPaymentAmt) > detailBooking.remainingAmount
+                        }
+                        onClick={() => {
+                          const amt = Number(addPaymentAmt);
+                          if (!Number.isFinite(amt) || amt <= 0) {
+                            setDetailError('Payment amount must be greater than 0.');
+                            return;
+                          }
+                          if (amt > detailBooking.remainingAmount) {
+                            setDetailError(`Payment amount cannot exceed ₹${detailBooking.remainingAmount.toLocaleString('en-IN')}.`);
+                            return;
+                          }
+                          void handleUpdateBooking(
                             {
                               recordPayment: {
-                                amount: Number(addPaymentAmt),
+                                amount: amt,
                                 method: addPaymentMethod,
                                 note: addPaymentNote || 'Balance collected',
                               },
                             },
-                            `Recorded payment of ${formatINR(Number(addPaymentAmt))}.`
-                          )
-                        }
-                        className="h-10 px-3 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
+                            `Recorded payment of ${formatINR(amt)}.`
+                          );
+                        }}
+                        className="h-10 px-3 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 disabled:cursor-not-allowed text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
                       >
                         Record Payment
                       </button>
@@ -1091,6 +1170,7 @@ export default function BookingsSection({
                     required
                     value={manualForm.date}
                     onChange={(dateVal) => setManualForm({ ...manualForm, date: dateVal })}
+                    minDate={todayIST}
                     placeholder="Select check-in date"
                     ariaLabel="Check-in Date"
                   />
@@ -1101,15 +1181,22 @@ export default function BookingsSection({
                     type="number"
                     min={1}
                     max={30}
-                    value={manualForm.daysCount}
+                    value={manualForm.daysCount || ''}
                     onChange={(e) => {
-                      const days = Math.max(1, Number(e.target.value) || 1);
+                      const raw = e.target.value;
+                      const days = raw === '' ? 0 : Math.min(30, Math.max(1, Number(raw) || 1));
                       const unit = expBasePrice[manualForm.experienceId] || 15000;
                       setManualForm({
                         ...manualForm,
                         daysCount: days,
-                        totalAmount: unit * days,
+                        totalAmount: unit * Math.max(1, days),
                       });
+                    }}
+                    onBlur={() => {
+                      if (!manualForm.daysCount || manualForm.daysCount < 1) {
+                        const unit = expBasePrice[manualForm.experienceId] || 15000;
+                        setManualForm((f) => ({ ...f, daysCount: 1, totalAmount: unit }));
+                      }
                     }}
                     className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
@@ -1119,26 +1206,39 @@ export default function BookingsSection({
                   <input
                     type="number"
                     min={1}
-                    max={250}
-                    value={manualForm.guestCount}
-                    onChange={(e) =>
-                      setManualForm({ ...manualForm, guestCount: Math.max(1, Number(e.target.value) || 1) })
-                    }
+                    max={500}
+                    value={manualForm.guestCount || ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setManualForm({
+                        ...manualForm,
+                        guestCount: raw === '' ? 0 : Math.min(500, Math.max(1, Number(raw) || 1)),
+                      });
+                    }}
+                    onBlur={() => {
+                      if (!manualForm.guestCount || manualForm.guestCount < 1) {
+                        setManualForm((f) => ({ ...f, guestCount: 1 }));
+                      }
+                    }}
                     className="w-full h-10 border border-[#E5E5E5] focus:border-[#253775] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Total Amount (₹)</label>
                   <input
                     type="number"
                     min={0}
-                    value={manualForm.totalAmount}
+                    value={manualForm.totalAmount === 0 ? '' : manualForm.totalAmount}
                     onChange={(e) =>
-                      setManualForm({ ...manualForm, totalAmount: Number(e.target.value) || 0 })
+                      setManualForm({
+                        ...manualForm,
+                        totalAmount: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0),
+                      })
                     }
+                    placeholder="0"
                     className="w-full h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
                 </div>
@@ -1147,12 +1247,31 @@ export default function BookingsSection({
                   <input
                     type="number"
                     min={0}
-                    value={manualForm.amountPaid}
+                    max={manualForm.totalAmount}
+                    value={manualForm.amountPaid === 0 ? '' : manualForm.amountPaid}
                     onChange={(e) =>
-                      setManualForm({ ...manualForm, amountPaid: Number(e.target.value) || 0 })
+                      setManualForm({
+                        ...manualForm,
+                        amountPaid: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0),
+                      })
                     }
+                    placeholder="0"
                     className="w-full h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] outline-none"
                   />
+                </div>
+                <div>
+                  <label className="block text-[13px] font-medium mb-1">Payment Method</label>
+                  <AdminSelect
+                    value={manualForm.paymentMethod}
+                    onChange={(e) =>
+                      setManualForm({ ...manualForm, paymentMethod: e.target.value })
+                    }
+                  >
+                    <option value="cash">Cash at Resort</option>
+                    <option value="upi">UPI</option>
+                    <option value="card">Card</option>
+                    <option value="netbanking">Bank Transfer</option>
+                  </AdminSelect>
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Booking Status</label>

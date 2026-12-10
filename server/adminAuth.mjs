@@ -363,11 +363,14 @@ export async function logoutAdmin(req, res) {
 }
 
 export async function changeAdminPassword(req, auth, { currentPassword, newPassword }) {
-  if (!currentPassword || !newPassword) {
+  if (!String(currentPassword || '').trim() || !String(newPassword || '').trim()) {
     return { ok: false, status: 400, error: 'Current password and new password are required.' };
   }
   if (String(newPassword).length < 8) {
     return { ok: false, status: 400, error: 'New password must be at least 8 characters long.' };
+  }
+  if (String(newPassword) === String(currentPassword)) {
+    return { ok: false, status: 400, error: 'New password must be different from your current password.' };
   }
 
   const adminUsersCol = getAdminUsersCollection();

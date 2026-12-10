@@ -63,18 +63,29 @@ function buildAdminUrl(target: AdminNavigationTarget): string {
       params.set('bookingStatus', target.bookingFilter.status);
     }
     if (target.bookingFilter.upcoming) params.set('upcoming', '1');
+    if (target.bookingFilter.fromDate) params.set('fromDate', target.bookingFilter.fromDate);
+    if (target.bookingFilter.toDate) params.set('toDate', target.bookingFilter.toDate);
     if (target.bookingFilter.sort && target.bookingFilter.sort !== 'created_desc') {
       params.set('sort', target.bookingFilter.sort);
+    }
+    if (target.bookingFilter.bookingRef) {
+      params.set('bookingRef', target.bookingFilter.bookingRef);
     }
   }
   if (target.tab === 'enquiries' && target.enquiryFilter) {
     if (target.enquiryFilter.status && target.enquiryFilter.status !== 'ALL') {
       params.set('enquiryStatus', target.enquiryFilter.status);
     }
+    if (target.enquiryFilter.enquiryRef) {
+      params.set('enquiryRef', target.enquiryFilter.enquiryRef);
+    }
   }
   if (target.tab === 'availability' && target.availabilityFilter) {
     if (target.availabilityFilter.focusUnavailable) params.set('focusUnavailable', '1');
     if (target.availabilityFilter.dateKey) params.set('dateKey', target.availabilityFilter.dateKey);
+  }
+  if (target.tab === 'customers' && target.customerFilter?.customerId) {
+    params.set('customerId', target.customerFilter.customerId);
   }
   return `/admin?${params.toString()}`;
 }
@@ -87,22 +98,30 @@ function readTargetFromUrl(): AdminNavigationTarget {
   if (tab === 'bookings') {
     const bookingStatus = params.get('bookingStatus') as BookingStatus | null;
     const upcoming = params.get('upcoming') === '1';
+    const fromDate = params.get('fromDate') || undefined;
+    const toDate = params.get('toDate') || undefined;
     const sort = params.get('sort') || (upcoming ? 'date_asc' : 'created_desc');
+    const bookingRef = params.get('bookingRef') || undefined;
     return {
       tab: 'bookings',
       bookingFilter: {
         status: bookingStatus || 'ALL',
         upcoming,
+        fromDate,
+        toDate,
         sort,
+        bookingRef,
       },
     };
   }
   if (tab === 'enquiries') {
     const enquiryStatus = params.get('enquiryStatus') as EnquiryStatus | null;
+    const enquiryRef = params.get('enquiryRef') || undefined;
     return {
       tab: 'enquiries',
       enquiryFilter: {
         status: enquiryStatus || 'ALL',
+        enquiryRef,
       },
     };
   }
@@ -113,6 +132,13 @@ function readTargetFromUrl(): AdminNavigationTarget {
         focusUnavailable: params.get('focusUnavailable') === '1',
         dateKey: params.get('dateKey') || undefined,
       },
+    };
+  }
+  if (tab === 'customers') {
+    const customerId = params.get('customerId') || undefined;
+    return {
+      tab: 'customers',
+      customerFilter: customerId ? { customerId } : undefined,
     };
   }
   return { tab };
@@ -139,6 +165,10 @@ export default function AdminApp() {
   const [newEnquiryCount, setNewEnquiryCount] = useState(0);
   const [enquiryRefreshTrigger, setEnquiryRefreshTrigger] = useState(0);
   const [targetBookingRef, setTargetBookingRef] = useState('');
+  const [targetCustomerId, setTargetCustomerId] = useState('');
+  const [targetEnquiryRef, setTargetEnquiryRef] = useState('');
+  const [bookingReturnTarget, setBookingReturnTarget] = useState<AdminNavigationTarget | null>(null);
+  const pushedBookingDrilldownRef = useRef(false);
   const [bookingFilterPreset, setBookingFilterPreset] = useState<BookingsFilterPreset>({
     status: 'ALL',
     upcoming: false,
@@ -162,6 +192,8 @@ export default function AdminApp() {
       setBookingFilterPreset({
         status: target.bookingFilter?.status || 'ALL',
         upcoming: Boolean(target.bookingFilter?.upcoming),
+        fromDate: target.bookingFilter?.fromDate,
+        toDate: target.bookingFilter?.toDate,
         sort: target.bookingFilter?.sort || (target.bookingFilter?.upcoming ? 'date_asc' : 'created_desc'),
         requestKey: reqKey,
       });
@@ -169,16 +201,47 @@ export default function AdminApp() {
     } else if (target.tab === 'enquiries') {
       setEnquiryFilterPreset({
         status: target.enquiryFilter?.status || 'ALL',
+        enquiryRef: target.enquiryFilter?.enquiryRef,
         requestKey: reqKey,
       });
+      setTargetEnquiryRef(target.enquiryFilter?.enquiryRef || '');
     } else if (target.tab === 'availability') {
       setAvailabilityFilterPreset({
         focusUnavailable: Boolean(target.availabilityFilter?.focusUnavailable),
         dateKey: target.availabilityFilter?.dateKey,
         requestKey: reqKey,
       });
+    } else if (target.tab === 'customers') {
+      setTargetCustomerId(target.customerFilter?.customerId || '');
+    }
+    if (target.tab !== 'bookings') {
+      setBookingReturnTarget(null);
+      pushedBookingDrilldownRef.current = false;
     }
   }, []);
+
+  const openBookingWithReturnTarget = useCallback(
+    (ref: string, returnTarget: AdminNavigationTarget) => {
+      window.history.replaceState(
+        { gvkAdmin: true, target: returnTarget },
+        '',
+        buildAdminUrl(returnTarget)
+      );
+      const bookingsTarget: AdminNavigationTarget = {
+        tab: 'bookings',
+        bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
+      };
+      applyTargetState(bookingsTarget);
+      setBookingReturnTarget(returnTarget);
+      pushedBookingDrilldownRef.current = true;
+      window.history.pushState(
+        { gvkAdmin: true, target: bookingsTarget },
+        '',
+        buildAdminUrl(bookingsTarget)
+      );
+    },
+    [applyTargetState]
+  );
 
   const navigateTo = useCallback(
     (target: AdminNavigationTarget) => {
@@ -193,7 +256,7 @@ export default function AdminApp() {
         } else {
           window.history.replaceState(state, '', '/admin');
         }
-      } else if (prevTab === 'overview') {
+      } else if (prevTab !== target.tab) {
         window.history.pushState(state, '', url);
       } else {
         window.history.replaceState(state, '', url);
@@ -362,9 +425,7 @@ export default function AdminApp() {
         onLoginSuccess={(loggedInAdmin) => {
           setSessionNotice('');
           historySeededRef.current = false;
-          window.history.replaceState(null, '', '/admin');
           setAdmin(loggedInAdmin);
-          applyTargetState({ tab: 'overview' });
         }}
       />
     );
@@ -537,12 +598,12 @@ export default function AdminApp() {
               <button
                 type="button"
                 onClick={() => navigateTo({ tab: 'overview' })}
-                className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] text-[#253775] text-[13px] font-medium cursor-pointer transition-colors shrink-0"
+                className="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border border-[#E5E5E5] hover:border-[#253775] bg-[#FFFFFF] hover:bg-[#F5F5F5] text-[#253775] text-[12.5px] sm:text-[13px] font-medium cursor-pointer transition-colors shrink-0"
                 title="Back to Overview"
                 aria-label="Back to Overview"
               >
                 <ArrowLeft className="size-3.5" />
-                <span className="hidden sm:inline">Overview</span>
+                <span>Overview</span>
               </button>
             )}
             <div className="min-w-0">
@@ -593,7 +654,13 @@ export default function AdminApp() {
             <OverviewSection
               data={overviewData}
               loading={overviewLoading}
-              onNavigate={navigateTo}
+              onNavigate={(target) => {
+                if (target.tab === 'bookings' && target.bookingFilter?.bookingRef) {
+                  openBookingWithReturnTarget(target.bookingFilter.bookingRef, { tab: 'overview' });
+                  return;
+                }
+                navigateTo(target);
+              }}
             />
           )}
 
@@ -601,6 +668,19 @@ export default function AdminApp() {
             <BookingsSection
               initialBookingRef={targetBookingRef}
               onClearInitialBookingRef={() => setTargetBookingRef('')}
+              onCloseInitialBookingModal={() => {
+                if (pushedBookingDrilldownRef.current && bookingReturnTarget) {
+                  pushedBookingDrilldownRef.current = false;
+                  setBookingReturnTarget(null);
+                  window.history.back();
+                  return;
+                }
+                if (bookingReturnTarget) {
+                  const ret = bookingReturnTarget;
+                  setBookingReturnTarget(null);
+                  navigateTo(ret);
+                }
+              }}
               onDataChanged={() => fetchOverview(true)}
               refreshTrigger={enquiryRefreshTrigger}
               filterPreset={bookingFilterPreset}
@@ -609,10 +689,10 @@ export default function AdminApp() {
 
           {activeTab === 'availability' && (
             <AvailabilitySection
-              onOpenBookingRef={(ref) =>
-                navigateTo({
-                  tab: 'bookings',
-                  bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
+              onOpenBookingRef={(ref, dateKey) =>
+                openBookingWithReturnTarget(ref, {
+                  tab: 'availability',
+                  availabilityFilter: dateKey ? { dateKey } : undefined,
                 })
               }
               onDataChanged={() => fetchOverview(true)}
@@ -623,6 +703,8 @@ export default function AdminApp() {
 
           {activeTab === 'enquiries' && (
             <EnquiriesSection
+              initialEnquiryRef={targetEnquiryRef}
+              onClearInitialEnquiryRef={() => setTargetEnquiryRef('')}
               onNewCountChange={setNewEnquiryCount}
               onDataChanged={() => fetchOverview(true)}
               refreshTrigger={enquiryRefreshTrigger}
@@ -632,13 +714,22 @@ export default function AdminApp() {
 
           {activeTab === 'customers' && (
             <CustomersSection
+              initialCustomerId={targetCustomerId}
+              onClearInitialCustomerId={() => setTargetCustomerId('')}
               refreshTrigger={enquiryRefreshTrigger}
-              onOpenBookingRef={(ref) =>
-                navigateTo({
-                  tab: 'bookings',
-                  bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
-                })
-              }
+              onOpenBookingRef={(ref, fromCustomerId) => {
+                if (fromCustomerId) {
+                  openBookingWithReturnTarget(ref, {
+                    tab: 'customers',
+                    customerFilter: { customerId: fromCustomerId },
+                  });
+                } else {
+                  navigateTo({
+                    tab: 'bookings',
+                    bookingFilter: { status: 'ALL', upcoming: false, bookingRef: ref },
+                  });
+                }
+              }}
             />
           )}
 

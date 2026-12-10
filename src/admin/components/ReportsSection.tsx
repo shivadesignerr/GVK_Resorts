@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, IndianRupee, BarChart3, Clock, MessageSquare, CalendarRange } from 'lucide-react';
-import { adminFetch, formatINR, getCachedAdminData } from '../api';
+import { Download, IndianRupee, BarChart3, Clock, MessageSquare, CalendarRange, AlertCircle } from 'lucide-react';
+import { adminFetch, downloadAdminCsv, formatINR, getCachedAdminData } from '../api';
 import AdminDatePicker from './AdminDatePicker';
 import type { ReportsPayload } from '../types';
 
@@ -10,16 +10,27 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
   const [report, setReport] = useState<ReportsPayload | null>(() =>
     getCachedAdminData<ReportsPayload & { ok: boolean }>('/api/admin/reports?')
   );
+  const [reportError, setReportError] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const loadReports = useCallback(async () => {
+    if (fromDate && toDate && fromDate > toDate) {
+      setReportError('End date must be on or after From Date.');
+      return;
+    }
+    setReportError('');
     const params = new URLSearchParams();
     if (fromDate) params.set('from', fromDate);
     if (toDate) params.set('to', toDate);
     const url = `/api/admin/reports?${params.toString()}`;
     const cached = getCachedAdminData<ReportsPayload & { ok: boolean }>(url);
     if (cached) setReport(cached);
-    const data = await adminFetch<ReportsPayload & { ok: boolean }>(url);
-    setReport(data);
+    try {
+      const data = await adminFetch<ReportsPayload & { ok: boolean }>(url);
+      setReport(data);
+    } catch (err: any) {
+      setReportError(err?.message || 'Failed to load reports.');
+    }
   }, [fromDate, toDate]);
 
   useEffect(() => {
@@ -30,6 +41,18 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
     ...(fromDate ? { from: fromDate } : {}),
     ...(toDate ? { to: toDate } : {}),
   }).toString()}`;
+
+  const handleExportCsv = async () => {
+    setReportError('');
+    setExporting(true);
+    try {
+      await downloadAdminCsv(exportUrl, `gvk-report-${fromDate || 'all'}.csv`);
+    } catch (err: any) {
+      setReportError(err?.message || 'Could not export reports CSV.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="space-y-5 text-[14px]">
@@ -42,9 +65,15 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
             </label>
             <AdminDatePicker
               value={fromDate}
-              onChange={setFromDate}
+              onChange={(val) => {
+                setFromDate(val);
+                if (val && toDate && val > toDate) {
+                  setToDate(val);
+                }
+              }}
               placeholder="dd-mm-yyyy"
               ariaLabel="From Date"
+              maxDate={toDate || undefined}
               buttonClassName="h-10 bg-[#FFFFFF] text-[13.5px]"
             />
           </div>
@@ -75,14 +104,23 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
           )}
         </div>
 
-        <a
-          href={exportUrl}
-          className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] sm:text-[13.5px] font-medium rounded-lg no-underline inline-flex items-center justify-center gap-2 shadow-xs transition-colors"
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={handleExportCsv}
+          className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] disabled:opacity-60 text-[#FFFFFF] text-[14px] sm:text-[13.5px] font-medium rounded-lg inline-flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
         >
           <Download className="size-4" />
-          <span>Export Reports CSV</span>
-        </a>
+          <span>{exporting ? 'Exporting...' : 'Export Reports CSV'}</span>
+        </button>
       </div>
+
+      {reportError && (
+        <div className="p-3 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] flex items-center gap-2 text-[13px] font-medium">
+          <AlertCircle className="size-4 shrink-0" />
+          <span>{reportError}</span>
+        </div>
+      )}
 
       {report ? (
         <>
@@ -99,7 +137,8 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
                 {formatINR(report.financials.netRevenue)}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">
-                From {report.financials.transactionCount} recorded transaction(s)
+                Gross {formatINR(report.financials.grossCollected)} · Refunded{' '}
+                {formatINR(report.financials.totalRefunded)} · {report.financials.transactionCount} txn(s)
               </p>
             </div>
 
@@ -131,7 +170,8 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
                 {report.bookingStatusSummary.confirmed} / {report.bookingStatusSummary.cancelled}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">
-                Total bookings in period: {report.bookingStatusSummary.total}
+                Total: {report.bookingStatusSummary.total} · Completed: {report.bookingStatusSummary.completed} · Pending:{' '}
+                {report.bookingStatusSummary.pending}
               </p>
             </div>
 
@@ -146,8 +186,11 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
                 {report.enquirySummary.total}
               </p>
               <p className="text-[12px] text-[#737373] mt-1">
-                Gross {formatINR(report.financials.grossCollected)} · Refunded{' '}
-                {formatINR(report.financials.totalRefunded)}
+                {(report.enquirySummary.byStatus || [])
+                  .filter((s) => s.count > 0)
+                  .slice(0, 3)
+                  .map((s) => `${s.status}: ${s.count}`)
+                  .join(' · ') || 'No enquiries in selected period'}
               </p>
             </div>
           </div>
@@ -168,13 +211,15 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
                       <th className="py-2.5">Month</th>
                       <th className="py-2.5">Total</th>
                       <th className="py-2.5">Confirmed</th>
+                      <th className="py-2.5">Completed</th>
+                      <th className="py-2.5">Pending</th>
                       <th className="py-2.5">Cancelled</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.bookingsByMonth.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-[#737373]">
+                        <td colSpan={6} className="py-8 text-center text-[#737373]">
                           No data in selected date range.
                         </td>
                       </tr>
@@ -188,6 +233,12 @@ export default function ReportsSection({ refreshTrigger }: { refreshTrigger?: nu
                           <td className="py-3 tabular-nums">{m.total}</td>
                           <td className="py-3 text-[#16A34A] font-semibold tabular-nums">
                             {m.confirmed}
+                          </td>
+                          <td className="py-3 text-[#253775] font-semibold tabular-nums">
+                            {m.completed || 0}
+                          </td>
+                          <td className="py-3 text-[#D97706] font-semibold tabular-nums">
+                            {m.pending || 0}
                           </td>
                           <td className="py-3 text-[#FF0008] font-semibold tabular-nums">
                             {m.cancelled}

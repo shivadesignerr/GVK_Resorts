@@ -178,7 +178,14 @@ export interface OverviewPayload {
 
 export interface ReportsPayload {
   filters: { from: string; to: string };
-  bookingsByMonth: Array<{ month: string; total: number; confirmed: number; cancelled: number }>;
+  bookingsByMonth: Array<{
+    month: string;
+    total: number;
+    confirmed: number;
+    completed?: number;
+    pending?: number;
+    cancelled: number;
+  }>;
   bookingsByExperience: Array<{ experience: string; count: number; revenue: number }>;
   bookingStatusSummary: {
     confirmed: number;
@@ -213,6 +220,8 @@ export type AdminTab =
 export interface BookingsFilterPreset {
   status?: 'ALL' | BookingStatus;
   upcoming?: boolean;
+  fromDate?: string;
+  toDate?: string;
   sort?: string;
   bookingRef?: string;
   requestKey?: number;
@@ -220,6 +229,7 @@ export interface BookingsFilterPreset {
 
 export interface EnquiriesFilterPreset {
   status?: 'ALL' | EnquiryStatus;
+  enquiryRef?: string;
   requestKey?: number;
 }
 
@@ -229,9 +239,15 @@ export interface AvailabilityFilterPreset {
   requestKey?: number;
 }
 
+export interface CustomersFilterPreset {
+  customerId?: string;
+  requestKey?: number;
+}
+
 export interface AdminNavigationTarget {
   tab: AdminTab;
   bookingFilter?: BookingsFilterPreset;
   enquiryFilter?: EnquiriesFilterPreset;
   availabilityFilter?: AvailabilityFilterPreset;
+  customerFilter?: CustomersFilterPreset;
 }

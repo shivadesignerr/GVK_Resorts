@@ -221,6 +221,12 @@ export default function BookingPage() {
   const [monthAvailabilityMap, setMonthAvailabilityMap] = useState<
     Record<string, { available: boolean; state: string; reason?: string }>
   >({});
+  const monthAvailabilityMapRef = useRef<
+    Record<string, { available: boolean; state: string; reason?: string }>
+  >({});
+  monthAvailabilityMapRef.current = monthAvailabilityMap;
+  const lastVerifiedAvailRef = useRef<{ key: string; available: boolean; at: number } | null>(null);
+  const selectedSelectionRef = useRef({ selectedDate: "", daysCount: 1 });
   const [liveDateAvailable, setLiveDateAvailable] = useState<boolean | null>(null);
   const [isCheckingAvailability, setIsCheckingAvailability] = useState<boolean>(false);
   const [unavailableDatesList, setUnavailableDatesList] = useState<Array<{ date: string; reason: string }>>([]);
@@ -262,6 +268,7 @@ export default function BookingPage() {
   // Number of days planning for resort (default 1)
   const [daysCount, setDaysCount] = useState<number>(1);
   const [isRangeStartSet, setIsRangeStartSet] = useState<boolean>(false);
+  selectedSelectionRef.current = { selectedDate, daysCount };
 
   // Format date display as dd-mm-yyyy matching user's requested format
   const displayDateFormatted = useMemo(() => {
@@ -955,7 +962,61 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
 
   const currentExperience = experiencesData[selectedExpKey] || experiencesData["day-outing"];
 
-  // Re-sync live availability whenever returning to /booking tab
+  // Pure helper: evaluate date range availability instantaneously from loaded monthAvailabilityMap
+  const evaluateRangeFromMap = (
+    startKey: string,
+    days: number,
+    availMap: Record<string, { available: boolean; state: string; reason?: string }>
+  ) => {
+    if (!startKey) {
+      return {
+        allKnown: false,
+        available: null as boolean | null,
+        unavailableDates: [] as Array<{ date: string; reason: string }>,
+      };
+    }
+    const parts = startKey.split("-").map(Number);
+    if (parts.length !== 3) {
+      return {
+        allKnown: false,
+        available: null as boolean | null,
+        unavailableDates: [] as Array<{ date: string; reason: string }>,
+      };
+    }
+    const [y, m, d] = parts;
+    const nowIst = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000);
+    const todayKeyIST = `${nowIst.getFullYear()}-${String(nowIst.getMonth() + 1).padStart(2, "0")}-${String(
+      nowIst.getDate()
+    ).padStart(2, "0")}`;
+
+    const unavailable: Array<{ date: string; reason: string }> = [];
+    let allKnown = true;
+    const count = Math.max(1, days);
+    for (let i = 0; i < count; i++) {
+      const dt = new Date(Date.UTC(y, m - 1, d + i));
+      const key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(
+        dt.getUTCDate()
+      ).padStart(2, "0")}`;
+      if (key < todayKeyIST) {
+        unavailable.push({ date: key, reason: "Past Date" });
+        continue;
+      }
+      const entry = availMap[key];
+      if (!entry) {
+        allKnown = false;
+      } else if (!entry.available) {
+        unavailable.push({ date: key, reason: entry.reason || "Unavailable" });
+      }
+    }
+    if (unavailable.length > 0) {
+      return { allKnown: true, available: false, unavailableDates: unavailable };
+    }
+    return allKnown
+      ? { allKnown: true, available: true, unavailableDates: [] }
+      : { allKnown: false, available: null as boolean | null, unavailableDates: [] };
+  };
+
+  // Re-sync live availability silently whenever returning to /booking tab
   useEffect(() => {
     const syncAvailability = () => setAvailabilityRefreshKey((k) => k + 1);
     const onVisibility = () => {
@@ -973,54 +1034,127 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
   useEffect(() => {
     const monthKey = `${calendarView.year}-${String(calendarView.month + 1).padStart(2, "0")}`;
     let cancelled = false;
-    fetch(`/api/availability?month=${encodeURIComponent(monthKey)}`, { cache: "no-store" })
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
+
+    fetch(`/api/availability?month=${encodeURIComponent(monthKey)}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled && data.ok && Array.isArray(data.days)) {
-          setMonthAvailabilityMap((prev) => {
-            const next = { ...prev };
-            for (const day of data.days) {
-              next[day.date] = {
-                available: Boolean(day.available),
-                state: day.state,
-                reason: day.reason,
+          const mergedNext: Record<string, { available: boolean; state: string; reason?: string }> = {
+            ...monthAvailabilityMapRef.current,
+          };
+          for (const day of data.days) {
+            mergedNext[day.date] = {
+              available: Boolean(day.available),
+              state: day.state,
+              reason: day.reason,
+            };
+          }
+          monthAvailabilityMapRef.current = mergedNext;
+          setMonthAvailabilityMap(mergedNext);
+
+          // Immediately resolve latest selectedDate availability if covered by the loaded month
+          const latestSel = selectedSelectionRef.current;
+          if (latestSel.selectedDate) {
+            const instant = evaluateRangeFromMap(latestSel.selectedDate, latestSel.daysCount, mergedNext);
+            if (instant.allKnown && instant.available !== null) {
+              setLiveDateAvailable(instant.available);
+              setUnavailableDatesList(instant.unavailableDates);
+              setIsCheckingAvailability(false);
+              lastVerifiedAvailRef.current = {
+                key: `${latestSel.selectedDate}|${latestSel.daysCount}`,
+                available: instant.available,
+                at: Date.now(),
               };
             }
-            return next;
-          });
+          }
         }
       })
-      .catch((err) => console.warn("Availability calendar sync notice:", err));
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          console.warn("Availability calendar sync notice:", err);
+        }
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
+      });
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
     };
   }, [calendarView.year, calendarView.month, bookingStep, availabilityRefreshKey]);
 
-  // Check exact date range availability from backend whenever selectedDate, daysCount, or bookingStep changes
+  // Check exact date range availability: instant via cached month map, plus non-blocking live server sync
   useEffect(() => {
     if (!selectedDate) {
       setLiveDateAvailable(null);
       setUnavailableDatesList([]);
+      setIsCheckingAvailability(false);
       return;
     }
+
+    const verKey = `${selectedDate}|${daysCount}`;
+    const instant = evaluateRangeFromMap(selectedDate, daysCount, monthAvailabilityMapRef.current);
+
+    if (instant.allKnown && instant.available !== null) {
+      setLiveDateAvailable(instant.available);
+      setUnavailableDatesList(instant.unavailableDates);
+      setIsCheckingAvailability(false);
+    } else if (lastVerifiedAvailRef.current?.key !== verKey) {
+      // Show subtle loading indicator only when we do not already know this date's status
+      setLiveDateAvailable(null);
+      setIsCheckingAvailability(true);
+    }
+
+    // If month calendar just verified this exact range in the last 2s and this wasn't an explicit refresh, skip redundant call
+    if (
+      instant.allKnown &&
+      lastVerifiedAvailRef.current?.key === verKey &&
+      Date.now() - lastVerifiedAvailRef.current.at < 2000
+    ) {
+      return;
+    }
+
     let cancelled = false;
-    setIsCheckingAvailability(true);
-    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`, { cache: "no-store" })
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
+
+    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled && data.ok) {
-          setLiveDateAvailable(Boolean(data.available));
+          const isAvail = Boolean(data.available);
+          setLiveDateAvailable(isAvail);
           setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);
+          lastVerifiedAvailRef.current = {
+            key: verKey,
+            available: isAvail,
+            at: Date.now(),
+          };
         }
       })
       .catch((err) => {
-        console.warn("Availability check notice:", err);
+        if (err?.name !== "AbortError") {
+          console.warn("Availability check notice:", err);
+        }
       })
       .finally(() => {
+        window.clearTimeout(timeoutId);
         if (!cancelled) setIsCheckingAvailability(false);
       });
+
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
     };
   }, [selectedDate, daysCount, bookingStep, availabilityRefreshKey]);
 
@@ -1213,23 +1347,40 @@ Thank you for choosing GVK Resorts! We look forward to hosting you.`;
       return;
     }
 
-    // Re-verify live availability against database right before advancing
-    try {
-      setIsCheckingAvailability(true);
-      const res = await fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`);
-      const data = await res.json();
-      if (!data.ok || !data.available) {
-        setLiveDateAvailable(false);
-        setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);
-        setFormError("The resort is not available on your selected date. Please choose another date.");
+    // Re-verify live availability against database only if not freshly confirmed within 15s
+    const verKey = `${selectedDate}|${daysCount}`;
+    const recentlyVerified =
+      lastVerifiedAvailRef.current &&
+      lastVerifiedAvailRef.current.key === verKey &&
+      lastVerifiedAvailRef.current.available &&
+      Date.now() - lastVerifiedAvailRef.current.at < 15000;
+
+    if (!recentlyVerified) {
+      try {
+        if (liveDateAvailable === null) setIsCheckingAvailability(true);
+        const controller = new AbortController();
+        const tid = window.setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}&daysCount=${daysCount}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        window.clearTimeout(tid);
+        const data = await res.json();
+        if (!data.ok || !data.available) {
+          setLiveDateAvailable(false);
+          setUnavailableDatesList(Array.isArray(data.unavailableDates) ? data.unavailableDates : []);
+          lastVerifiedAvailRef.current = { key: verKey, available: false, at: Date.now() };
+          setFormError("The resort is not available on your selected date. Please choose another date.");
+          return;
+        }
+        setLiveDateAvailable(true);
+        lastVerifiedAvailRef.current = { key: verKey, available: true, at: Date.now() };
+      } catch {
+        setFormError("Could not confirm live date availability. Please try again.");
         return;
+      } finally {
+        setIsCheckingAvailability(false);
       }
-      setLiveDateAvailable(true);
-    } catch {
-      setFormError("Could not confirm live date availability. Please try again.");
-      return;
-    } finally {
-      setIsCheckingAvailability(false);
     }
 
     setFormError("");

@@ -183,7 +183,8 @@ export async function handleApiRequest(req, res, next) {
       if (bookingDetails.date) {
         const availCheck = await checkDateRangeAvailability(
           String(bookingDetails.date),
-          Number(bookingDetails.daysCount) || 1
+          Number(bookingDetails.daysCount) || 1,
+          { bypassCache: true }
         );
         if (!availCheck.available) {
           return sendJson(res, 409, {

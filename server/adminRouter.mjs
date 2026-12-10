@@ -39,6 +39,7 @@ import {
   findOverlappingActiveBookings,
   getClientIp,
   getMonthCalendarData,
+  invalidateAvailabilityCache,
   releaseBookingDates,
   sanitizeText,
   upsertCustomer,
@@ -761,6 +762,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
                   },
                 }
               );
+              invalidateAvailabilityCache();
             }
             patch.bookingStatus = nextStatus;
             patch.status = nextStatus;
@@ -777,8 +779,20 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       }
 
       // 2. Record an additional payment transaction (never silently overwriting confirmed history!)
-      if (body.recordPayment && Number(body.recordPayment.amount) > 0) {
-        const payAmt = Number(body.recordPayment.amount);
+      if (body.recordPayment !== undefined) {
+        const payAmt = Number(body.recordPayment?.amount);
+        if (!Number.isFinite(payAmt) || payAmt <= 0) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: 'Payment amount must be greater than 0.',
+          });
+        }
+        if (existing.remainingAmount <= 0 || payAmt > existing.remainingAmount) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: `Payment amount cannot exceed remaining balance (${existing.remainingAmount}).`,
+          });
+        }
         const payMethod = sanitizeText(body.recordPayment.method || 'cash', 40);
         const payNote = sanitizeText(body.recordPayment.note || 'Recorded by admin', 240);
         const paymentsCol = getPaymentsCollection();
@@ -930,6 +944,27 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     if (Array.isArray(body.dates) && body.dates.length > 0) {
       dates = body.dates.filter(isValidDateKey);
     } else if (body.startDate && body.endDate) {
+      if (!isValidDateKey(body.startDate) || !isValidDateKey(body.endDate)) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Please select a valid start and end date.',
+        });
+      }
+      if (body.endDate < body.startDate) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'End date must be on or after start date.',
+        });
+      }
+      const startMs = Date.parse(`${body.startDate}T00:00:00Z`);
+      const endMs = Date.parse(`${body.endDate}T00:00:00Z`);
+      const diffDays = Math.round((endMs - startMs) / 86400000) + 1;
+      if (diffDays > 90) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Date range updates are limited to 90 days at a time.',
+        });
+      }
       dates = expandInclusiveDates(body.startDate, body.endDate);
     } else if (isValidDateKey(body.date)) {
       dates = [body.date];
@@ -990,6 +1025,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
           },
         }))
       );
+      invalidateAvailabilityCache();
 
       await writeActivityLog({
         action: dates.length > 1 ? 'Multiple Dates Restored to Available' : 'Date Marked Available',
@@ -1050,6 +1086,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
           },
         }))
       );
+      invalidateAvailabilityCache();
 
       await writeActivityLog({
         action: dates.length > 1 ? 'Date Range Blocked' : 'Date Marked Unavailable',
@@ -1122,7 +1159,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       if (typeFilter && typeFilter !== 'ALL' && e.enquiryType !== typeFilter) return false;
       if (statusFilter && statusFilter !== 'ALL' && e.status !== statusFilter) return false;
       if (q) {
-        const hay = `${e.enquiryRef} ${e.fullName} ${e.phone} ${e.email}`.toLowerCase();
+        const hay = `${e.enquiryRef} ${e.fullName} ${e.phone} ${e.email} ${e.message}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1352,11 +1389,28 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     if (req.method === 'PATCH') {
       const body = await parseBody(req);
       const patch = { updatedAt: new Date().toISOString() };
+      let hasChange = false;
       if (body.fullName !== undefined && sanitizeText(body.fullName, 120)) {
         patch.fullName = sanitizeText(body.fullName, 120);
+        hasChange = true;
       }
       if (body.notes !== undefined) {
-        patch.notes = sanitizeText(body.notes, 800);
+        const cleanNotes = sanitizeText(body.notes, 800);
+        const hadExistingNote = Boolean(String(customer.notes || '').trim());
+        if (!cleanNotes && !hasChange && !hadExistingNote) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: 'Please enter customer notes before saving.',
+          });
+        }
+        patch.notes = cleanNotes;
+        hasChange = true;
+      }
+      if (!hasChange) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'No valid customer updates provided.',
+        });
       }
 
       await Promise.all([
@@ -1383,6 +1437,12 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
   if ((pathname === '/api/admin/reports' || pathname === '/api/admin/reports/export') && req.method === 'GET') {
     const fromDate = isValidDateKey(query.from) ? query.from : '';
     const toDate = isValidDateKey(query.to) ? query.to : '';
+    if (fromDate && toDate && fromDate > toDate) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'End date must be on or after start date.',
+      });
+    }
 
     const bookingsCol = getBookingsCollection();
     const paymentsCol = getPaymentsCollection();
@@ -1396,15 +1456,14 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
 
     const inRange = (dateStr) => {
       const key = String(dateStr || '').slice(0, 10);
-      if (!key) return true;
+      if (!key) return !fromDate && !toDate;
       if (fromDate && key < fromDate) return false;
       if (toDate && key > toDate) return false;
       return true;
     };
 
-    const bookings = bookingsRaw
-      .map(normalizeBookingRecord)
-      .filter((b) => inRange(b.date || b.createdAt));
+    const allNormalizedBookings = bookingsRaw.map(normalizeBookingRecord);
+    const bookings = allNormalizedBookings.filter((b) => inRange(b.date || b.createdAt));
 
     const payments = paymentsRaw.filter((p) => inRange(String(p.createdAt || '').slice(0, 10)));
     const enquiries = enquiriesRaw.filter((e) => inRange(String(e.createdAt || '').slice(0, 10)));
@@ -1421,7 +1480,7 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     for (const b of bookings) {
       const m = (b.date || b.createdAt || '').slice(0, 7) || 'Unknown';
       if (!byMonthMap.has(m)) {
-        byMonthMap.set(m, { month: m, total: 0, confirmed: 0, cancelled: 0 });
+        byMonthMap.set(m, { month: m, total: 0, confirmed: 0, completed: 0, pending: 0, cancelled: 0 });
       }
       const mb = byMonthMap.get(m);
       mb.total += 1;
@@ -1441,9 +1500,11 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         mb.cancelled += 1;
       } else if (b.bookingStatus === 'Pending') {
         pendingCount += 1;
+        mb.pending += 1;
         pendingBalanceTotal += Number(b.remainingAmount) || 0;
       } else if (b.bookingStatus === 'Completed') {
         completedCount += 1;
+        mb.completed += 1;
         pendingBalanceTotal += Number(b.remainingAmount) || 0;
       }
     }
@@ -1451,18 +1512,24 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     // Revenue calculated strictly from actual recorded payment transactions
     let grossCollected = 0;
     let totalRefunded = 0;
-    const bookingRefToExp = new Map(bookings.map((b) => [b.bookingRef, b.experienceTitle || 'Other']));
+    const bookingRefToExp = new Map(
+      allNormalizedBookings.map((b) => [b.bookingRef, b.experienceTitle || b.experienceId || 'Other'])
+    );
     for (const p of payments) {
       if (p.status !== 'Completed') continue;
       const amt = Number(p.amount) || 0;
+      const expName = bookingRefToExp.get(p.bookingRef) || 'Other';
       if (p.type === 'refund') {
         totalRefunded += amt;
+        if (byExpMap.has(expName)) {
+          byExpMap.get(expName).revenue = Math.max(0, byExpMap.get(expName).revenue - amt);
+        }
       } else {
         grossCollected += amt;
-        const expName = bookingRefToExp.get(p.bookingRef);
-        if (expName && byExpMap.has(expName)) {
-          byExpMap.get(expName).revenue += amt;
+        if (!byExpMap.has(expName)) {
+          byExpMap.set(expName, { experience: expName, count: 0, revenue: 0 });
         }
+        byExpMap.get(expName).revenue += amt;
       }
     }
     const netRevenue = Math.max(0, grossCollected - totalRefunded);
@@ -1510,8 +1577,15 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
         ['Net Recorded Revenue', netRevenue],
         ['Pending Remaining Balances', pendingBalanceTotal],
         [],
-        ['BOOKINGS BY MONTH', 'Total', 'Confirmed', 'Cancelled'],
-        ...reportPayload.bookingsByMonth.map((m) => [m.month, m.total, m.confirmed, m.cancelled]),
+        ['BOOKINGS BY MONTH', 'Total', 'Confirmed', 'Completed', 'Pending', 'Cancelled'],
+        ...reportPayload.bookingsByMonth.map((m) => [
+          m.month,
+          m.total,
+          m.confirmed,
+          m.completed || 0,
+          m.pending || 0,
+          m.cancelled,
+        ]),
         [],
         ['BOOKINGS BY EXPERIENCE', 'Count', 'Recorded Revenue (INR)'],
         ...reportPayload.bookingsByExperience.map((e) => [e.experience, e.count, e.revenue]),
@@ -1541,17 +1615,26 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
     const logsCol = getActivityLogsCollection();
     const limit = Math.min(250, Math.max(10, Number(query.limit) || 100));
     const category = sanitizeText(query.category || '', 40);
-    const q = String(query.q || '').trim().toLowerCase();
+    const qRaw = String(query.q || '').trim();
 
-    const filter = category && category !== 'ALL' ? { category } : {};
-    let logs = await logsCol.find(filter).sort({ timestamp: -1 }).limit(limit).toArray();
-    if (q) {
-      logs = logs.filter((l) =>
-        `${l.action} ${l.affectedRecord} ${l.affectedId} ${l.adminUsername}`
-          .toLowerCase()
-          .includes(q)
-      );
+    const clauses = [];
+    if (category && category !== 'ALL') {
+      clauses.push({ category });
     }
+    if (qRaw) {
+      const escaped = qRaw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      clauses.push({
+        $or: [
+          { action: regex },
+          { affectedRecord: regex },
+          { affectedId: regex },
+          { adminUsername: regex },
+        ],
+      });
+    }
+    const filter = clauses.length > 1 ? { $and: clauses } : clauses[0] || {};
+    const logs = await logsCol.find(filter).sort({ timestamp: -1 }).limit(limit).toArray();
     return sendJson(res, 200, { ok: true, count: logs.length, logs });
   }
 
@@ -1600,7 +1683,13 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       const nowIso = new Date().toISOString();
       const patch = { updatedAt: nowIso, updatedBy: adminName };
 
-      if (body.resortName !== undefined) patch.resortName = sanitizeText(body.resortName, 120);
+      if (body.resortName !== undefined) {
+        const cleanResortName = sanitizeText(body.resortName, 120);
+        if (!cleanResortName) {
+          return sendJson(res, 400, { ok: false, error: 'Property Name cannot be empty.' });
+        }
+        patch.resortName = cleanResortName;
+      }
       if (body.emailAlertsEnabled !== undefined) {
         patch.emailAlertsEnabled = Boolean(body.emailAlertsEnabled);
       }

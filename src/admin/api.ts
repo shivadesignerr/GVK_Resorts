@@ -132,6 +132,34 @@ export function formatDateTimeIST(iso: string): string {
   }
 }
 
+export async function downloadAdminCsv(path: string, fallbackFilename: string): Promise<void> {
+  const res = await fetch(path, {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (res.status === 401) {
+    csrfTokenMemory = '';
+    clearAdminCache();
+    if (onUnauthorizedCallback) {
+      onUnauthorizedCallback();
+    }
+    throw new Error('Your administrator session has expired. Please sign in again.');
+  }
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => null);
+    throw new Error(errBody?.error || `Failed to export CSV (${res.status}).`);
+  }
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = fallbackFilename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(objectUrl);
+}
+
 export function formatShortDate(dateKey: string): string {
   if (!dateKey || !/^\d{4}-\d{2}-\d{2}/.test(dateKey)) return dateKey || '—';
   const [y, m, d] = dateKey.slice(0, 10).split('-').map(Number);

@@ -11,17 +11,18 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
   const cachedSettings = getCachedAdminData<{ ok: boolean; settings: any; emailConfig?: any }>(
     '/api/admin/settings'
   );
-  const [resortName, setResortName] = useState(
-    cachedSettings?.settings?.resortName || 'GVK Resorts'
-  );
-  const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(
-    cachedSettings?.settings ? cachedSettings.settings.emailAlertsEnabled !== false : true
-  );
-  const [alertEmail, setAlertEmail] = useState(
+  const initialAlertEmail =
     cachedSettings?.settings?.alertEmail ||
-      cachedSettings?.emailConfig?.alertEmail ||
-      'myworkspacegvkdigital@gmail.com'
-  );
+    cachedSettings?.emailConfig?.alertEmail ||
+    'myworkspacegvkdigital@gmail.com';
+  const [savedConfig, setSavedConfig] = useState({
+    resortName: cachedSettings?.settings?.resortName || 'GVK Resorts',
+    emailAlertsEnabled: cachedSettings?.settings ? cachedSettings.settings.emailAlertsEnabled !== false : true,
+    alertEmail: initialAlertEmail,
+  });
+  const [resortName, setResortName] = useState(savedConfig.resortName);
+  const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(savedConfig.emailAlertsEnabled);
+  const [alertEmail, setAlertEmail] = useState(savedConfig.alertEmail);
   const [transportInfo, setTransportInfo] = useState<{
     mode: string;
     label: string;
@@ -43,9 +44,15 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
     adminFetch<{ ok: boolean; settings: any; emailConfig?: any }>('/api/admin/settings')
       .then((data) => {
         if (data.settings) {
-          setResortName(data.settings.resortName || 'GVK Resorts');
-          setEmailAlertsEnabled(data.settings.emailAlertsEnabled !== false);
-          setAlertEmail(data.settings.alertEmail || data.emailConfig?.alertEmail || 'myworkspacegvkdigital@gmail.com');
+          const nextSaved = {
+            resortName: data.settings.resortName || 'GVK Resorts',
+            emailAlertsEnabled: data.settings.emailAlertsEnabled !== false,
+            alertEmail: data.settings.alertEmail || data.emailConfig?.alertEmail || 'myworkspacegvkdigital@gmail.com',
+          };
+          setSavedConfig(nextSaved);
+          setResortName(nextSaved.resortName);
+          setEmailAlertsEnabled(nextSaved.emailAlertsEnabled);
+          setAlertEmail(nextSaved.alertEmail);
         }
         if (data.emailConfig?.transport) {
           setTransportInfo(data.emailConfig.transport);
@@ -54,24 +61,41 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
       .catch(() => {});
   }, []);
 
+  const isSettingsDirty =
+    resortName.trim() !== savedConfig.resortName ||
+    emailAlertsEnabled !== savedConfig.emailAlertsEnabled ||
+    alertEmail.trim().toLowerCase() !== savedConfig.alertEmail.trim().toLowerCase();
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSavingSettings(true);
     setSettingsMsg('');
     setSettingsErr('');
+    if (!resortName.trim()) {
+      setSettingsErr('Property Name cannot be empty.');
+      return;
+    }
+    if (!isSettingsDirty) {
+      return;
+    }
+    setSavingSettings(true);
     try {
+      const cleanName = resortName.trim();
+      const cleanEmail = alertEmail.trim().toLowerCase();
       const res = await adminFetch<{ ok: boolean; settings: any; emailConfig?: any }>(
         '/api/admin/settings',
         {
           method: 'PATCH',
           body: JSON.stringify({
-            resortName,
+            resortName: cleanName,
             emailAlertsEnabled,
-            alertEmail,
+            alertEmail: cleanEmail,
           }),
         }
       );
       if (res.emailConfig?.transport) setTransportInfo(res.emailConfig.transport);
+      setSavedConfig({ resortName: cleanName, emailAlertsEnabled, alertEmail: cleanEmail });
+      setResortName(cleanName);
+      setAlertEmail(cleanEmail);
       setSettingsMsg('Resort configuration & notification email updated.');
     } catch (err: any) {
       setSettingsErr(err?.message || 'Failed to update settings.');
@@ -84,6 +108,10 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
     setSendingTest(true);
     setSettingsMsg('');
     setSettingsErr('');
+    const unsavedEmailNotice =
+      alertEmail.trim().toLowerCase() !== savedConfig.alertEmail.trim().toLowerCase()
+        ? ' Note: click Save Settings if you want to save this email for future live alerts.'
+        : '';
     try {
       const res = await adminFetch<{
         ok: boolean;
@@ -94,16 +122,16 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
         error?: string;
       }>('/api/admin/settings/test-email', {
         method: 'POST',
-        body: JSON.stringify({ alertEmail }),
+        body: JSON.stringify({ alertEmail: alertEmail.trim() }),
       });
 
       if (res.needsActivation) {
         setSettingsMsg(
-          `FormSubmit sent a one-time activation email to ${res.recipient}. Click "Activate Form" in that inbox once to enable instant notifications (or configure EMAIL_PASS / RESEND_API_KEY).`
+          `FormSubmit sent a one-time activation email to ${res.recipient}. Click "Activate Form" in that inbox once to enable instant notifications (or configure EMAIL_PASS / RESEND_API_KEY).${unsavedEmailNotice}`
         );
       } else {
         setSettingsMsg(
-          `Test email dispatched cleanly to ${res.recipient} via ${res.channel || 'email service'}.`
+          `Test email dispatched cleanly to ${res.recipient} via ${res.channel || 'email service'}.${unsavedEmailNotice}`
         );
       }
     } catch (err: any) {
@@ -117,8 +145,16 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
     e.preventDefault();
     setPwMsg('');
     setPwErr('');
+    if (!currentPassword.trim()) {
+      setPwErr('Current password is required.');
+      return;
+    }
     if (newPassword.length < 8) {
       setPwErr('New password must be at least 8 characters long.');
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPwErr('New password must be different from your current password.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -185,6 +221,7 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
           </label>
           <input
             type="text"
+            required
             value={resortName}
             onChange={(e) => setResortName(e.target.value)}
             className="w-full h-10 border border-[#E5E5E5] bg-[#FFFFFF] rounded-lg px-3 text-[14px] text-[#20242B] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
@@ -242,14 +279,30 @@ export default function SettingsSection({ admin }: SettingsSectionProps) {
           />
         </label>
 
-        <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <div className="flex flex-wrap flex-col sm:flex-row gap-2.5 pt-1">
           <button
             type="submit"
-            disabled={savingSettings}
-            className="w-full sm:w-auto h-11 sm:h-10 px-5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer shadow-xs transition-colors inline-flex items-center justify-center"
+            disabled={savingSettings || !isSettingsDirty || !resortName.trim()}
+            className="w-full sm:w-auto h-11 sm:h-10 px-5 bg-[#253775] hover:bg-[#1E2E63] disabled:opacity-50 disabled:cursor-not-allowed text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer shadow-xs transition-colors inline-flex items-center justify-center"
           >
             {savingSettings ? 'Saving...' : 'Save Settings'}
           </button>
+          {isSettingsDirty && (
+            <button
+              type="button"
+              disabled={savingSettings}
+              onClick={() => {
+                setResortName(savedConfig.resortName);
+                setEmailAlertsEnabled(savedConfig.emailAlertsEnabled);
+                setAlertEmail(savedConfig.alertEmail);
+                setSettingsErr('');
+                setSettingsMsg('');
+              }}
+              className="w-full sm:w-auto h-11 sm:h-10 px-4 border border-[#E5E5E5] hover:bg-[#F5F5F5] text-[#20242B] text-[14px] font-medium rounded-lg cursor-pointer transition-colors"
+            >
+              Reset
+            </button>
+          )}
           <button
             type="button"
             disabled={sendingTest || !alertEmail.trim()}

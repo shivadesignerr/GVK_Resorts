@@ -46,6 +46,8 @@ function filterEnquiriesFromCache(
 }
 
 interface EnquiriesSectionProps {
+  initialEnquiryRef?: string;
+  onClearInitialEnquiryRef?: () => void;
   onNewCountChange?: (count: number) => void;
   onDataChanged?: () => void;
   refreshTrigger?: number;
@@ -78,6 +80,8 @@ const statusMeta: Record<string, { badge: string; dot: string }> = {
 };
 
 export default function EnquiriesSection({
+  initialEnquiryRef,
+  onClearInitialEnquiryRef,
   onNewCountChange,
   onDataChanged,
   refreshTrigger = 0,
@@ -99,6 +103,7 @@ export default function EnquiriesSection({
   const [internalNote, setInternalNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [modalError, setModalError] = useState('');
   const [rowFeedback, setRowFeedback] = useState('');
   const [confirmDeleteRef, setConfirmDeleteRef] = useState<string | null>(null);
 
@@ -147,6 +152,9 @@ export default function EnquiriesSection({
   }, [filterPreset?.requestKey, filterPreset?.status]);
 
   useEffect(() => {
+    if (refreshTrigger > 0) {
+      pinnedUpdatedRef.current.clear();
+    }
     loadEnquiries();
   }, [loadEnquiries, refreshTrigger]);
 
@@ -157,11 +165,23 @@ export default function EnquiriesSection({
     setFollowUpDate(enq.followUpDate || '');
     setInternalNote('');
     setFeedback('');
+    setModalError('');
   };
+
+  useEffect(() => {
+    if (initialEnquiryRef && enquiries.length > 0) {
+      const match = enquiries.find((e) => e.enquiryRef === initialEnquiryRef);
+      if (match) {
+        openModal(match);
+        if (onClearInitialEnquiryRef) onClearInitialEnquiryRef();
+      }
+    }
+  }, [initialEnquiryRef, enquiries, onClearInitialEnquiryRef]);
 
   const handlePatchEnquiry = async (ref: string, payload: Record<string, any>, msg: string) => {
     setSaving(true);
     setFeedback('');
+    setModalError('');
     setError('');
     try {
       const res = await adminFetch<{ ok: boolean; enquiry: EnquiryRecord }>(
@@ -187,7 +207,9 @@ export default function EnquiriesSection({
       void loadEnquiries();
       if (onDataChanged) void onDataChanged();
     } catch (err: any) {
-      setError(err?.message || 'Failed to update enquiry.');
+      const errMsg = err?.message || 'Failed to update enquiry.';
+      setModalError(errMsg);
+      setError(errMsg);
     } finally {
       setSaving(false);
     }
@@ -195,6 +217,7 @@ export default function EnquiriesSection({
 
   const handleDeleteEnquiry = async (ref: string) => {
     setSaving(true);
+    setModalError('');
     setError('');
     try {
       await adminFetch(`/api/admin/enquiries/${encodeURIComponent(ref)}`, { method: 'DELETE' });
@@ -202,10 +225,13 @@ export default function EnquiriesSection({
       setEnquiries((prev) => prev.filter((e) => e.enquiryRef !== ref));
       setConfirmDeleteRef(null);
       if (selectedEnq?.enquiryRef === ref) setSelectedEnq(null);
+      setRowFeedback(`${ref}: Enquiry permanently deleted.`);
       void loadEnquiries();
       if (onDataChanged) void onDataChanged();
     } catch (err: any) {
-      setError(err?.message || 'Could not delete enquiry.');
+      const errMsg = err?.message || 'Could not delete enquiry.';
+      setModalError(errMsg);
+      setError(errMsg);
     } finally {
       setSaving(false);
     }
@@ -485,6 +511,11 @@ export default function EnquiriesSection({
                   <span>{feedback}</span>
                 </div>
               )}
+              {modalError && (
+                <div className="p-3 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] flex items-center gap-2 text-[13px] font-medium">
+                  <span>{modalError}</span>
+                </div>
+              )}
 
               <div className="p-4 rounded-xl bg-[#F5F5F5] border border-[#E5E5E5] space-y-2.5">
                 <div className="flex flex-wrap justify-between gap-2 text-[13px] text-[#20242B]">
@@ -569,7 +600,13 @@ export default function EnquiriesSection({
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  disabled={saving}
+                  disabled={
+                    saving ||
+                    (editStatus === selectedEnq.status &&
+                      editType === (selectedEnq.enquiryType || 'General Enquiry') &&
+                      followUpDate === (selectedEnq.followUpDate || '') &&
+                      !internalNote.trim())
+                  }
                   onClick={() =>
                     handlePatchEnquiry(
                       selectedEnq.enquiryRef,
@@ -582,7 +619,7 @@ export default function EnquiriesSection({
                       'Enquiry updated cleanly.'
                     )
                   }
-                  className="px-5 py-2.5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer disabled:opacity-60 transition-colors shadow-xs"
+                  className="px-5 py-2.5 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] font-medium rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -622,6 +659,11 @@ export default function EnquiriesSection({
             <h3 className="text-[18px] font-semibold text-[#20242B]">
               Confirm Enquiry Deletion
             </h3>
+            {modalError && (
+              <div className="p-3 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px] font-medium">
+                {modalError}
+              </div>
+            )}
             <p className="text-[14px] text-[#737373] leading-relaxed">
               Are you sure you want to permanently delete enquiry{' '}
               <strong className="font-mono text-[#20242B]">{confirmDeleteRef}</strong>? This deletion
@@ -630,7 +672,10 @@ export default function EnquiriesSection({
             <div className="flex justify-end gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setConfirmDeleteRef(null)}
+                onClick={() => {
+                  setModalError('');
+                  setConfirmDeleteRef(null);
+                }}
                 className="px-4 py-2 border border-[#E5E5E5] hover:bg-[#F5F5F5] rounded-lg text-[14px] font-medium text-[#20242B] cursor-pointer transition-colors"
               >
                 Cancel

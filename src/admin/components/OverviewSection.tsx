@@ -180,10 +180,10 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#737373] bg-[#F5F5F5] px-3 py-1.5 rounded-full">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#253775]" /> Confirmed ({stats.confirmedBookings})
+                <span className="w-2 h-2 rounded-full bg-[#16A34A]" /> Confirmed ({stats.confirmedBookings})
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#16A34A]" /> Completed
+                <span className="w-2 h-2 rounded-full bg-[#253775]" /> Completed
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#D97706]" /> Pending
@@ -201,21 +201,29 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
           ) : (
             <div className="relative flex items-start gap-4 sm:gap-6 pt-5 pb-2 border-t border-dashed border-[#E5E5E5] overflow-x-auto">
               {bookingChart.map((bar) => {
+                const [yrStr, moStr] = bar.month.split('-');
+                const yrNum = Number(yrStr);
+                const moNum = Number(moStr);
+                const hasValidMonth = Number.isFinite(yrNum) && Number.isFinite(moNum) && moNum >= 1 && moNum <= 12;
+                const lastDay = hasValidMonth ? new Date(Date.UTC(yrNum, moNum, 0)).getUTCDate() : 31;
+                const monthFromDate = hasValidMonth ? `${bar.month}-01` : undefined;
+                const monthToDate = hasValidMonth ? `${bar.month}-${String(lastDay).padStart(2, '0')}` : undefined;
+
                 const segments = [
                   {
                     status: 'Confirmed' as const,
                     count: bar.confirmed,
-                    dot: 'bg-[#253775]',
-                    text: 'text-[#253775]',
-                    hover: 'hover:bg-[#EEF2FF]',
+                    dot: 'bg-[#16A34A]',
+                    text: 'text-[#15803D]',
+                    hover: 'hover:bg-[#F0FDF4]',
                     alwaysShow: true,
                   },
                   {
                     status: 'Completed' as const,
                     count: bar.completed,
-                    dot: 'bg-[#16A34A]',
-                    text: 'text-[#15803D]',
-                    hover: 'hover:bg-[#F0FDF4]',
+                    dot: 'bg-[#253775]',
+                    text: 'text-[#253775]',
+                    hover: 'hover:bg-[#EEF2FF]',
                     alwaysShow: false,
                   },
                   {
@@ -241,9 +249,22 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
                       <span className="text-[12px] font-semibold text-[#20242B] tabular-nums">
                         {bar.total} Total
                       </span>
-                      <div
-                        title={`${bar.month}: ${bar.confirmed} Confirmed, ${bar.completed} Completed, ${bar.pending} Pending, ${bar.cancelled} Cancelled`}
-                        className="w-10 sm:w-12 flex flex-col-reverse items-stretch justify-start bg-[#F5F5F5] rounded-t-md overflow-hidden min-h-[10px] border border-[#E5E5E5]"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate({
+                            tab: 'bookings',
+                            bookingFilter: {
+                              status: 'ALL',
+                              upcoming: false,
+                              fromDate: monthFromDate,
+                              toDate: monthToDate,
+                              sort: 'date_asc',
+                            },
+                          })
+                        }
+                        title={`${bar.month}: ${bar.confirmed} Confirmed, ${bar.completed} Completed, ${bar.pending} Pending, ${bar.cancelled} Cancelled — Click to view month bookings`}
+                        className="w-10 sm:w-12 flex flex-col-reverse items-stretch justify-start bg-[#F5F5F5] rounded-t-md overflow-hidden min-h-[10px] border border-[#E5E5E5] hover:ring-2 hover:ring-[#253775]/30 transition cursor-pointer"
                       >
                         {segments
                           .filter((seg) => seg.count > 0)
@@ -259,7 +280,7 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
                               </div>
                             );
                           })}
-                      </div>
+                      </button>
                     </div>
 
                     <span className="text-[12px] font-semibold text-[#20242B] whitespace-nowrap">
@@ -276,7 +297,13 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
                             onClick={() =>
                               onNavigate({
                                 tab: 'bookings',
-                                bookingFilter: { status: seg.status, upcoming: false, sort: 'created_desc' },
+                                bookingFilter: {
+                                  status: seg.status,
+                                  upcoming: false,
+                                  fromDate: monthFromDate,
+                                  toDate: monthToDate,
+                                  sort: 'created_desc',
+                                },
                               })
                             }
                             className={`flex items-center justify-between gap-2 text-left ${seg.hover} rounded px-1 py-0.5 transition-colors cursor-pointer`}
@@ -475,9 +502,16 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
               <p className="text-[14px] text-[#737373] py-6 text-center">No enquiries yet.</p>
             ) : (
               latestEnquiries.slice(0, 5).map((enq) => (
-                <div
-                  key={enq._id}
-                  className="p-3 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] hover:bg-[#F5F5F5]/70 transition-colors flex items-start justify-between gap-3"
+                <button
+                  key={enq._id || enq.enquiryRef}
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      tab: 'enquiries',
+                      enquiryFilter: { status: enq.status, enquiryRef: enq.enquiryRef },
+                    })
+                  }
+                  className="w-full text-left p-3 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] hover:border-[#253775]/45 hover:bg-[#F5F5F5]/70 transition-colors flex items-start justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -492,7 +526,7 @@ export default function OverviewSection({ data, onNavigate }: OverviewSectionPro
                   <div className="shrink-0">
                     <StatusChip status={enq.status} />
                   </div>
-                </div>
+                </button>
               ))
             )}
           </div>

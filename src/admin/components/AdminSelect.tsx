@@ -7,6 +7,13 @@ interface ParsedOption {
   disabled?: boolean;
 }
 
+export interface AdminSelectOptionStyle {
+  dot?: string;
+  text?: string;
+  trigger?: string;
+  hoverBg?: string;
+}
+
 interface AdminSelectProps {
   value: string;
   onChange: (event: { target: { value: string } }) => void;
@@ -15,6 +22,8 @@ interface AdminSelectProps {
   disabled?: boolean;
   wrapperClassName?: string;
   className?: string;
+  optionStyles?: Record<string, AdminSelectOptionStyle>;
+  triggerVariant?: 'field' | 'pill';
 }
 
 function nodeToText(node: React.ReactNode): string {
@@ -57,6 +66,8 @@ export default function AdminSelect({
   disabled = false,
   wrapperClassName = '',
   className = '',
+  optionStyles,
+  triggerVariant = 'field',
 }: AdminSelectProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -69,6 +80,7 @@ export default function AdminSelect({
 
   const options = useMemo(() => collectOptions(children), [children]);
   const selectedOption = options.find((o) => o.value === String(value)) || options[0];
+  const selectedStyle = optionStyles?.[String(value)];
 
   const updatePosition = () => {
     const el = triggerRef.current;
@@ -115,8 +127,23 @@ export default function AdminSelect({
     };
   }, [open, options.length]);
 
+  const triggerBase =
+    triggerVariant === 'pill'
+      ? `inline-flex items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap ${
+          selectedStyle?.trigger || 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5]'
+        }`
+      : `w-full h-10 flex items-center justify-between gap-2 border rounded-lg px-3 text-[13px] ${
+          selectedStyle?.trigger || 'text-[#20242B] bg-[#FFFFFF]'
+        } text-left transition outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+          open
+            ? 'border-[#253775] ring-4 ring-[#253775]/10'
+            : selectedStyle?.trigger
+            ? ''
+            : 'border-[#E5E5E5] hover:border-[#253775]/60'
+        }`;
+
   return (
-    <div className={`relative w-full ${wrapperClassName}`}>
+    <div className={`relative ${wrapperClassName || (triggerVariant === 'pill' ? 'inline-block' : 'w-full')}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -127,16 +154,15 @@ export default function AdminSelect({
         disabled={disabled}
         data-value={value}
         onClick={() => !disabled && setOpen((v) => !v)}
-        className={`w-full h-10 flex items-center justify-between gap-2 border rounded-lg px-3 text-[13px] text-[#20242B] bg-[#FFFFFF] text-left transition outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
-          open
-            ? 'border-[#253775] ring-4 ring-[#253775]/10'
-            : 'border-[#E5E5E5] hover:border-[#253775]/60'
-        } ${className}`}
+        className={`${triggerBase} ${className}`}
       >
-        <span className="truncate leading-none">{selectedOption?.label ?? value}</span>
+        <span className="inline-flex items-center gap-1.5 truncate leading-none">
+          {selectedStyle?.dot && <span className={`w-2 h-2 rounded-full shrink-0 ${selectedStyle.dot}`} />}
+          <span className="truncate">{selectedOption?.label ?? value}</span>
+        </span>
         <ChevronDown
-          className={`size-4 text-[#737373] shrink-0 transition-transform duration-150 ${
-            open ? 'rotate-180 text-[#253775]' : ''
+          className={`${triggerVariant === 'pill' ? 'size-3.5' : 'size-4'} shrink-0 opacity-75 transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
           }`}
         />
       </button>
@@ -151,6 +177,7 @@ export default function AdminSelect({
         >
           {options.map((opt) => {
             const active = opt.value === String(value);
+            const optStyle = optionStyles?.[opt.value];
             return (
               <button
                 key={opt.value}
@@ -164,12 +191,15 @@ export default function AdminSelect({
                 }}
                 className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13px] text-left transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   active
-                    ? 'bg-[#253775]/8 text-[#253775] font-semibold'
-                    : 'text-[#20242B] hover:bg-[#F5F5F5]'
+                    ? `${optStyle?.trigger ? optStyle.trigger.replace(/\bborder\b[^\s]*/g, '') : 'bg-[#253775]/8 text-[#253775]'} font-semibold`
+                    : `${optStyle?.text || 'text-[#20242B]'} ${optStyle?.hoverBg || 'hover:bg-[#F5F5F5]'} font-medium`
                 }`}
               >
-                <span className="truncate">{opt.label}</span>
-                {active && <Check className="size-3.5 text-[#253775] shrink-0" />}
+                <span className="inline-flex items-center gap-2 truncate">
+                  {optStyle?.dot && <span className={`w-2 h-2 rounded-full shrink-0 ${optStyle.dot}`} />}
+                  <span className="truncate">{opt.label}</span>
+                </span>
+                {active && <Check className={`size-3.5 shrink-0 ${optStyle?.text || 'text-[#253775]'}`} />}
               </button>
             );
           })}

@@ -13,11 +13,18 @@ import { adminFetch, formatDateTimeIST, formatINR, formatShortDate, getCachedAdm
 import type { BookingRecord, CustomerRecord, EnquiryRecord, PaymentRecord } from '../types';
 
 interface CustomersSectionProps {
-  onOpenBookingRef?: (ref: string) => void;
+  initialCustomerId?: string;
+  onClearInitialCustomerId?: () => void;
+  onOpenBookingRef?: (ref: string, fromCustomerId?: string) => void;
   refreshTrigger?: number;
 }
 
-export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: CustomersSectionProps) {
+export default function CustomersSection({
+  initialCustomerId,
+  onClearInitialCustomerId,
+  onOpenBookingRef,
+  refreshTrigger,
+}: CustomersSectionProps) {
   const [customers, setCustomers] = useState<CustomerRecord[]>(
     () => getCachedAdminData<{ ok: boolean; customers: CustomerRecord[] }>('/api/admin/customers')?.customers || []
   );
@@ -32,57 +39,93 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
   const [editNotes, setEditNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [noteError, setNoteError] = useState('');
+  const [listError, setListError] = useState('');
 
   const loadCustomers = useCallback(async () => {
+    setListError('');
     const qs = searchQ.trim() ? `?q=${encodeURIComponent(searchQ.trim())}` : '';
     const url = `/api/admin/customers${qs}`;
     const cached = getCachedAdminData<{ ok: boolean; customers: CustomerRecord[] }>(url);
     if (cached?.customers) {
       setCustomers(cached.customers);
     }
-    const data = await adminFetch<{ ok: boolean; customers: CustomerRecord[] }>(url);
-    setCustomers(data.customers || []);
+    try {
+      const data = await adminFetch<{ ok: boolean; customers: CustomerRecord[] }>(url);
+      setCustomers(data.customers || []);
+    } catch (err: any) {
+      setListError(err?.message || 'Failed to load customers.');
+    }
   }, [searchQ]);
 
   useEffect(() => {
     void loadCustomers();
   }, [loadCustomers, refreshTrigger]);
 
-  const openProfile = async (customerId: string, previewCustomer?: CustomerRecord) => {
-    setFeedback('');
-    const url = `/api/admin/customers/${encodeURIComponent(customerId)}`;
-    const cached = getCachedAdminData<{
-      ok: boolean;
-      customer: CustomerRecord;
-      bookings: BookingRecord[];
-      enquiries: EnquiryRecord[];
-      payments: PaymentRecord[];
-    }>(url);
-    if (cached) {
-      setProfile(cached);
-      setEditNotes(cached.customer.notes || '');
-    } else if (previewCustomer) {
-      setProfile({
-        customer: previewCustomer,
-        bookings: [],
-        enquiries: [],
-        payments: [],
-      });
-      setEditNotes(previewCustomer.notes || '');
-    }
-    const data = await adminFetch<{
-      ok: boolean;
-      customer: CustomerRecord;
-      bookings: BookingRecord[];
-      enquiries: EnquiryRecord[];
-      payments: PaymentRecord[];
-    }>(url);
-    setProfile(data);
-    setEditNotes(data.customer.notes || '');
-  };
+  const openProfile = useCallback(
+    async (customerId: string, previewCustomer?: CustomerRecord) => {
+      setFeedback('');
+      setNoteError('');
+      setListError('');
+      const url = `/api/admin/customers/${encodeURIComponent(customerId)}`;
+      const cached = getCachedAdminData<{
+        ok: boolean;
+        customer: CustomerRecord;
+        bookings: BookingRecord[];
+        enquiries: EnquiryRecord[];
+        payments: PaymentRecord[];
+      }>(url);
+      if (cached) {
+        setProfile(cached);
+        setEditNotes(cached.customer.notes || '');
+      } else if (previewCustomer) {
+        setProfile({
+          customer: previewCustomer,
+          bookings: [],
+          enquiries: [],
+          payments: [],
+        });
+        setEditNotes(previewCustomer.notes || '');
+      }
+      try {
+        const data = await adminFetch<{
+          ok: boolean;
+          customer: CustomerRecord;
+          bookings: BookingRecord[];
+          enquiries: EnquiryRecord[];
+          payments: PaymentRecord[];
+        }>(url);
+        setProfile(data);
+        setEditNotes(data.customer.notes || '');
+      } catch (err: any) {
+        const msg = err?.message || 'Failed to load customer profile.';
+        setNoteError(msg);
+        setListError(msg);
+      }
+    },
+    []
+  );
 
-  const handleSaveNotes = async () => {
+  useEffect(() => {
+    if (initialCustomerId) {
+      void openProfile(initialCustomerId);
+      if (onClearInitialCustomerId) onClearInitialCustomerId();
+    }
+  }, [initialCustomerId, openProfile, onClearInitialCustomerId]);
+
+  const handleSaveNotes = async (overrideNote?: string) => {
     if (!profile) return;
+    const rawValue = overrideNote !== undefined ? overrideNote : editNotes;
+    const trimmedNotes = rawValue.trim();
+    const existingNotes = (profile.customer.notes || '').trim();
+    if (!trimmedNotes && !existingNotes) {
+      setNoteError('Please enter customer notes before saving.');
+      return;
+    }
+    if (trimmedNotes === existingNotes) {
+      return;
+    }
+    setNoteError('');
     setSaving(true);
     setFeedback('');
     try {
@@ -90,17 +133,20 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
         `/api/admin/customers/${encodeURIComponent(profile.customer.customerId)}`,
         {
           method: 'PATCH',
-          body: JSON.stringify({ notes: editNotes }),
+          body: JSON.stringify({ notes: trimmedNotes }),
         }
       );
-      setFeedback('Customer notes updated.');
+      setFeedback(trimmedNotes ? 'Customer notes updated.' : 'Customer note cleared.');
       if (res.customer) {
         setProfile((prev) => (prev ? { ...prev, customer: res.customer! } : prev));
+        setEditNotes(res.customer.notes ?? trimmedNotes);
         setCustomers((prev) =>
           prev.map((c) => (c.customerId === res.customer!.customerId ? { ...c, notes: res.customer!.notes } : c))
         );
       }
       void loadCustomers();
+    } catch (err: any) {
+      setNoteError(err?.message || 'Failed to update customer notes.');
     } finally {
       setSaving(false);
     }
@@ -125,6 +171,12 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
           <span className="tabular-nums">{customers.length} Customer Record(s)</span>
         </div>
       </div>
+
+      {listError && (
+        <div className="p-3 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 text-[#FF0008] text-[13px] font-medium">
+          {listError}
+        </div>
+      )}
 
       {/* Customers Directory Table */}
       <div className="bg-[#FFFFFF] border border-[#E5E5E5] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
@@ -254,26 +306,48 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-[#20242B] mb-1.5">
-                  Customer Notes
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-[13px] font-medium text-[#20242B]">
+                    Customer Notes
+                  </label>
+                  {(profile.customer.notes || '').trim() && (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => handleSaveNotes('')}
+                      className="text-[12px] font-medium text-[#FF0008] hover:underline cursor-pointer disabled:opacity-50"
+                    >
+                      Clear Note
+                    </button>
+                  )}
+                </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={editNotes}
-                    onChange={(e) => setEditNotes(e.target.value)}
+                    onChange={(e) => {
+                      setEditNotes(e.target.value);
+                      if (noteError) setNoteError('');
+                    }}
                     placeholder="Preferences, VIP notes, special requests..."
                     className="w-full sm:flex-1 h-11 sm:h-10 border border-[#E5E5E5] rounded-lg px-3 bg-[#FFFFFF] text-[14px] focus:border-[#253775] focus:ring-4 focus:ring-[#253775]/10 outline-none transition"
                   />
                   <button
                     type="button"
-                    disabled={saving}
-                    onClick={handleSaveNotes}
-                    className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] text-[#FFFFFF] text-[14px] rounded-lg font-medium cursor-pointer transition-colors shadow-xs shrink-0 inline-flex items-center justify-center"
+                    disabled={
+                      saving ||
+                      editNotes.trim() === (profile.customer.notes || '').trim() ||
+                      (!editNotes.trim() && !(profile.customer.notes || '').trim())
+                    }
+                    onClick={() => handleSaveNotes()}
+                    className="w-full sm:w-auto h-11 sm:h-10 px-4 bg-[#253775] hover:bg-[#1E2E63] disabled:opacity-50 disabled:cursor-not-allowed text-[#FFFFFF] text-[14px] rounded-lg font-medium cursor-pointer transition-colors shadow-xs shrink-0 inline-flex items-center justify-center"
                   >
                     {saving ? 'Saving...' : 'Save Note'}
                   </button>
                 </div>
+                {noteError && (
+                  <p className="text-[12.5px] text-[#FF0008] mt-1.5">{noteError}</p>
+                )}
               </div>
 
               <div>
@@ -305,8 +379,9 @@ export default function CustomersSection({ onOpenBookingRef, refreshTrigger }: C
                           <button
                             type="button"
                             onClick={() => {
+                              const cid = profile.customer.customerId;
                               setProfile(null);
-                              onOpenBookingRef(b.bookingRef);
+                              onOpenBookingRef(b.bookingRef, cid);
                             }}
                             className="inline-flex items-center gap-1 text-[13px] font-medium text-[#253775] hover:underline cursor-pointer shrink-0"
                           >

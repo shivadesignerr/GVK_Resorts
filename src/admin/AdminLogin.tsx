@@ -369,7 +369,11 @@ export default function AdminLogin({ onLoginSuccess, sessionNotice }: AdminLogin
 
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => {
+                  setResetStatus('');
+                  setResetError('');
+                  setMode('login');
+                }}
                 className="w-full py-2 text-[13px] font-medium text-[#737373] hover:text-[#20242B] cursor-pointer"
               >
                 ← Back to Sign In
@@ -425,7 +429,11 @@ export default function AdminLogin({ onLoginSuccess, sessionNotice }: AdminLogin
               </button>
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => {
+                  setResetStatus('');
+                  setResetError('');
+                  setMode('login');
+                }}
                 className="w-full py-2 text-[13px] font-medium text-[#737373] hover:text-[#20242B] cursor-pointer"
               >
                 ← Back to Sign In

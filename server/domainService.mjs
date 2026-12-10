@@ -15,6 +15,37 @@ import {
 } from './dateUtils.mjs';
 import { validatePhoneNumber } from './validation.mjs';
 
+const AVAILABILITY_CACHE_TTL_MS = 5000;
+const availabilityCache = new Map();
+const availabilityInFlight = new Map();
+
+export function invalidateAvailabilityCache() {
+  availabilityCache.clear();
+}
+
+function getCachedOrCompute(cacheKey, loader) {
+  const now = Date.now();
+  const cached = availabilityCache.get(cacheKey);
+  if (cached && now - cached.at < AVAILABILITY_CACHE_TTL_MS) {
+    return Promise.resolve(cached.value);
+  }
+  const existingPromise = availabilityInFlight.get(cacheKey);
+  if (existingPromise) {
+    return existingPromise;
+  }
+  const promise = Promise.resolve()
+    .then(loader)
+    .then((value) => {
+      availabilityCache.set(cacheKey, { value, at: Date.now() });
+      return value;
+    })
+    .finally(() => {
+      availabilityInFlight.delete(cacheKey);
+    });
+  availabilityInFlight.set(cacheKey, promise);
+  return promise;
+}
+
 export const ALLOWED_EXPERIENCES = {
   'day-outing': { displayTitle: 'Day Outing', price: 15000, maxGuests: 15, duration: 'Day Time' },
   celebrations: { displayTitle: 'Birthdays & Celebrations', price: 50000, maxGuests: 100, duration: 'Full Day' },
@@ -121,22 +152,61 @@ export async function writeActivityLog({
 /**
  * Checks whether any active Confirmed or Pending booking overlaps dateKeys.
  */
-export async function findOverlappingActiveBookings(dateKeys, excludeBookingRef = '') {
+export async function findOverlappingActiveBookings(
+  dateKeys,
+  excludeBookingRef = '',
+  { includeBookingDetails = true } = {}
+) {
   if (!Array.isArray(dateKeys) || dateKeys.length === 0) return [];
   const requestedSet = new Set(dateKeys);
+  const sortedKeys = [...dateKeys].sort();
+  const minLookupDate = addDaysToDateKey(sortedKeys[0], -45);
+  const maxLookupDate = sortedKeys[sortedKeys.length - 1];
+
   const bookingsCol = getBookingsCollection();
+  const projection = includeBookingDetails
+    ? {
+        _id: 0,
+        bookingRef: 1,
+        date: 1,
+        endDate: 1,
+        daysCount: 1,
+        bookingStatus: 1,
+        status: 1,
+        paymentStatus: 1,
+        guestName: 1,
+        phone: 1,
+        email: 1,
+        experienceTitle: 1,
+        guestCount: 1,
+        amountPaid: 1,
+        remainingAmount: 1,
+        totalAmount: 1,
+      }
+    : {
+        _id: 0,
+        date: 1,
+        daysCount: 1,
+        bookingStatus: 1,
+        status: 1,
+      };
+
   const activeBookings = await bookingsCol
-    .find({
-      $and: [
-        {
-          $or: [
-            { bookingStatus: { $in: ['Confirmed', 'Pending'] } },
-            { status: { $in: ['Confirmed', 'confirmed', 'Pending', 'pending'] } },
-          ],
-        },
-        ...(excludeBookingRef ? [{ bookingRef: { $ne: excludeBookingRef } }] : []),
-      ],
-    })
+    .find(
+      {
+        $and: [
+          {
+            $or: [
+              { bookingStatus: { $in: ['Confirmed', 'Pending'] } },
+              { status: { $in: ['Confirmed', 'confirmed', 'Pending', 'pending'] } },
+            ],
+          },
+          { date: { $gte: minLookupDate, $lte: maxLookupDate } },
+          ...(excludeBookingRef ? [{ bookingRef: { $ne: excludeBookingRef } }] : []),
+        ],
+      },
+      { projection }
+    )
     .toArray();
 
   const conflicts = [];
@@ -155,7 +225,7 @@ export async function findOverlappingActiveBookings(dateKeys, excludeBookingRef 
 /**
  * Checks full-resort availability for a start date + daysCount in Asia/Kolkata timezone.
  */
-export async function checkDateRangeAvailability(startDateKey, daysCount = 1) {
+export async function checkDateRangeAvailability(startDateKey, daysCount = 1, { bypassCache = false } = {}) {
   if (!isValidDateKey(startDateKey)) {
     return {
       available: false,
@@ -166,54 +236,65 @@ export async function checkDateRangeAvailability(startDateKey, daysCount = 1) {
   }
 
   const count = Math.max(1, Math.min(30, Number(daysCount) || 1));
-  const dateKeys = expandDateRange(startDateKey, count);
-  const todayIST = getTodayIST();
-  const unavailableMap = new Map();
+  const loader = async () => {
+    const dateKeys = expandDateRange(startDateKey, count);
+    const todayIST = getTodayIST();
+    const unavailableMap = new Map();
 
-  for (const d of dateKeys) {
-    if (d < todayIST) {
-      unavailableMap.set(d, { date: d, status: 'past', reason: 'Past Date' });
+    for (const d of dateKeys) {
+      if (d < todayIST) {
+        unavailableMap.set(d, { date: d, status: 'past', reason: 'Past Date' });
+      }
     }
-  }
 
-  const availCol = getAvailabilityCollection();
-  const docs = await availCol.find({ date: { $in: dateKeys } }).toArray();
+    const availCol = getAvailabilityCollection();
+    const [docs, overlaps] = await Promise.all([
+      availCol
+        .find(
+          { date: { $in: dateKeys } },
+          { projection: { _id: 0, date: 1, status: 1, reason: 1 } }
+        )
+        .toArray(),
+      findOverlappingActiveBookings(dateKeys, '', { includeBookingDetails: false }),
+    ]);
 
-  for (const doc of docs) {
-    if (doc.status && doc.status !== 'available' && !unavailableMap.has(doc.date)) {
-      unavailableMap.set(doc.date, {
-        date: doc.date,
-        status: doc.status === 'blocked' ? 'blocked' : 'booked',
-        reason: doc.reason || (doc.status === 'blocked' ? 'Temporarily Blocked' : 'Already Booked'),
-      });
-    }
-  }
-
-  // Cross-verify bookings collection as fallback/guard
-  const overlaps = await findOverlappingActiveBookings(dateKeys);
-  for (const ov of overlaps) {
-    const bStatus = String(ov.booking.bookingStatus || ov.booking.status || '').toLowerCase();
-    for (const d of ov.dates) {
-      if (!unavailableMap.has(d)) {
-        unavailableMap.set(d, {
-          date: d,
-          status: bStatus === 'pending' ? 'pending' : 'booked',
-          reason: bStatus === 'pending' ? 'Pending Reservation' : 'Already Booked',
+    for (const doc of docs) {
+      if (doc.status && doc.status !== 'available' && !unavailableMap.has(doc.date)) {
+        unavailableMap.set(doc.date, {
+          date: doc.date,
+          status: doc.status === 'blocked' ? 'blocked' : 'booked',
+          reason: doc.reason || (doc.status === 'blocked' ? 'Temporarily Blocked' : 'Already Booked'),
         });
       }
     }
-  }
 
-  const unavailableDates = Array.from(unavailableMap.values()).sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
+    for (const ov of overlaps) {
+      const bStatus = String(ov.booking.bookingStatus || ov.booking.status || '').toLowerCase();
+      for (const d of ov.dates) {
+        if (!unavailableMap.has(d)) {
+          unavailableMap.set(d, {
+            date: d,
+            status: bStatus === 'pending' ? 'pending' : 'booked',
+            reason: bStatus === 'pending' ? 'Pending Reservation' : 'Already Booked',
+          });
+        }
+      }
+    }
 
-  return {
-    available: unavailableDates.length === 0,
-    todayIST,
-    dateKeys,
-    unavailableDates,
+    const unavailableDates = Array.from(unavailableMap.values()).sort((a, b) =>
+      a.date.localeCompare(b.date)
+    );
+
+    return {
+      available: unavailableDates.length === 0,
+      todayIST,
+      dateKeys,
+      unavailableDates,
+    };
   };
+
+  if (bypassCache) return loader();
+  return getCachedOrCompute(`range:${startDateKey}:${count}`, loader);
 }
 
 /**
@@ -315,6 +396,7 @@ export async function acquireAtomicDateLocks({
       }
     }
 
+    invalidateAvailabilityCache();
     return { ok: true, lockToken, dateKeys: acquiredDates };
   } catch (err) {
     await releaseAtomicDateLocks(lockToken);
@@ -341,6 +423,7 @@ export async function releaseAtomicDateLocks(lockToken) {
       },
     }
   );
+  invalidateAvailabilityCache();
 }
 
 /**
@@ -388,6 +471,9 @@ export async function releaseBookingDates(bookingRef, adminUsername = 'admin') {
       }
     );
     releasedDates.push(row.date);
+  }
+  if (releasedDates.length > 0) {
+    invalidateAvailabilityCache();
   }
   return releasedDates;
 }
@@ -459,86 +545,97 @@ export async function getMonthCalendarData(monthStr, { includeDetails = false } 
     return { month: monthStr, todayIST: getTodayIST(), days: [] };
   }
 
-  const todayIST = getTodayIST();
-  const availCol = getAvailabilityCollection();
-  const docs = await availCol.find({ date: { $in: dateKeys } }).toArray();
-  const docMap = new Map(docs.map((d) => [d.date, d]));
+  const loader = async () => {
+    const todayIST = getTodayIST();
+    const availCol = getAvailabilityCollection();
+    const availProjection = includeDetails
+      ? { _id: 0, date: 1, status: 1, reason: 1, note: 1, updatedBy: 1, updatedAt: 1 }
+      : { _id: 0, date: 1, status: 1, reason: 1 };
 
-  const overlaps = await findOverlappingActiveBookings(dateKeys);
-  const bookingByDate = new Map();
-  for (const ov of overlaps) {
-    for (const dk of ov.dates) {
-      if (!bookingByDate.has(dk)) {
-        bookingByDate.set(dk, ov.booking);
+    const [docs, overlaps] = await Promise.all([
+      availCol.find({ date: { $in: dateKeys } }, { projection: availProjection }).toArray(),
+      findOverlappingActiveBookings(dateKeys, '', { includeBookingDetails: includeDetails }),
+    ]);
+
+    const docMap = new Map(docs.map((d) => [d.date, d]));
+    const bookingByDate = new Map();
+    for (const ov of overlaps) {
+      for (const dk of ov.dates) {
+        if (!bookingByDate.has(dk)) {
+          bookingByDate.set(dk, ov.booking);
+        }
       }
     }
-  }
 
-  const days = dateKeys.map((dk) => {
-    const isPast = dk < todayIST;
-    const availDoc = docMap.get(dk);
-    const linkedBooking = bookingByDate.get(dk);
+    const days = dateKeys.map((dk) => {
+      const isPast = dk < todayIST;
+      const availDoc = docMap.get(dk);
+      const linkedBooking = bookingByDate.get(dk);
 
-    let state = 'available'; // 'available' | 'booked' | 'blocked' | 'past' | 'pending'
-    let reason = '';
-    let note = '';
+      let state = 'available'; // 'available' | 'booked' | 'blocked' | 'past' | 'pending'
+      let reason = '';
+      let note = '';
 
-    if (isPast) {
-      state = 'past';
-      if (linkedBooking) {
-        reason = 'Completed / Past Booking';
+      if (isPast) {
+        state = 'past';
+        if (linkedBooking) {
+          reason = 'Completed / Past Booking';
+        } else if (availDoc && availDoc.status === 'blocked') {
+          reason = availDoc.reason || 'Past Blocked Date';
+        }
+      } else if (linkedBooking) {
+        const bStatus = String(linkedBooking.bookingStatus || linkedBooking.status || '').toLowerCase();
+        state = bStatus === 'pending' ? 'pending' : 'booked';
+        reason = state === 'pending' ? 'Pending Reservation' : 'Already Booked';
+        note = availDoc?.note || '';
       } else if (availDoc && availDoc.status === 'blocked') {
-        reason = availDoc.reason || 'Past Blocked Date';
+        state = 'blocked';
+        reason = availDoc.reason || 'Maintenance';
+        note = availDoc.note || '';
+      } else if (availDoc && availDoc.status === 'booked') {
+        state = 'booked';
+        reason = availDoc.reason || 'Already Booked';
+        note = availDoc.note || '';
       }
-    } else if (linkedBooking) {
-      const bStatus = String(linkedBooking.bookingStatus || linkedBooking.status || '').toLowerCase();
-      state = bStatus === 'pending' ? 'pending' : 'booked';
-      reason = state === 'pending' ? 'Pending Reservation' : 'Already Booked';
-      note = availDoc?.note || '';
-    } else if (availDoc && availDoc.status === 'blocked') {
-      state = 'blocked';
-      reason = availDoc.reason || 'Maintenance';
-      note = availDoc.note || '';
-    } else if (availDoc && availDoc.status === 'booked') {
-      state = 'booked';
-      reason = availDoc.reason || 'Already Booked';
-      note = availDoc.note || '';
-    }
 
-    const base = {
-      date: dk,
-      state,
-      isPast,
-      isToday: dk === todayIST,
-      available: state === 'available' && !isPast,
-      reason: includeDetails ? reason : state === 'available' ? '' : reason || 'Unavailable',
-    };
+      const base = {
+        date: dk,
+        state,
+        isPast,
+        isToday: dk === todayIST,
+        available: state === 'available' && !isPast,
+        reason: includeDetails ? reason : state === 'available' ? '' : reason || 'Unavailable',
+      };
 
-    if (includeDetails) {
-      base.note = note;
-      base.updatedBy = availDoc?.updatedBy || '';
-      base.updatedAt = availDoc?.updatedAt || '';
-      if (linkedBooking) {
-        base.booking = {
-          bookingRef: linkedBooking.bookingRef,
-          guestName: linkedBooking.guestName,
-          phone: linkedBooking.phone,
-          email: linkedBooking.email,
-          experienceTitle: linkedBooking.experienceTitle,
-          guestCount: linkedBooking.guestCount,
-          daysCount: linkedBooking.daysCount || 1,
-          date: linkedBooking.date,
-          endDate: linkedBooking.endDate || linkedBooking.date,
-          bookingStatus: linkedBooking.bookingStatus || linkedBooking.status,
-          paymentStatus: linkedBooking.paymentStatus,
-          totalAmount: linkedBooking.totalAmount,
-          amountPaid: linkedBooking.amountPaid,
-        };
+      if (includeDetails) {
+        base.note = note;
+        base.updatedBy = availDoc?.updatedBy || '';
+        base.updatedAt = availDoc?.updatedAt || '';
+        if (linkedBooking) {
+          base.booking = {
+            bookingRef: linkedBooking.bookingRef,
+            guestName: linkedBooking.guestName,
+            phone: linkedBooking.phone,
+            email: linkedBooking.email,
+            experienceTitle: linkedBooking.experienceTitle,
+            guestCount: linkedBooking.guestCount,
+            daysCount: linkedBooking.daysCount || 1,
+            date: linkedBooking.date,
+            endDate: linkedBooking.endDate || linkedBooking.date,
+            bookingStatus: linkedBooking.bookingStatus || linkedBooking.status,
+            paymentStatus: linkedBooking.paymentStatus,
+            totalAmount: linkedBooking.totalAmount,
+            amountPaid: linkedBooking.amountPaid,
+          };
+        }
       }
-    }
 
-    return base;
-  });
+      return base;
+    });
 
-  return { month: monthStr, todayIST, days };
+    return { month: monthStr, todayIST, days };
+  };
+
+  if (includeDetails) return loader();
+  return getCachedOrCompute(`month:${monthStr}`, loader);
 }

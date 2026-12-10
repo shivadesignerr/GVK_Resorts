@@ -15,7 +15,7 @@ import AdminSelect from './AdminSelect';
 import type { AvailabilityFilterPreset, CalendarDayInfo } from '../types';
 
 interface AvailabilitySectionProps {
-  onOpenBookingRef?: (bookingRef: string) => void;
+  onOpenBookingRef?: (bookingRef: string, dateKey?: string) => void;
   onDataChanged?: () => void;
   refreshTrigger?: number;
   filterPreset?: AvailabilityFilterPreset;
@@ -74,10 +74,17 @@ export default function AvailabilitySection({
     const firstFutureOrToday = initialAvail?.days?.find((d) => !d.isPast) || initialAvail?.days?.[0];
     return firstFutureOrToday?.date || '';
   });
+  const selectedDateKeyRef = React.useRef(selectedDateKey);
+  selectedDateKeyRef.current = selectedDateKey;
+  const handledPresetKeyRef = React.useRef<number | undefined>(undefined);
   const [highlightUnavailable, setHighlightUnavailable] = useState<boolean>(
     Boolean(filterPreset?.focusUnavailable)
   );
   const upcomingPanelRef = React.useRef<HTMLDivElement | null>(null);
+  const todayIST = useMemo(
+    () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+    []
+  );
   const [multiMode, setMultiMode] = useState(false);
   const [selectedMultiDates, setSelectedMultiDates] = useState<string[]>([]);
   const [weekIndex, setWeekIndex] = useState(0);
@@ -113,14 +120,14 @@ export default function AvailabilitySection({
       }>(`/api/admin/availability?month=${monthKey}`);
       setDays(data.days || []);
       setUpcomingOccupied(data.upcomingOccupied || []);
-      if (!selectedDateKey && data.days?.length) {
+      if (!selectedDateKeyRef.current && data.days?.length) {
         const firstFutureOrToday = data.days.find((d) => !d.isPast) || data.days[0];
         if (firstFutureOrToday) setSelectedDateKey(firstFutureOrToday.date);
       }
     } catch (err: any) {
       if (!silent) setError(err?.message || 'Failed to load availability calendar.');
     }
-  }, [monthKey, selectedDateKey]);
+  }, [monthKey]);
 
   useEffect(() => {
     void loadAvailability(false);
@@ -144,18 +151,25 @@ export default function AvailabilitySection({
 
   useEffect(() => {
     if (filterPreset?.requestKey === undefined) return;
+    if (handledPresetKeyRef.current === filterPreset.requestKey) return;
     if (filterPreset.dateKey) {
+      handledPresetKeyRef.current = filterPreset.requestKey;
       jumpToDateKey(filterPreset.dateKey);
       setHighlightUnavailable(false);
     } else if (filterPreset.focusUnavailable) {
       setHighlightUnavailable(true);
       setViewMode('monthly');
       if (upcomingOccupied.length > 0 && upcomingOccupied[0]?.date) {
+        handledPresetKeyRef.current = filterPreset.requestKey;
         jumpToDateKey(upcomingOccupied[0].date);
+      } else if (days.length > 0) {
+        handledPresetKeyRef.current = filterPreset.requestKey;
       }
       setTimeout(() => {
         upcomingPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 120);
+    } else {
+      handledPresetKeyRef.current = filterPreset.requestKey;
     }
   }, [
     filterPreset?.requestKey,
@@ -163,6 +177,7 @@ export default function AvailabilitySection({
     filterPreset?.focusUnavailable,
     jumpToDateKey,
     upcomingOccupied,
+    days.length,
   ]);
 
   const monthWeeks = useMemo(() => {
@@ -221,7 +236,7 @@ export default function AvailabilitySection({
       const emailNote =
         bookingStatus === 'Cancelled'
           ? res.cancellationEmail?.sent
-            ? ` Cancellation & refund email sent to ${res.cancellationEmail.recipient}.`
+            ? ` Cancellation & refund instructions email sent to ${res.cancellationEmail.recipient}.`
             : res.cancellationEmail?.error
             ? ` (Customer email skipped: ${res.cancellationEmail.error})`
             : ''
@@ -277,6 +292,10 @@ export default function AvailabilitySection({
       setFeedback(successMsg);
       setBlockNote('');
       setSelectedMultiDates([]);
+      if (payload.startDate && payload.endDate) {
+        setRangeStart('');
+        setRangeEnd('');
+      }
 
       // Optimistically reflect updated dates in the calendar immediately
       const affected = new Set(res.updatedDates || payload.dates || (payload.date ? [payload.date] : []));
@@ -443,6 +462,15 @@ export default function AvailabilitySection({
             <Layers className="size-3.5" />
             <span>{multiMode ? `Multi-Select (${selectedMultiDates.length})` : 'Multi-Select Dates'}</span>
           </button>
+          {multiMode && selectedMultiDates.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedMultiDates([])}
+              className="h-10 px-3 text-[12.5px] font-medium text-[#253775] hover:underline cursor-pointer"
+            >
+              Clear ({selectedMultiDates.length})
+            </button>
+          )}
         </div>
       </div>
 
@@ -642,7 +670,7 @@ export default function AvailabilitySection({
                       {onOpenBookingRef && (
                         <button
                           type="button"
-                          onClick={() => onOpenBookingRef(selectedDayInfo.booking!.bookingRef)}
+                          onClick={() => onOpenBookingRef(selectedDayInfo.booking!.bookingRef, selectedDayInfo.date)}
                           className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#253775] hover:underline cursor-pointer"
                         >
                           <Eye className="size-3.5" />
@@ -651,71 +679,77 @@ export default function AvailabilitySection({
                       )}
                     </div>
 
-                    <div className="p-4 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] space-y-2.5">
-                      <p className="text-[13px] font-semibold text-[#20242B]">
-                        Quick Change Booking Status
+                    {selectedDayInfo.isPast ? (
+                      <p className="text-[12.5px] text-[#737373]">
+                        This reservation date is in the past (Asia/Kolkata). Open the full booking record above for details.
                       </p>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {(['Confirmed', 'Pending', 'Completed'] as const).map((st) => {
-                          const isCurrent = selectedDayInfo.booking?.bookingStatus === st;
-                          return (
-                            <button
-                              key={st}
-                              type="button"
-                              disabled={submitting || isCurrent}
-                              onClick={() =>
-                                applyBookingStatusChange(selectedDayInfo.booking!.bookingRef, st)
-                              }
-                              className={`h-11 sm:h-10 px-2.5 rounded-lg text-[13px] font-medium border cursor-pointer transition-colors ${
-                                isCurrent
-                                  ? st === 'Pending'
-                                    ? 'bg-[#D97706] text-[#FFFFFF] border-[#D97706]'
-                                    : st === 'Confirmed'
-                                    ? 'bg-[#16A34A] text-[#FFFFFF] border-[#16A34A]'
-                                    : 'bg-[#253775] text-[#FFFFFF] border-[#253775]'
-                                  : 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5] hover:border-[#253775] hover:bg-[#F5F5F5]'
-                              }`}
-                            >
-                              {st}
-                            </button>
-                          );
-                        })}
-                        <button
-                          type="button"
-                          disabled={submitting}
-                          onClick={() => setShowBookingCancelBox((v) => !v)}
-                          className="h-11 sm:h-10 px-2.5 rounded-lg text-[13px] font-medium border border-[#FF0008]/40 text-[#FF0008] hover:bg-[#FFF5F5] cursor-pointer transition-colors"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-
-                      {showBookingCancelBox && (
-                        <div className="pt-2.5 border-t border-[#E5E5E5] space-y-2">
-                          <input
-                            type="text"
-                            value={bookingCancelReason}
-                            onChange={(e) => setBookingCancelReason(e.target.value)}
-                            placeholder="Cancellation reason (min 3 chars)"
-                            className="w-full h-11 sm:h-10 border border-[#E5E5E5] focus:border-[#FF0008] rounded-lg px-3 text-[13px] bg-[#F5F5F5] outline-none"
-                          />
+                    ) : (
+                      <div className="p-4 rounded-lg border border-[#E5E5E5] bg-[#FFFFFF] space-y-2.5">
+                        <p className="text-[13px] font-semibold text-[#20242B]">
+                          Quick Change Booking Status
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {(['Confirmed', 'Pending', 'Completed'] as const).map((st) => {
+                            const isCurrent = selectedDayInfo.booking?.bookingStatus === st;
+                            return (
+                              <button
+                                key={st}
+                                type="button"
+                                disabled={submitting || isCurrent}
+                                onClick={() =>
+                                  applyBookingStatusChange(selectedDayInfo.booking!.bookingRef, st)
+                                }
+                                className={`h-11 sm:h-10 px-2.5 rounded-lg text-[13px] font-medium border cursor-pointer transition-colors ${
+                                  isCurrent
+                                    ? st === 'Pending'
+                                      ? 'bg-[#D97706] text-[#FFFFFF] border-[#D97706]'
+                                      : st === 'Confirmed'
+                                      ? 'bg-[#16A34A] text-[#FFFFFF] border-[#16A34A]'
+                                      : 'bg-[#253775] text-[#FFFFFF] border-[#253775]'
+                                    : 'bg-[#FFFFFF] text-[#20242B] border-[#E5E5E5] hover:border-[#253775] hover:bg-[#F5F5F5]'
+                                }`}
+                              >
+                                {st}
+                              </button>
+                            );
+                          })}
                           <button
                             type="button"
-                            disabled={submitting || bookingCancelReason.trim().length < 3}
-                            onClick={() =>
-                              applyBookingStatusChange(
-                                selectedDayInfo.booking!.bookingRef,
-                                'Cancelled',
-                                { cancellationReason: bookingCancelReason.trim() }
-                              )
-                            }
-                            className="w-full h-11 sm:h-10 px-3 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
+                            disabled={submitting}
+                            onClick={() => setShowBookingCancelBox((v) => !v)}
+                            className="h-11 sm:h-10 px-2.5 rounded-lg text-[13px] font-medium border border-[#FF0008]/40 text-[#FF0008] hover:bg-[#FFF5F5] cursor-pointer transition-colors"
                           >
-                            Confirm Cancel &amp; Release Date
+                            Cancel
                           </button>
                         </div>
-                      )}
-                    </div>
+
+                        {showBookingCancelBox && (
+                          <div className="pt-2.5 border-t border-[#E5E5E5] space-y-2">
+                            <input
+                              type="text"
+                              value={bookingCancelReason}
+                              onChange={(e) => setBookingCancelReason(e.target.value)}
+                              placeholder="Cancellation reason (min 3 chars)"
+                              className="w-full h-11 sm:h-10 border border-[#E5E5E5] focus:border-[#FF0008] rounded-lg px-3 text-[13px] bg-[#F5F5F5] outline-none"
+                            />
+                            <button
+                              type="button"
+                              disabled={submitting || bookingCancelReason.trim().length < 3}
+                              onClick={() =>
+                                applyBookingStatusChange(
+                                  selectedDayInfo.booking!.bookingRef,
+                                  'Cancelled',
+                                  { cancellationReason: bookingCancelReason.trim() }
+                                )
+                              }
+                              className="w-full h-11 sm:h-10 px-3 bg-[#FF0008] hover:bg-[#D90007] disabled:opacity-50 text-[#FFFFFF] text-[13.5px] font-medium rounded-lg cursor-pointer inline-flex items-center justify-center"
+                            >
+                              Confirm Cancel &amp; Release Date
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ) : selectedDayInfo.state === 'blocked' ? (
                   <div className="p-4 rounded-lg bg-[#FFF5F5] border border-[#FF0008]/30 space-y-1.5 text-[13.5px]">
@@ -741,7 +775,8 @@ export default function AvailabilitySection({
                   </p>
                 )}
 
-                {!selectedDayInfo.isPast && !selectedDayInfo.booking && (
+                {((multiMode && selectedMultiDates.length > 0) ||
+                  (!selectedDayInfo.isPast && !selectedDayInfo.booking)) && (
                   <div className="space-y-3 pt-3 border-t border-[#E5E5E5]">
                     <div>
                       <label className="block text-[13px] font-medium text-[#20242B] mb-1">
@@ -870,7 +905,13 @@ export default function AvailabilitySection({
                 <label className="block text-[13px] font-medium text-[#20242B] mb-1">Start Date</label>
                 <AdminDatePicker
                   value={rangeStart}
-                  onChange={setRangeStart}
+                  onChange={(val) => {
+                    setRangeStart(val);
+                    if (val && rangeEnd && rangeEnd < val) {
+                      setRangeEnd(val);
+                    }
+                  }}
+                  minDate={todayIST}
                   placeholder="dd-mm-yyyy"
                   ariaLabel="Start Date"
                 />
@@ -882,7 +923,7 @@ export default function AvailabilitySection({
                   onChange={setRangeEnd}
                   placeholder="dd-mm-yyyy"
                   ariaLabel="End Date"
-                  minDate={rangeStart || undefined}
+                  minDate={rangeStart || todayIST}
                 />
               </div>
             </div>

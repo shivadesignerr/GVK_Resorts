@@ -48,6 +48,7 @@ import { validateEmail, validatePhoneNumber } from './validation.mjs';
 import {
   invalidateEmailConfigCache,
   resolveEmailConfig,
+  resolvePublicBookingUrl,
   sendBookingEmailAlert,
   sendCustomerBookingCancellationEmail,
   sendTestEmailAlert,
@@ -856,7 +857,11 @@ export async function handleAdminApi(req, res, pathname, parsedUrl, parseBody) {
       const emailPromise = cancellationEmailContext
         ? sendCustomerBookingCancellationEmail(
             { ...existing, ...patch },
-            { reason: cancellationEmailContext.reason, cancelledBy: adminName }
+            {
+              reason: cancellationEmailContext.reason,
+              cancelledBy: adminName,
+              bookingUrl: resolvePublicBookingUrl(req),
+            }
           )
             .then((mailRes) => {
               cancellationEmail = {
